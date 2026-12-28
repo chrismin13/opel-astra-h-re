@@ -36,13 +36,13 @@ python3 -m unittest tools.gid_emu.test_play tools.gid_flash.test_gid_flash tools
 python3 -m ecu.gid.custom.test_gid_custom
 ```
 
-## Related Repositories & Mirrors
+## Related Repositories & Web Tools
 
 | Project | Description | Links |
 |---|---|---|
-| **opcom-linux** | Zero-dep Linux OP-COM USB V2 driver, ISO-TP/KWP, `KeepAwake`, capture decoders | [GitHub](https://github.com/chrismin13/opcom-linux) · [Tangled](https://tangled.org/chrismin13.com/opcom-linux) |
-| **siemens-c16x-re** | Siemens VDO C166/C167 engine ECU RE (Opel Simtec 75 + Ford SIM29 1.6 Ti-VCT), XDF, calibrations, flasher | [GitHub](https://github.com/chrismin13/siemens-c16x-re) · [Tangled](https://tangled.org/chrismin13.com/siemens-c16x-re) |
-| **gm-oem-archives** | GlobalTIS SPS, Tech2, and GlobalTIS archives + Python query/disassembly tools | [GitHub](https://github.com/chrismin13/gm-oem-archives) · [Tangled](https://tangled.org/chrismin13.com/gm-oem-archives) |
+| **opcom-linux** | Zero-dep Linux OP-COM USB V2 driver, ISO-TP/KWP, `KeepAwake`, capture decoders | [GitHub](https://github.com/chrismin13/opcom-linux) |
+| **siemens-c16x-re** | Siemens VDO C166/C167 engine ECU RE (Opel Simtec 75 + Ford SIM29 1.6 Ti-VCT), XDF, calibrations, flasher | [GitHub](https://github.com/chrismin13/siemens-c16x-re) |
+| **gm-oem-archives** | GlobalTIS SPS, Tech2, and GlobalTIS archives + Python query/disassembly tools | [GitHub](https://github.com/chrismin13/gm-oem-archives) |
 | **TIS2000 Web** | Interactive Opel/Vauxhall TIS2000 wiring diagrams, field remedies, REST API & MCP | [tis2000.chrismin13.com](https://tis2000.chrismin13.com) · [Tangled](https://tangled.org/chrismin13.com/tis2000) |
 | **OpelEPC Web** | Interactive Opel EPC 4 parts catalog, REST API & MCP | [opelepc.chrismin13.com](https://opelepc.chrismin13.com) · [Tangled](https://tangled.org/chrismin13.com/opelepc) |
 
