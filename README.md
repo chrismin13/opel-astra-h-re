@@ -18,7 +18,7 @@ Reverse-engineering workspace, emulators, custom firmware, and OP-COM tools for 
 | [`docs/GID_FLASH.md`](docs/GID_FLASH.md) | Flashing custom GID firmware over OP-COM USB V2 (`tools/gid_flash`) & rescue procedures |
 | [`docs/GID_SIMULATOR.md`](docs/GID_SIMULATOR.md) | GID/CID V850 emulator (`tools/gid_emu`), browser/phone UI, and `gidsim` |
 | [`docs/GID_CAN_INTERFACE.md`](docs/GID_CAN_INTERFACE.md) · [`docs/GID_CID_FIRMWARE.md`](docs/GID_CID_FIRMWARE.md) | GID/CID CAN protocol, WOD display language, and firmware format reference |
-| `tools/` | `gid_emu/`, `gid_flash/`, `gidsim/`, `v850_toolchain/`, `gid_fw.py`, `gid_assets.py`, `cid_assets.py`, `cim_read.py`, `cim_config.py`, `cim_audio.py` |
+| `tools/` | `gid_emu/`, `gid_flash/`, `gidsim/`, `ghidra/` (CID/GID V850 & Astra-Cluster Ghidra scripts), `v850_toolchain/`, `gid_fw.py`, `gid_assets.py`, `cid_assets.py`, `cim_read.py`, `cim_config.py`, `cim_audio.py` |
 
 ## Dependencies (Sibling Repos)
 
