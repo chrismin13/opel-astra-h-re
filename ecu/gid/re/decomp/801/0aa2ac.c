@@ -1,0 +1,42 @@
+// FUN_ram_000aa2ac @ ram:000aa2ac  (70 bytes)
+
+undefined4 FUN_ram_000aa2ac(int param_1)
+
+{
+  int iVar1;
+  
+  iVar1 = FUN_ram_00023f14(4);
+  if (iVar1 != 0) {
+    FUN_ram_0002232a(&DAT_ram_01071e48,0x48,8,*(undefined4 *)(param_1 + 8));
+  }
+  return 0;
+}
+
+
+/* ---- disassembly ----
+ram:000aa2ac  add -0x8,sp
+ram:000aa2ae  st.w lp,0x4[sp]
+ram:000aa2b2  st.w r29,0x0[sp]
+ram:000aa2b6  mov r6,r29
+ram:000aa2b8  mov 0x0,r10
+ram:000aa2ba  mov 0x4,r6
+ram:000aa2bc  jarl 0x00023f14,lp
+ram:000aa2c0  mov r10,r11
+ram:000aa2c2  cmp r0,r11
+ram:000aa2c4  bne 0x000aa2ca
+ram:000aa2c6  mov 0x0,r11
+ram:000aa2c8  br 0x000aa2e4
+ram:000aa2ca  LAB_ram_000aa2ca: movea 0x48,r0,r10
+ram:000aa2ce  mov r10,r17
+ram:000aa2d0  mov r17,r7
+ram:000aa2d2  ld.w 0x8[r29],r9
+ram:000aa2d6  mov 0x1071e48,r6
+ram:000aa2dc  mov 0x8,r8
+ram:000aa2de  jarl 0x0002232a,lp
+ram:000aa2e2  mov 0x0,r11
+ram:000aa2e4  LAB_ram_000aa2e4: mov r11,r10
+ram:000aa2e6  ld.w 0x4[sp],lp
+ram:000aa2ea  ld.w 0x0[sp],r29
+ram:000aa2ee  add 0x8,sp
+ram:000aa2f0  jmp [lp]
+*/

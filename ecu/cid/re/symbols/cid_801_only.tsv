@@ -1,0 +1,24 @@
+kind	addr	name	comment	confidence
+func	03938c	cfg_bc_speed_enabled	Always 0: switches the BC "Speed" item off	high
+func	03ead8	did_04_release_name	DID 04 (MS-CAN list, entry CBBA4): 25 characters "8.0.1_DS-2.0.3_w736.3"; not in 8.0.0	high
+func	0412c2	diag2_did_04_release_name	Same as 03F27A for the LS-CAN list (entry CC02C)	high
+func	0822fa	CSpeed_Empty	Empty virtual method of a base class	med
+func	0822fc	CSpeed_V8_Empty	Empty; same slot as CAverageSpeed_V8_Empty	high
+func	0822fe	CSpeed_SetErrorDisplayable	Same slot as CAverageSpeed_SetErrorDisplayable	high
+func	082304	CSpeed_dtor	Frees the object when bit 0 is set	high
+func	082326	CSpeed_V15_Return1	Returns 1; same slot as CAverageSpeed_V15_Return1	high
+func	08232c	CSpeed_ctor	Object of A0h bytes, vtable D7E28	high
+func	08240a	CSpeed_StartAccumulate	Not frozen any more, empty ring of the last speeds	high
+func	082454	CSpeed_RestartCalculation	Clears the ring and starts again	high
+func	082498	CSpeed_PrintValue	Slot of CalculateFunctionValue: average as text, plus a log line	high
+func	0824ec	CSpeed_GetUnitText	Unit text, fetched when it is not there yet	high
+func	082534	CSpeed_LoadUnitText	Unit text 1 (km/h or mph)	med
+func	08255c	CSpeed_Calc	Mean of the last 3 speeds in the ring, divided by 1000 (km/h) or 1609 (mph)	high
+func	082698	CSpeed_Reset	Start state 6, next calculation B86h = 2950 ticks later	high
+func	08270e	CSpeed_DpidRequest	Answers DPID 0E with the input speed	high
+func	08274c	CSpeed_GetConfigData	Slot of GetRtcAddresses: settings at D7ED0	high
+func	082776	CSpeed_CalculateFunction	Speed valid and ignition state 0: puts the speed into the ring	high
+func	0827da	CSpeed_ReadSnapshotValues	Empty: nothing is kept	high
+func	0827dc	CSpeed_WriteSnapshotValues	Empty: nothing is kept	high
+func	0827de	CSpeed_GetInputSignalsOk	Is the input speed valid?	high
+func	0827fc	CSpeedInput_dtor	Destructor of the small class at D7ED4	med

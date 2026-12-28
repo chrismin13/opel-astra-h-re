@@ -1,0 +1,433 @@
+kind	addr	name	comment	confidence
+func	0fc92f	os_fatal	Operating system error: interrupts off, report code D, stop in an endless loop (the watchdog then resets)	high
+func	0fc93e	os_error	Reports an operating system error (B = kind, stack = code, stored at 0x3241/0x3243)	high
+func	0fc920	os_fatal_10	Same as os_fatal with kind 0x0A	high
+func	0fdacf	os_error_hook	Keeps the last error code in 0x320E	high
+func	0fc387	os_shutdown	Interrupts off, last hook, endless loop	high
+func	0fc500	os_nest_irq_off	Counted interrupt lock (0x3248)	high
+func	0fc510	os_nest_irq_on	Counterpart of os_nest_irq_off	high
+func	0fc4f5	os_irq_enabled	1 when interrupts are on	high
+func	0fc526	os_activate_task_api	Starts task D (checks for errors, then like os_activate_task)	high
+func	0fc601	os_activate_task	Starts task D from the timer interrupt: state 0x3284[task] 4 = idle to 0 = ready, bit in 0x3298	high
+func	0fc68b	os_terminate_task	End of every task	high
+func	0fc894	os_get_task_id	Writes the running task's number to *D	high
+func	0fc8c8	os_get_task_state	Writes the state of task D to the address on the stack	high
+func	0fc253	os_pick_next	Picks the ready task with the highest priority	high
+func	0fc21f	os_first_bit	Number of the highest ready priority in 0x3298	high
+func	0fcf38	os_alarms_tick	Every 1 ms: four alarms of 1, 10, 5 and 15 ms start tasks 0, 1, 2 and 3	high
+func	0fcfd1	os_isr_tick	Timer channel 6 interrupt, TC6 += 16000 = 1 ms at 16 MHz	high
+func	0fcfba	os_tick_init	Sets up timer channel 6	high
+table	fd051	tbl_os_tasks	[24] Six tasks {addr16, page, 0}: 0eb59d 1 ms, 0fdad9 10 ms, 0ef00e 5 ms, 0e7d31 15 ms, 0eb521 on request, 0f032e background	high
+func	0eb59d	task_1ms	1 ms task: watchdog service, immobiliser timing, key reader state machine	high
+func	0fdad9	task_10ms	10 ms task: sleep/wake, CAN handling, steering angle, audio (aud_task_main), immobiliser, diagnostics	high
+func	0ef00e	task_5ms	5 ms task: EEPROM steps every pass; switches/stalks/key and ADC work take turns, so each runs every 10 ms	high
+func	0e7d31	task_15ms	15 ms task: module supervision and the CAN gateway copies	high
+func	0eb521	task_imm_job	Task 4, started by imm_job_start: does one calculation for the key/ECU check (number in 0x26AD)	high
+func	0f032e	task_background	Task 5, lowest priority: program checksum and RAM test over and over, idle time measurement	high
+func	0f00ff	wdt_kick	Services the internal watchdog (0x3F = 55, AA) and pulses PTT bit 6	high
+func	0f0133	os_task_alive	Notes that the running task got to its end	high
+func	0f0158	wdt_check_tasks	Kicks the watchdog only when all tasks reported in	high
+func	0f0176	sys_ram_test	Tests RAM 0x209C-0x3639 word by word, error in 0x27BB	high
+func	0f01b7	sys_reset	Resets the module on purpose: wrong value to the watchdog, then endless loop	high
+func	0f5976	util_delay	Busy wait, B steps	high
+func	0f58ba	util_crc8	Checksum byte over n bytes with the table at 0f975c	high
+func	0f58d1	util_memset	Fills n bytes at D	high
+func	0f59ab	util_count_bits	Number of set bits in D	high
+func	0f59c4	util_interp_tbl	Straight line between two table bytes (TBL)	high
+func	0f59ce	util_fdiv	D / stack word as a 16-bit fraction	high
+func	0fb3e4	util_clear	Clears n bytes	high
+func	0e2a2c	util_nibble_to_ascii	Low half byte of B to an ASCII hex digit	high
+func	0fd0bf	util_far_copy	Copies from any flash page to RAM	high
+func	0fe068	can_ls_lock	Interrupts off while an LS-CAN buffer is used (0x323A counts, 0x323B keeps CCR)	high
+func	0fe078	can_ls_unlock	Counterpart of can_ls_lock	high
+func	0fe361	can_hs_lock	Interrupts off while an HS-CAN buffer is used	high
+func	0fe371	can_hs_unlock	Counterpart of can_hs_lock	high
+func	0fb8e2	can_ls_send	Marks LS-CAN transmit frame B (index in tbl_can_ls_tx_ids) to be sent: 0x30F2[B] bit 7	high
+func	0fbdcb	can_hs_send	Marks HS-CAN transmit frame B to be sent: 0x30D0[B] bit 7	high
+func	0fdd77	can_ls_hw_init	Sets up CAN0 (0x0140), the 33.3 kbit/s bus (bit timing 0f967e, entry 1 = 83.3 kbit/s for programming)	high
+func	0fe083	can_hs_hw_init	Sets up CAN4 (0x0280), the 500 kbit/s bus (bit timing 0f85cd)	high
+func	0fe05e	can_ls_hw_wake	Takes CAN0 out of sleep	high
+func	0fe333	can_hs_enable_tx	Allows HS-CAN sending (0x321D bit 7)	high
+func	0f8099	can_ls_xcvr_on	Wakes the LS-CAN transceiver: port A bit 7 and port E bit 2 high	med
+func	0fb5bf	can_ls_tx_task	Goes through the 25 LS-CAN transmit frames: cycle times and pending sends	high
+func	0fbaa8	can_hs_tx_task	Goes through the 9 HS-CAN transmit frames	high
+func	0fb580	can_ls_rx_timeouts	Counts down the LS-CAN receive timeouts and calls the frame's timeout function	high
+func	0fba69	can_hs_rx_timeouts	Counts down the HS-CAN receive timeouts	high
+func	0f1d50	diag_dispatch	Runs one request on channel B (0 = LS-CAN, 1 = HS-CAN): allowed on this bus? long enough? then the handler	high
+func	0f1f81	diag_find_service	Binary search in tbl_diag_services	high
+func	0f23b6	diag_channels_task	10 ms: timeouts, transport layer and waiting requests of both channels	high
+func	0f1c70	diag_start_waiting	Starts a waiting request when the other channel is not busy	high
+func	0f1c9a	diag_send_done	Sends the finished answers	high
+func	0f1cf0	diag_pending_timer	Sends "response pending" (7F xx 78) while a request takes long	high
+func	0f1ce0	diag_request_done	Channel free again	high
+func	0f221f	diag_set_len	Answer length for the request being handled	high
+func	0f22d7	diag_negative	Builds 7F <service> <code> plus the two reason bytes from 0x2296	high
+func	0f22c8	diag_rx_release	Lets the transport layer of this channel take the next request	high
+func	0f1bee	diag_tester_present	Restarts the 5.1 s tester timeout (0x1FE ticks of 10 ms)	high
+func	0f1ea4	diag_tester_timer	Counts the tester timeout down	high
+func	0f1ee3	diag_tester_lost	Timeout: back to normal operation, answers 60 if the service asks for that	high
+func	0f2236	diag_send_dpid	Sends one 0x545 data packet	high
+func	0f2d15	diag_ls_send	Sends an answer on LS-CAN 0x645	high
+func	0f31b9	diag_hs_send	Sends an answer on HS-CAN 0x645	high
+func	0f2da6	diag_ls_send_flow	Sends flow control on LS-CAN	med
+func	0f324a	diag_hs_send_flow	Sends flow control on HS-CAN	med
+func	0f302d	diag_ls_tp_task	LS-CAN transport layer timing	high
+func	0f34d1	diag_hs_tp_task	HS-CAN transport layer timing	high
+func	0f2cd0	diag_ls_tp_reset	Clears the LS-CAN transport layer	high
+func	0f3174	diag_hs_tp_reset	Clears the HS-CAN transport layer	high
+func	0e37c1	diag_svc_04_clear_dtc	Service 04	high
+func	0e3dde	diag_svc_10_session	Service 10: 02/03/04 store 1/2/3 in 0x2147	high
+func	0e38d2	diag_svc_1a_read_did	Service 1A	high
+func	0f1fe5	diag_svc_20_normal	Service 20	high
+func	0e3854	diag_svc_23_read_mem	Service 23: HS-CAN only, 23 PP Ahi Alo SZhi SZlo, up to 256 bytes, needs the open Car Pass lock; without 0x2295 bit 2 the page is always 0x30	high
+func	0e3e0f	diag_svc_27_security	Service 27: seed is always 00 00	high
+func	0f2025	diag_svc_28_quiet	Service 28	high
+func	0f2048	diag_svc_34_download	Service 34: HS-CAN only	high
+func	0f2085	diag_svc_3e_present	Service 3E	high
+func	0e37ad	diag_svc_a2_state	Service A2	high
+func	0f2099	diag_svc_a5_program	Service A5	high
+func	0e3829	diag_svc_a9_dtc_info	Service A9	high
+func	0e36cc	diag_svc_aa_packets	Service AA: HS-CAN only	high
+func	0e2716	diag_dpid_task	Sends the periodic data packets of service AA	high
+func	0e2555	diag_dpids_valid	Are all requested packet numbers in the list of 19?	high
+func	0e27b6	diag_dpid_find	Packet number to handler and case	high
+func	0e28cd	diag_dpid_answer	Collects and sends one data packet	high
+func	0e2411	diag_job_queue	Hands a request to the 10 ms task (0x21F0-0x21F7)	high
+func	0e22db	diag_job_task	One step of the queued request, with timeout	high
+func	0e3fc0	diag_task_10ms	All diagnostic work of the 10 ms task	high
+func	0e35c1	diag_nvm_result	Result of an EEPROM write request to an answer code	high
+func	0e35e5	diag_nvm_poll	Has the EEPROM write finished? Fault gives reason 1010	high
+func	0e24e7	diag_nvm_write_word	Writes a word block and its RAM copy	high
+func	0e2523	diag_nvm_read_or_ff	Reads a block, all FF when it is damaged	high
+func	0f62b6	dtc_load_all	Start-up: reads the 20 fault records from EEPROM blocks 0E-21	high
+func	0f6270	dtc_save_step	Writes one changed fault record (RAM 0x2D1B+16n) to its block	high
+func	0f611b	dtc_find_changed	Next fault record that must be saved	high
+func	0f64d0	dtc_task_10ms	Fault record work of the 10 ms task	high
+func	0e4b97	nvm_task	One step of the EEPROM driver, every 5 ms; its fault sets B1000-36	high
+func	0e4a03	nvm_read_block	Reads block B to RAM in the way its table row says (plain, with checksum, or protected half bytes)	high
+func	0e46f6	nvm_read_plain	Reads a plain block	high
+func	0e466b	nvm_read_block_crc	Reads a block and checks its checksum word	high
+func	0e4729	nvm_read_ecc	Reads a block stored as protected half bytes	high
+func	0e444f	nvm_write_plain	Queues a plain block	high
+func	0e4531	nvm_write_ecc	Queues a block as protected half bytes	high
+func	0e4950	nvm_read_word	Reads a two-byte block stored as four protected half bytes	high
+func	0e4a57	nvm_write_word	Queues a two-byte block as four protected half bytes	high
+func	0e4b0c	nvm_erase_block	Queues a block to be overwritten with 00	med
+func	0e4252	nvm_queue	Puts {EEPROM address, length, data} in the write queue	high
+func	0e42f0	nvm_next_page	Prepares the next page (32 bytes at most)	high
+func	0e43b8	nvm_step_write	Writes the page	high
+func	0e43a4	nvm_step_wait	Waits until the chip has finished	high
+func	0e43f1	nvm_step_verify	Reads the page back and compares; repeats, then fault	high
+func	0e4936	nvm_status	0 = idle, 1 = busy, bit 7 = fault	high
+func	0e4b8d	nvm_block_len	Length of block B in bytes	high
+func	0f42ed	nvm_ecc_encode	Half byte to a protected byte	high
+func	0f42fc	nvm_ecc_decode	Protected byte to half byte; 0x2BFE = 0 fine, 1 repaired, 2 lost	high
+func	0f5cae	eep_read	SPI EEPROM command 03: read n bytes from a 16-bit address	high
+func	0f5cf1	eep_write_page	SPI EEPROM command 02: write up to 32 bytes	high
+func	0f5dec	eep_compare	Reads back and compares	high
+func	0f5b42	eep_status	Status byte (command 05), best of three	high
+func	0f5db3	eep_busy	Status bit 0	high
+func	0f5e3b	eep_write_enable	Command 06, checks the status	high
+func	0f5e7f	eep_write_disable	Command 04, checks the status	high
+func	0f5dad	eep_room_in_page	Bytes left in this 32-byte page	high
+func	0f4486	spi0_write	Sends n bytes on SPI0 (interrupt-safe)	high
+func	0f45fe	spi0_write_read	Sends n bytes, then reads m bytes	high
+func	0f43d4	spi0_select	Chip select and SPI mode for device B (0 or 1); 1 = EEPROM on PTS bit 2	high
+func	0f442b	spi0_release	Counterpart of spi0_select	high
+func	0f1afd	sw_scan	Debounces all 26 inputs, every 10 ms	high
+func	0f1a1b	sw_status	State of switch B, with stuck/implausible = 2	med
+func	0f1a57	adc_status	Raw state of input B (0x283A)	med
+func	0f19c9	sw_was_pressed	Press edge of switch B still set (0x281E)	med
+func	0f19ab	sw_is_falling	Release edge of switch B	high
+func	0f198d	sw_clear_rising	Clears the press edge of switch B	high
+func	0f19fd	sw_clear_falling	Clears the release edge of switch B	high
+func	0f193a	sw_clear_edges	Clears both edges of switch B	high
+func	0f1a5f	adc_classify	Reads input B and finds the button in its voltage table	high
+func	0ee7a2	adc_read_input	Reads analogue or digital input B (24 inputs)	high
+func	0f5932	adc_read	A/D result of channel B, 0-7 or 8-15	high
+func	0ee32d	adc_scan	Classifies the inputs, every 10 ms	high
+func	0e6180	stalk_task	All stalk functions, every 10 ms	high
+func	0f2c80	swc_task	Horn, extra switches, button light, left and right wheel buttons, every 10 ms	high
+func	0f265b	swc_led_sm	Steering-wheel button light	high
+func	0f2a1e	swc_extra_switches_dtc	Faults of the extra wheel switches	med
+func	0e5e2c	stalk_cruise_dtc	Faults of the cruise buttons	high
+func	0e893d	key_task	Ignition switch, key-in and key lock functions, every 10 ms	high
+func	0e81bb	key_in_sm	Key in / key accepted, by DID 03 byte 1	high
+func	0e83a9	ign_state_sm	Ignition state 0x24FB	high
+func	0e8614	key_lock_timer	Minutes until the key lock magnet is released (DID 06), 6000 ticks of 10 ms each	high
+func	0e8875	key_dtc_0b	Sets fault number 0B (list in note 05) when key state 7 lasts 30 passes or ignition input 3 is bad	med
+func	0ed2cd	pwr_sleep_sm	Going to sleep and waking up, nine states (0x2703)	high
+func	0ea72f	sas_task	Steering angle sensor, 10 ms	high
+func	0e1ef1	diag_vars_init	diagnostic variables, live values and data-packet schedule at start-up	high
+func	0e1f7f	diag_load_config2	reads EEPROM blocks 49, 3D (fault mask) and 28; FF when a block is bad	high
+func	0e2219	diag_job_negative	negative answer for a stored job, by its result number	high
+func	0e246d	diag_dtc_status_from_store	marks every stored fault in the status table before it is reported	high
+func	0e250c	diag_copy_words	copies words, last one first	high
+func	0e2597	diag_dpids_fit	true when the asked data packets still fit in the 5 places of the schedule	high
+func	0e25f0	diag_dpid_slot	place in the schedule of a data packet, or a free one	high
+func	0e263a	diag_dpids_stop	takes data packets out of the schedule; none named = all	high
+func	0e26aa	diag_dpids_start	puts data packets in the schedule at the asked speed	high
+func	0e2928	diag_dpids_stop_all	empties the data-packet schedule	high
+func	0e2947	diag_controls_end	ends everything started with $AE: sound test, output tests	high
+func	0e298e	diag_reset_wait	restarts the module once a requested reset is due and the EEPROM is idle; also ends the programming quiet mode	med
+func	0e29c3	diag_freeze_collect	copies mileage, voltage, date and speed values from the CAN buffers; they are stored with a new fault	med
+func	0e35bb	diag_freeze_release	the fault record buffer is free again	high
+func	0e3e44	diag_can_quiet	$28: normal messages off on this bus	med
+func	0e3e65	diag_can_normal	tester lost: normal messages back on	med
+func	0e3e82	diag_can_fast	high-speed programming mode of the bus on or off	med
+func	0e3e9d	diag_flag_tester	notes a tester on the LS (0) or HS (1) bus	med
+func	0e3eab	diag_tester_gone	ends data packets and output tests when the tester is gone	high
+func	0e3ec7	diag_init	diagnostics at start-up: variables, settings from EEPROM, channels	high
+func	0e3fd8	diag_hook_empty	empty	med
+func	0e3fd9	diag_wake	after sleep: speed and voltage for the fault records are unknown again	med
+ram	020fc	v_diag_live_odo	[3] mileage for the fault record, from LS-CAN 190	high
+ram	020ff	v_diag_live_unused	set to FF, not used	med
+ram	02100	v_diag_live_440	[3] three values of LS-CAN 440 bytes 5 to 7 (date) for the fault record	med
+ram	02103	v_diag_live_445	LS-CAN 445 byte 0 for the fault record (battery voltage)	med
+ram	02104	v_diag_live_510	HS-CAN 510 byte 0 for the fault record (temperature)	med
+ram	02105	v_diag_dtc_on	faults may be stored (cleared while the tester reads or clears them)	high
+ram	02106	v_eep_block_49	[8] copy of EEPROM block 49, read and written by the DID handler	med
+ram	0211a	v_eep_did98	[44] copy of EEPROM block 28: programming history, 12 bytes each time, DIDs $98 and $65	med
+ram	02145	v_diag_hist_idx	newest entry in v_eep_did98	med
+ram	02146	v_diag_dtc_read_idx	next stored fault that DID $15 answers	high
+ram	02147	v_diag_quiet	$28 is active: no faults are stored	high
+ram	02148	v_eep_did99	[4] copy of EEPROM block 22, DID $99 (programming date)	high
+ram	0214c	v_eep_didcb	[4] first part of EEPROM block 3A, DID $CB (end model part number)	high
+ram	02150	v_eep_didcc	[4] DID $CC (base model part number)	high
+ram	02154	v_eep_diddb	[3] DID $DB	high
+ram	02157	v_eep_diddc	[3] DID $DC	high
+ram	0215a	v_eep_didd1	[2] DID $D1	high
+ram	0215c	v_eep_did7f	[4] DID $7F	med
+ram	02161	v_eep_dida1	[5] DIDs $73 and $A1	high
+ram	02168	v_dpid_half	the packet task works every second call	high
+ram	02169	v_dpid_next	place in the schedule to look at next	high
+ram	0216a	v_dpid_active	at least one data packet is scheduled	high
+ram	0216b	v_dpid_sched	[20] 5 places of 4 bytes: packet number, countdown, period, flags (1 in use, 2 due)	high
+ram	0217f	v_diag_dtc_cleared	set by the clear-faults job	med
+ram	02180	v_diag_dtc_idx	fault number the report job has reached	high
+ram	02181	v_diag_dtc_run	the fault report is running	high
+ram	02182	v_diag_dtc_mask	status mask the tester asked for	high
+ram	02183	v_dtc_status	[96] status byte of each of the 96 faults: 2 stored, 4 not tested yet, 10 present	high
+ram	021e3	v_dtc_new	[13] fault record being made: number, mileage, voltage, mode, speed, ignition, date, symptom, FF = free	high
+ram	021f1	v_diag_job_t	[2] time left for the running job	high
+ram	021f9	v_diag_sub_len	length found with the DID	med
+ram	02294	v_diag_io_ctrl	$AE: tester has taken over inputs	med
+ram	02296	v_diag_last_err	[2] code of the last negative answer, readable with $1A	high
+ram	02298	v_nvm_page	[32] page being written: up to 16 words	high
+ram	022b8	v_nvm_page_addr	[2] EEPROM address of the page	high
+ram	022ba	v_nvm_page_words	words in the page	high
+ram	022bb	v_nvm_write_tries	write attempts of the page, 2 at most	high
+ram	022bc	v_nvm_read_buf	[100] raw bytes of a block with half-byte error correction	med
+ram	02320	v_nvm_timeout	calls left before a write step is given up (50)	high
+ram	02321	v_nvm_error	1 write failed, 2 timeout, 3 wrong content: stored as a fault	high
+ram	02322	v_nvm_step	0 idle, 1 write, 2 wait, 3 check, 4 end	high
+ram	02323	v_nvm_q_rd	write queue: next to write	high
+ram	02324	v_nvm_q_wr	write queue: next free	high
+ram	02325	v_nvm_queue	[390] write queue: 65 places of address, word and next word (6 bytes)	high
+ram	024ab	v_nvm_flags	1 chip off, 4 awake, 8 bus free, 10 chip missing, 20 queue not empty, 40 sleep asked for, 80 full erase running	high
+func	0e4000	spi0_hook_empty	empty	high
+func	0e4001	spi0_setup	SPI0 for the EEPROM chip: master, pins, speed	high
+func	0e4021	spi0_send_bytes	sends bytes and waits for each	high
+func	0e4043	spi0_recv_bytes	receives bytes, sending FF	high
+func	0e4067	spi0_off	SPI0 off, its pins as outputs	high
+table	e4080	tbl_nvm_block_len	[110] data length of each EEPROM block in units of 4 bytes	med
+table	e40ee	tbl_nvm_block_addr	[220] EEPROM address of each block	high
+table	e41ca	tbl_nvm_block_type	[110] how each block is stored: plain, plain + CRC, half bytes with error correction	med
+func	0e4238	nvm_queue_full	true when all 65 places are taken	high
+func	0e42dc	nvm_count_timeout	one step of the write timeout; at 0 the step ends with error 2	high
+func	0e436f	nvm_queue_pop	goes to the next entry; false when the queue is empty	high
+func	0e4392	nvm_step_idle	starts the next page when something is queued	high
+func	0e4443	nvm_step_end	ends a write and closes the write lock of the chip	high
+func	0e4855	nvm_step_sleep	puts the chip to sleep when that was asked for and nothing is running	high
+func	0e4868	nvm_init	EEPROM driver at start-up, with a check that the chip answers	high
+func	0e48dd	nvm_erase_chip	full erase of the chip, called again until it is done; needs the tester's key bytes	high
+func	0e490f	nvm_sleep	asks for the chip to be put to sleep	high
+func	0e4918	nvm_wake	wakes the chip	high
+func	0e4925	nvm_ready_to_sleep	true when no write is running	high
+table	e19f4	tbl_eep_def_wiper	[12] defaults for v_eep_rear_wash_t … v_eep_ind_retrig_t when block 2C is bad	high
+table	e1a00	tbl_eep_def_led	[8] defaults for blocks 2D and 2E	med
+table	e1a20	tbl_eep_def_chime	[4] defaults for block 31	high
+table	e1a24	tbl_eep_def_warn	[12] defaults for block 32	high
+table	e1a30	tbl_eep_def_guard	[4] defaults for block 33	high
+table	e1a34	tbl_eep_def_words	[4] defaults for blocks 34 and 35	high
+table	e1a38	tbl_eep_def_key	[4] defaults for block 36	high
+table	e1a3c	tbl_eep_def_imm	[48] defaults for block 37	high
+table	e1a6c	tbl_eep_def_block38	[4] defaults for block 38	high
+table	e1a70	tbl_eep_def_key_rf	[8] defaults for block 39	high
+table	e1a78	tbl_eep_def_block29	[16] defaults for block 29	high
+table	e1e86	tbl_diag_job_t	[12] time allowed for each stored job	med
+table	e1eaa	tbl_diag_job_nrc	[15] result of a stored job -> code of the negative answer	high
+table	e1eb9	tbl_dpid_period	[5] $AA speed (once, slow, medium, fast) -> period	high
+table	e1ebe	tbl_dpid_list	[19] data packet numbers the module knows	high
+table	e1ed1	str_did_92	[9] answer to DID $92 (supplier part number)	high
+table	e1eda	str_did_97	[15] answer to DID $97 (system name)	high
+table	e1ee9	tbl_diag_bit	[8] bit masks 01 … 80	med
+table	e28c5	tbl_dpid_empty	[8] answer template of a data packet	med
+table	e36c4	tbl_aa_empty	[8] start values of a local buffer in $AA	med
+func	0f0003	can_hw_selftest	start-up self-test that sends and reads back a frame on the HS-CAN controller	med
+func	0f00e4	wdt_init_vars	clears the watchdog and task-alive counters at start-up	med
+func	0f01ef	sys_timer_init	sets up the main timer and modulus-down counter at start-up	med
+func	0f025d	sys_hang	start-up dead end reached when the CAN controller never leaves init (resets via watchdog)	med
+func	0f1899	util_copy7	copies 7 bytes	med
+func	0f18b6	util_copy26	copies 26 bytes	med
+func	0f1c0a	diag_service_allowed	checks a diagnostic service is allowed in the current session	med
+func	0f1cdc	diag_set_waiting	records which request is waiting for its slow answer	med
+func	0f1e4c	diag_send_pending	sends the "busy, please wait" negative answer on frame 0x645	med
+func	0f1ebf	diag_session_start_bus	starts a diagnostic session on one bus	med
+func	0f2156	diag_flash_download	service $34: sets up and jumps to the RAM flash driver (whole-program reflash, brick risk)	high
+func	0f21a6	diag_allowed_ls	checks a service is allowed on the LS bus	med
+func	0f21b4	diag_allowed_hs	checks a service is allowed on the HS bus	med
+func	0f21c3	diag_tp_hook_ls_a	empty transport hook	med
+func	0f21c4	diag_tp_hook_hs_a	empty transport hook	med
+func	0f21c5	diag_tp_hook_ls_b	empty transport hook	med
+func	0f21c6	diag_tp_hook_hs_b	empty transport hook	med
+func	0f21c7	diag_ls_rx_begin	starts receiving a multi-frame request on the LS bus	med
+func	0f21f5	diag_hs_rx_begin	starts receiving a multi-frame request on the HS bus	med
+func	0f221d	diag_tp_done_ls	empty hook when an LS transport send finishes	med
+func	0f221e	diag_tp_done_hs	empty hook when an HS transport send finishes	med
+func	0f235d	diag_tp_init	clears the ISO-TP transport state at start-up	med
+func	0f2c94	diag_ls_fc_fill	fills the LS 0x645 flow-control frame	med
+func	0f2c96	diag_ls_fc_fill2	fills the LS 0x645 flow-control frame (second entry)	med
+func	0f2cbe	diag_ls_tp_next	queues the next LS consecutive frame	med
+func	0f2dd1	diag_ls_tp_rx	receives and reassembles one LS-CAN ISO-TP frame	high
+func	0f313a	diag_hs_fc_fill	fills the HS 0x645 flow-control frame	med
+func	0f3162	diag_hs_tp_next	queues the next HS consecutive frame	med
+func	0f3275	diag_hs_tp_rx	receives and reassembles one HS-CAN ISO-TP frame	high
+func	0f4d19	nvm_mod_ls_dtc	set/clear DTC 0x44 from the LS module-config bit count	high
+func	0f4d51	nvm_mod_hs_dtc	set/clear DTC 0x43 from the HS module-config bit count	high
+func	0f4d7e	nvm_mod_cfg_load	load stored module-config from NVM and refresh link DTCs	high
+func	0f4df2	diag_mod_cfg_service	diagnostic service dispatch for module-config DIDs (read/write/variant)	high
+func	0f585c	adc_wake	wake and initialise the ATD converters after sleep	high
+func	0f587f	adc_sleep	power down the ATD converters for sleep	high
+func	0f588c	adc_restart	restart the ATD converters	high
+func	0f5899	adc_sleep_done	ATD sleep step complete (returns 1)	med
+func	0f589c	util_crc16	CRC-16 over a buffer using tables at 0x955c/0x965c	high
+func	0f58eb	util_memcpy_rev	copy param_3 bytes src->dst, high index first	high
+func	0f5905	adc_config	configure ATD0/ATD1 control registers for scanning	high
+func	0f592b	adc_disable	stop ATD0/ATD1	high
+func	0f5962	adc_settle_read	settle delay then read one ADC channel	med
+func	0f5987	adc_batt_scale	scale the raw battery ADC (r_2b46) to a 0..255 reading	high
+func	0f5a1b	eep_page_fits	test whether a write stays within one 32-byte EEPROM page	high
+func	0f5a2e	eep_erase_sm	EEPROM erase/program state machine (0x3c/U/Z/z states)	high
+func	0f5ae2	eep_write_cmd	issue a WRITE command to the SPI EEPROM for one page	high
+func	0f5b76	eep_cmd_poll	send a 1-byte EEPROM command and poll the status bit	high
+func	0f5bb3	eep_load_defaults	copy the 16-word default image from 0x99fb into RAM shadow	high
+func	0f5bce	nvm_eep_init	init SPI EEPROM: check WIP, verify defaults, rewrite if corrupt	high
+func	0f5c98	eep_sleep	put the SPI EEPROM bus to sleep	high
+func	0f5ca3	eep_wake	re-init the SPI EEPROM bus on wake	high
+func	0f5d65	eep_erase_cmd	request a full-chip EEPROM erase via the erase state machine	high
+func	0f5dc6	eep_check_defaults	compare RAM shadow against the 16-word default image	high
+func	0f5ec5	nvm_eep_task	periodic EEPROM task: run the erase/program state machine	high
+func	0f5f29	dtc_next_pending	pick the next pending DTC slot to service (20-entry ring)	high
+func	0f5fbd	dtc_store_entry	store a fault record into a DTC slot and flag it dirty	high
+func	0f6038	dtc_new_record	allocate a fresh DTC slot and fill it from a fault snapshot	high
+func	0f60ea	dtc_find_slot	find the DTC slot holding a given fault code (0xff = none)	high
+func	0f613e	dtc_age_cycle	age DTC occurrence counters once per ignition cycle	high
+func	0f6213	dtc_commit	commit the pending fault into the DTC store	high
+func	0f6318	dtc_clear_store	clear/reset all 20 DTC slots (param 2 = wipe)	high
+func	0f63a3	dtc_flag_commit	request a DTC-store commit (sets r_2d06 bit 1)	high
+func	0f63bb	dtc_mark_report	mark DTCs matching a status filter for reporting	high
+func	0f6457	dtc_report_next	return the next marked DTC for the diag status read	high
+func	0f648c	dtc_confirm	confirm a stored pending DTC (set confirmed bit)	high
+func	0fc292	os_task_prio_init	init task ready/priority tables (0x326c from 0xd07b)	med
+func	0fc2d3	os_start	start the OS: fill stacks then init and run	high
+func	0fc2e8	os_init	init OS tasks and alarms, autostart tasks, enter scheduler	high
+func	0fc3a9	os_stack_fill	fill the system stack with 0xaa high-water pattern	high
+func	0fc3bc	os_stack_fill2	fill per-task stacks with 0xaa high-water pattern	med
+func	0fc3f3	os_trap_6101	fatal OS trap (code 0x6101)	med
+func	0fc3fa	os_trap_a101	fatal OS trap (code 0xa101)	med
+func	0fc71e	os_chain_task	OSEK ChainTask: terminate caller and activate the named task	high
+func	0fc978	os_trap_1701	fatal OS trap (code 0x1701)	med
+func	0fc97e	os_trap_2801	fatal OS trap (code 0x2801)	med
+func	0fc984	os_set_event	OSEK SetEvent: set event mask and wake the waiting task	high
+func	0fcedd	os_alarm_init	init the alarm/counter table (0x3259 from 0xd095) then tick init	med
+func	0fcf34	os_cb_ret0_cf34	OS hook stub returning 0	med
+func	0fcf36	os_cb_ret0_cf36	OS hook stub returning 0	med
+func	0fcffc	os_stack_check	count untouched 0xaa stack bytes (stack high-water)	high
+func	0fd0e0	isr_stub_d0e0	spurious-interrupt stub	med
+func	0fd0e1	isr_sas_spi	SAS SPI interrupt dispatch (PORTB bits select the SAS step)	high
+func	0fd3df	isr_pj	Port J key-wake interrupt (clear PIFJ)	med
+func	0fd3e5	isr_ph_wake	Port H interrupt: immobiliser wake line	high
+func	0fd3f9	isr_d3f9	clear the io_25f edge interrupt	med
+func	0fd3ff	boot_checksum_verify	verify the flash checksum table at boot	high
+func	0fd43a	flash_checksum_scan	background flash checksum scan	high
+func	0fd469	isr_ls_tp	LS-CAN transport-layer rx interrupt wrapper	med
+func	0fd46e	diag_ls_resp_poll	poll the LS 0x645 diagnostic response state	med
+func	0fd4aa	isr_hs_tp	HS-CAN transport-layer rx interrupt wrapper	med
+func	0fda4c	os_shutdown_halt	halt loop entered on OS shutdown	med
+func	0fda75	os_cb_void_da75	OS hook stub (no-op)	med
+func	0fdaa5	os_run_startup_hooks	run the startup hook list, then start the OS tick	med
+func	0fdad5	os_boot	boot the OS from the reset path	high
+func	0fdafd	hw_port_init	initialise all MCU ports and peripheral registers	high
+func	0fdc2f	reset_entry	reset vector: PLL, port init, full RAM test, OS boot	high
+func	0fdd16	os_cb_void_dd16	OS hook stub (no-op)	med
+func	0fdd17	reset_entry_alt	alternate reset entry with full RAM test then boot	med
+func	0fc82a	os_schedule	OSEK Schedule: yield to a higher-priority ready task	high
+func	0fe3a5	rt_id16	runtime helper: 16-bit identity/pass-through	med
+func	0fe3be	rt_add32	runtime helper: 32-bit add accumulate into a buffer	med
+func	0fe3cb	rt_or32	runtime helper: 32-bit OR into a buffer	med
+func	0fe3da	rt_sub16	runtime helper: 16-bit subtract	med
+func	0feb00	flash_dl_ram_stub	flash-download entry: push the RAM flash driver onto the stack	med
+func	0f19e7	diag_ae_io_clear	clear the 7-byte AE actuator-control buffer	med
+func	0f42e9	nvm_ecc_flag_clear	clear the NVM ECC self-test flag	med
+func	0f432a	nvm_ecc_selftest	NVM ECC encode/decode self-test sweep	med
+func	0f4458	spi0_init	initialise the SPI0 bus (EEPROM and steering sensor)	high
+func	0f4542	sas_spi_xfer	SAS SPI transaction under an IRQ priority lock	high
+func	0f46c5	spi0_shutdown	shut down the SPI0 bus	med
+func	0f91b3	isr_stub_91b3	interrupt stub	med
+func	0fc21e	os_stub_c21e	OS service stub (returns stack)	med
+func	0fc401	os_task_stack_margin	per-task stack high-water margin check (0xd039/0xd045)	med
+func	0fc441	os_assert_int_disabled	OS service: error unless interrupts are disabled	med
+func	0fc48e	os_assert_int_enabled	OS service: error unless interrupts are enabled	med
+func	0fcae7	os_clear_event	OSEK ClearEvent: clear the event-pending marker and reschedule	high
+func	0fcc5c	os_get_alarm_base	OSEK GetAlarmBase: return alarm tick parameters	high
+func	0fccb3	os_get_alarm	OSEK GetAlarm: return ticks remaining for an alarm	high
+func	0fd4af	diag_hs_resp_poll	poll the HS 0x645 diagnostic response state	med
+func	0fd4eb	diag_ls_rx_frame	accept an incoming LS-CAN (CAN0) diagnostic request frame	med
+func	0fd552	diag_hs_rx_frame	accept an incoming HS-CAN (CAN4) diagnostic request frame	med
+func	0fdd1f	os_stub_dd1f	OS service stub (returns stack)	med
+func	0fdd20	reset_entry_full	reset entry: set PWM scaler, full RAM march test, boot	med
+func	0fdd50	os_stub_dd50	OS service stub (returns stack)	med
+func	0fc4c1	os_get_int_state	OS service: return the global interrupt-enable state	med
+func	0fcd31	os_set_rel_alarm	OSEK SetRelAlarm: arm an alarm with its cycle time	high
+func	0fcdbd	os_set_abs_alarm	OSEK SetAbsAlarm: arm an alarm at an absolute tick	high
+func	0fce54	os_cancel_alarm	OSEK CancelAlarm: stop an alarm (0x3259=0)	high
+func	0fd5b9	isr_tc3_key_timeout	TC3 output-compare ISR: transponder key-reader timeout/frame assembly	med
+func	0fd6c4	isr_spi1_key	SPI1 ISR: transponder key-reader byte complete	med
+func	0fd700	isr_tc7_imm_tx	TC7 output-compare ISR: immobiliser transponder bit transmit	med
+func	0fdd51	reset_entry_min	reset entry variant (PWM scaler 0x40), full RAM test then boot	med
+func	0fdd59	os_stub_dd59	OS/ISR stub (returns stack)	med
+func	0fdd5a	isr_rti_dd5a	RTI interrupt acknowledge stub (clear CRGFLG)	med
+func	0fc0ab	os_nop_c0ab	empty OS hook	med
+func	0fc0ac	os_isr_enter	OS ISR prologue: save context and bump the interrupt-nesting level	med
+func	0fd762	isr_tc2_imm_seq	TC2 output-compare ISR: immobiliser transponder command sequencer	med
+func	0fd965	isr_tc1_imm_capture	TC1 input-capture ISR: immobiliser response bit-timing capture	med
+func	0fda46	isr_tc7_ack	TC7 ISR acknowledge stub (clear TFLG1 bit7)	med
+func	0fdd5f	isr_pll_ack	PLL-lock (CRGFLG 0x10) interrupt acknowledge stub	med
+func	0fdd70	isr_nop_dd70	empty interrupt stub	med
+func	0fc0f9	os_isr_exit	OS ISR epilogue: unwind nesting, run the dispatcher and switch context	high
+func	0fc189	os_trap_2801_thunk	trap thunk to os_trap_2801	med
+func	0fc18d	isr_canls_wake	CAN0 wake interrupt wrapper (os prologue/epilogue around canls_wake_isr)	med
+func	0fda4b	isr_stub_da4b	interrupt stub (returns stack)	med
+func	0fc19c	isr_canls_err	CAN0 error interrupt wrapper (around canls_err_isr)	med
+func	0fc1ab	isr_canls_rx	CAN0 receive interrupt wrapper (around canls_rx_isr)	med
+func	0fc1ba	isr_canls_tx	CAN0 transmit interrupt wrapper (around canls_tx_complete)	med
+func	0fc1c9	isr_canhs_wake	CAN4 wake interrupt wrapper (around canhs_wake_isr)	med
+func	0fc1d8	isr_canhs_err	CAN4 error interrupt wrapper (around canhs_err_isr)	med
+func	0fc1e7	isr_canhs_rx	CAN4 receive interrupt wrapper (around canhs_rx_isr)	med
+func	0fc1f6	isr_canhs_tx	CAN4 transmit interrupt wrapper (around canhs_tx_complete)	med
+func	0fc205	isr_os_tick	OS timer-tick interrupt wrapper (around os_isr_tick)	med
+ram	03258	v_os_service_id	current OSEK service id (0 when none); set on entry to each service	high
+ram	03257	v_os_sched_lock	OS scheduler/resource lock nesting (non-zero = locked)	high
+ram	03247	v_os_saved_ccr	saved CCR for critical-section enter/leave	high
+ram	03250	v_os_running_task	[2] id of the running task (0xffff when none)	high
+ram	03249	v_os_isr_nest	interrupt-nesting level	med
+ram	0324a	v_os_dispatch_lock	dispatcher lock (non-zero blocks context switch)	med
+ram	0324b	v_os_resched_pending	a reschedule is pending after the current ISR	med
+ram	03254	v_os_isr_source	id of the ISR currently being serviced	med
+ram	03259	v_os_alarm_ticks	[8] 4 alarm counters (2 bytes each), 0 = disarmed	med
+ram	03284	v_os_task_state	per-task state byte array (0=suspended,1=ready,4=running)	med
+ram	02d1b	v_dtc_slots	[320] 20 DTC slots x 16 bytes (code at +0, snapshot, status byte at +0x0f)	med
+ram	02d06	v_dtc_commit_req	DTC store commit/aging request bits	med
+ram	02b7a	v_diag_ls_flags	LS-CAN diagnostic session/transfer flags	med
+ram	02b79	v_diag_hs_flags	HS-CAN diagnostic session/transfer flags	med

@@ -1,0 +1,392 @@
+// CSetTimePage_Setup @ ram:00098c64  (982 bytes)
+
+/* Page 0x50: time, date, automatic sync, five number fields with limits */
+
+void CSetTimePage_Setup(int param_1)
+
+{
+  int iVar1;
+  
+  *(undefined1 *)(param_1 + 700) = 1;
+  CWodItem_SetAttribute(param_1 + 0x2b8,0);
+  CWodItem_SetIcon(param_1 + 0x2b8,0x21,0);
+  *(undefined1 *)(param_1 + 0x2cc) = 2;
+  CWodItem_SetAttribute(param_1 + 0x2c8,0);
+  CWodItem_SetTwoBytesA(param_1 + 0x2c8,0xd,1);
+  *(undefined1 *)(param_1 + 0x2dc) = 3;
+  CWodItem_SetAttribute(param_1 + 0x2d8,0);
+  CWodItem_SetTwoBytesA(param_1 + 0x2d8,4,0x22);
+  *(undefined1 *)(param_1 + 0x2ec) = 4;
+  CWodItem_SetAttribute(param_1 + 0x2e8,0);
+  CWodItem_SetTwoBytesA(param_1 + 0x2e8,0xc,0x20);
+  *(undefined1 *)(param_1 + 0x2fc) = 5;
+  CWodItem_SetAttribute(param_1 + 0x2f8,0x4100);
+  CWodTextItem_SetTextId(param_1 + 0x2f8,0x19);
+  *(undefined1 *)(param_1 + 0x40c) = 7;
+  CWodItem_SetAttribute(param_1 + 0x408,0x4100);
+  CWodTextItem_SetTextId(param_1 + 0x408,0x1a);
+  *(undefined1 *)(param_1 + 0x51c) = 9;
+  CWodItem_SetAttribute(param_1 + 0x518,0x4112);
+  iVar1 = clock_cfg_auto(&clock_settings);
+  if (iVar1 != 0) {
+    CWodItem_SetAttribute(param_1 + 0x518,*(ushort *)(param_1 + 0x51e) | 8);
+  }
+  CWodTextItem_SetTextId(param_1 + 0x518,0x1b);
+  *(undefined1 *)(param_1 + 0x62c) = 0xb;
+  CWodItem_SetAttribute(param_1 + 0x628,0x100);
+  CWodSlider_SetValue(param_1 + 0x628,0x16);
+  CWodSlider_SetMax(param_1 + 0x628,0x17);
+  CWodSlider_SetMin(param_1 + 0x628,0);
+  CWodSlider_SetFlag6(param_1 + 0x628,1);
+  CWodSlider_SetFlag7(param_1 + 0x628,1);
+  CWodSlider_SetStep(param_1 + 0x628,1);
+  CWodSlider_SetFlag0(param_1 + 0x628,0);
+  *(undefined1 *)(param_1 + 0x644) = 0xc;
+  CWodItem_SetAttribute(param_1 + 0x640,0);
+  CWodTextItem_SetText(param_1 + 0x640,&DAT_ram_000d580a,1);
+  *(undefined1 *)(param_1 + 0x754) = 0xd;
+  CWodItem_SetAttribute(param_1 + 0x750,0x100);
+  CWodSlider_SetValue(param_1 + 0x750,0x16);
+  CWodSlider_SetMax(param_1 + 0x750,0x3b);
+  CWodSlider_SetMin(param_1 + 0x750,0);
+  CWodSlider_SetFlag6(param_1 + 0x750,1);
+  CWodSlider_SetFlag7(param_1 + 0x750,1);
+  CWodSlider_SetStep(param_1 + 0x750,1);
+  CWodSlider_SetFlag0(param_1 + 0x750,0);
+  *(undefined1 *)(param_1 + 0x76c) = 0x15;
+  CWodItem_SetAttribute(param_1 + 0x768,0x100);
+  CWodSlider_SetValue(param_1 + 0x768,0x16);
+  CWodSlider_SetMax(param_1 + 0x768,0x1f);
+  CWodSlider_SetMin(param_1 + 0x768,1);
+  CWodSlider_SetFlag6(param_1 + 0x768,1);
+  CWodSlider_SetFlag7(param_1 + 0x768,1);
+  CWodSlider_SetStep(param_1 + 0x768,1);
+  CWodSlider_SetFlag0(param_1 + 0x768,0);
+  *(undefined1 *)(param_1 + 0x784) = 0x16;
+  CWodTextItem_SetText(param_1 + 0x780,&DAT_ram_000d5808,1);
+  *(undefined1 *)(param_1 + 0x894) = 0x17;
+  CWodItem_SetAttribute(param_1 + 0x890,0x100);
+  CWodSlider_SetValue(param_1 + 0x890,8);
+  CWodSlider_SetMax(param_1 + 0x890,0xc);
+  CWodSlider_SetMin(param_1 + 0x890,1);
+  CWodSlider_SetFlag6(param_1 + 0x890,1);
+  CWodSlider_SetFlag7(param_1 + 0x890,1);
+  CWodSlider_SetStep(param_1 + 0x890,1);
+  CWodSlider_SetFlag0(param_1 + 0x890,0);
+  *(undefined1 *)(param_1 + 0x8ac) = 0x18;
+  CWodTextItem_SetText(param_1 + 0x8a8,&DAT_ram_000d5808,1);
+  *(undefined1 *)(param_1 + 0x9bc) = 0x19;
+  CWodItem_SetAttribute(param_1 + 0x9b8,0x100);
+  CWodSlider_SetValue(param_1 + 0x9b8,0x7d5);
+  CWodSlider_SetMax(param_1 + 0x9b8,0x834);
+  CWodSlider_SetMin(param_1 + 0x9b8,2000);
+  CWodSlider_SetFlag6(param_1 + 0x9b8,1);
+  CWodSlider_SetStep(param_1 + 0x9b8,1);
+  CWodSlider_SetFlag0(param_1 + 0x9b8,0);
+  *(undefined1 *)(param_1 + 0xc) = 0x50;
+  CWodPage_SetCursor(param_1,1);
+  CWodPage_SetSize(param_1,0);
+  CWodPage_AddItem(param_1,param_1 + 0x2b8);
+  CWodPage_AddItem(param_1,param_1 + 0x2c8);
+  CWodPage_AddItem(param_1,param_1 + 0x2d8);
+  CWodPage_AddItem(param_1,param_1 + 0x2e8);
+  CWodPage_AddItem(param_1,param_1 + 0x2f8);
+  CWodPage_AddItem(param_1,param_1 + 0x408);
+  CWodPage_AddItem(param_1,param_1 + 0x518);
+  CWodPage_AddItem(param_1,param_1 + 0x628);
+  CWodPage_AddItem(param_1,param_1 + 0x640);
+  CWodPage_AddItem(param_1,param_1 + 0x750);
+  CWodPage_AddItem(param_1,param_1 + 0x768);
+  CWodPage_AddItem(param_1,param_1 + 0x780);
+  CWodPage_AddItem(param_1,param_1 + 0x890);
+  CWodPage_AddItem(param_1,param_1 + 0x8a8);
+  CWodPage_AddItem(param_1,param_1 + 0x9b8);
+  *(undefined4 *)(param_1 + 0x8c) = 0;
+  return;
+}
+
+
+/* ---- disassembly ----
+ram:00098c64  add -0x8,sp
+ram:00098c66  st.w lp,0x4[sp]
+ram:00098c6a  st.w r29,0x0[sp]
+ram:00098c6e  mov r6,r29
+ram:00098c70  mov 0x1,r17
+ram:00098c72  st.b r17,0x2bc[r29]
+ram:00098c76  movea 0x2b8,r29,r6
+ram:00098c7a  mov 0x0,r7
+ram:00098c7c  jarl 0x00089aea,lp
+ram:00098c80  movea 0x2b8,r29,r6
+ram:00098c84  movea 0x21,r0,r7
+ram:00098c88  mov 0x0,r8
+ram:00098c8a  jarl 0x00089c64,lp
+ram:00098c8e  mov 0x2,r16
+ram:00098c90  st.b r16,0x2cc[r29]
+ram:00098c94  movea 0x2c8,r29,r6
+ram:00098c98  mov 0x0,r7
+ram:00098c9a  jarl 0x00089aea,lp
+ram:00098c9e  movea 0x2c8,r29,r6
+ram:00098ca2  mov 0xd,r7
+ram:00098ca4  mov 0x1,r8
+ram:00098ca6  jarl 0x00089c42,lp
+ram:00098caa  mov 0x3,r15
+ram:00098cac  st.b r15,0x2dc[r29]
+ram:00098cb0  movea 0x2d8,r29,r6
+ram:00098cb4  mov 0x0,r7
+ram:00098cb6  jarl 0x00089aea,lp
+ram:00098cba  movea 0x2d8,r29,r6
+ram:00098cbe  mov 0x4,r7
+ram:00098cc0  movea 0x22,r0,r8
+ram:00098cc4  jarl 0x00089c42,lp
+ram:00098cc8  mov 0x4,r14
+ram:00098cca  st.b r14,0x2ec[r29]
+ram:00098cce  movea 0x2e8,r29,r6
+ram:00098cd2  mov 0x0,r7
+ram:00098cd4  jarl 0x00089aea,lp
+ram:00098cd8  movea 0x2e8,r29,r6
+ram:00098cdc  mov 0xc,r7
+ram:00098cde  movea 0x20,r0,r8
+ram:00098ce2  jarl 0x00089c42,lp
+ram:00098ce6  mov 0x5,r13
+ram:00098ce8  st.b r13,0x2fc[r29]
+ram:00098cec  movea 0x2f8,r29,r6
+ram:00098cf0  movea 0x4100,r0,r7
+ram:00098cf4  jarl 0x00089aea,lp
+ram:00098cf8  movea 0x2f8,r29,r6
+ram:00098cfc  movea 0x19,r0,r7
+ram:00098d00  jarl 0x00089d62,lp
+ram:00098d04  mov 0x7,r12
+ram:00098d06  st.b r12,0x40c[r29]
+ram:00098d0a  movea 0x408,r29,r6
+ram:00098d0e  movea 0x4100,r0,r7
+ram:00098d12  jarl 0x00089aea,lp
+ram:00098d16  movea 0x408,r29,r6
+ram:00098d1a  movea 0x1a,r0,r7
+ram:00098d1e  jarl 0x00089d62,lp
+ram:00098d22  mov 0x9,r11
+ram:00098d24  st.b r11,0x51c[r29]
+ram:00098d28  movea 0x518,r29,r6
+ram:00098d2c  movea 0x4112,r0,r7
+ram:00098d30  jarl 0x00089aea,lp
+ram:00098d34  mov 0x1084748,r6
+ram:00098d3a  jarl 0x00035e20,lp
+ram:00098d3e  cmp r0,r10
+ram:00098d40  be 0x00098d5a
+ram:00098d42  movea 0x518,r29,r6
+ram:00098d46  ld.hu 0x51e[r29],r10
+ram:00098d4a  ori 0x8,r10,r17
+ram:00098d4e  mov r17,r16
+ram:00098d50  zxh r16
+ram:00098d52  mov r16,r15
+ram:00098d54  mov r15,r7
+ram:00098d56  jarl 0x00089aea,lp
+ram:00098d5a  LAB_ram_00098d5a: movea 0x518,r29,r6
+ram:00098d5e  movea 0x1b,r0,r7
+ram:00098d62  jarl 0x00089d62,lp
+ram:00098d66  mov 0xb,r14
+ram:00098d68  st.b r14,0x62c[r29]
+ram:00098d6c  movea 0x628,r29,r6
+ram:00098d70  movea 0x100,r0,r7
+ram:00098d74  jarl 0x00089aea,lp
+ram:00098d78  movea 0x628,r29,r6
+ram:00098d7c  movea 0x16,r0,r7
+ram:00098d80  jarl 0x0008a97e,lp
+ram:00098d84  movea 0x628,r29,r6
+ram:00098d88  movea 0x17,r0,r7
+ram:00098d8c  jarl 0x0008ac42,lp
+ram:00098d90  movea 0x628,r29,r6
+ram:00098d94  mov 0x0,r7
+ram:00098d96  jarl 0x0008ab9c,lp
+ram:00098d9a  movea 0x628,r29,r6
+ram:00098d9e  mov 0x1,r7
+ram:00098da0  jarl 0x0008aa20,lp
+ram:00098da4  movea 0x628,r29,r6
+ram:00098da8  mov 0x1,r7
+ram:00098daa  jarl 0x0008aaac,lp
+ram:00098dae  movea 0x628,r29,r6
+ram:00098db2  mov 0x1,r7
+ram:00098db4  jarl 0x0008ab38,lp
+ram:00098db8  movea 0x628,r29,r6
+ram:00098dbc  mov 0x0,r7
+ram:00098dbe  jarl 0x0008a8f2,lp
+ram:00098dc2  mov 0xc,r13
+ram:00098dc4  st.b r13,0x644[r29]
+ram:00098dc8  movea 0x640,r29,r6
+ram:00098dcc  mov 0x0,r7
+ram:00098dce  jarl 0x00089aea,lp
+ram:00098dd2  movea 0x640,r29,r6
+ram:00098dd6  mov 0xd580a,r7
+ram:00098ddc  mov 0x1,r8
+ram:00098dde  jarl 0x00089ca6,lp
+ram:00098de2  mov 0xd,r12
+ram:00098de4  st.b r12,0x754[r29]
+ram:00098de8  movea 0x750,r29,r6
+ram:00098dec  movea 0x100,r0,r7
+ram:00098df0  jarl 0x00089aea,lp
+ram:00098df4  movea 0x750,r29,r6
+ram:00098df8  movea 0x16,r0,r7
+ram:00098dfc  jarl 0x0008a97e,lp
+ram:00098e00  movea 0x750,r29,r6
+ram:00098e04  movea 0x3b,r0,r7
+ram:00098e08  jarl 0x0008ac42,lp
+ram:00098e0c  movea 0x750,r29,r6
+ram:00098e10  mov 0x0,r7
+ram:00098e12  jarl 0x0008ab9c,lp
+ram:00098e16  movea 0x750,r29,r6
+ram:00098e1a  mov 0x1,r7
+ram:00098e1c  jarl 0x0008aa20,lp
+ram:00098e20  movea 0x750,r29,r6
+ram:00098e24  mov 0x1,r7
+ram:00098e26  jarl 0x0008aaac,lp
+ram:00098e2a  movea 0x750,r29,r6
+ram:00098e2e  mov 0x1,r7
+ram:00098e30  jarl 0x0008ab38,lp
+ram:00098e34  movea 0x750,r29,r6
+ram:00098e38  mov 0x0,r7
+ram:00098e3a  jarl 0x0008a8f2,lp
+ram:00098e3e  movea 0x15,r0,r11
+ram:00098e42  st.b r11,0x76c[r29]
+ram:00098e46  movea 0x768,r29,r6
+ram:00098e4a  movea 0x100,r0,r7
+ram:00098e4e  jarl 0x00089aea,lp
+ram:00098e52  movea 0x768,r29,r6
+ram:00098e56  movea 0x16,r0,r7
+ram:00098e5a  jarl 0x0008a97e,lp
+ram:00098e5e  movea 0x768,r29,r6
+ram:00098e62  movea 0x1f,r0,r7
+ram:00098e66  jarl 0x0008ac42,lp
+ram:00098e6a  movea 0x768,r29,r6
+ram:00098e6e  mov 0x1,r7
+ram:00098e70  jarl 0x0008ab9c,lp
+ram:00098e74  movea 0x768,r29,r6
+ram:00098e78  mov 0x1,r7
+ram:00098e7a  jarl 0x0008aa20,lp
+ram:00098e7e  movea 0x768,r29,r6
+ram:00098e82  mov 0x1,r7
+ram:00098e84  jarl 0x0008aaac,lp
+ram:00098e88  movea 0x768,r29,r6
+ram:00098e8c  mov 0x1,r7
+ram:00098e8e  jarl 0x0008ab38,lp
+ram:00098e92  movea 0x768,r29,r6
+ram:00098e96  mov 0x0,r7
+ram:00098e98  jarl 0x0008a8f2,lp
+ram:00098e9c  movea 0x16,r0,r10
+ram:00098ea0  st.b r10,0x784[r29]
+ram:00098ea4  movea 0x780,r29,r6
+ram:00098ea8  mov 0xd5808,r7
+ram:00098eae  mov 0x1,r8
+ram:00098eb0  jarl 0x00089ca6,lp
+ram:00098eb4  movea 0x17,r0,r17
+ram:00098eb8  st.b r17,0x894[r29]
+ram:00098ebc  movea 0x890,r29,r6
+ram:00098ec0  movea 0x100,r0,r7
+ram:00098ec4  jarl 0x00089aea,lp
+ram:00098ec8  movea 0x890,r29,r6
+ram:00098ecc  mov 0x8,r7
+ram:00098ece  jarl 0x0008a97e,lp
+ram:00098ed2  movea 0x890,r29,r6
+ram:00098ed6  mov 0xc,r7
+ram:00098ed8  jarl 0x0008ac42,lp
+ram:00098edc  movea 0x890,r29,r6
+ram:00098ee0  mov 0x1,r7
+ram:00098ee2  jarl 0x0008ab9c,lp
+ram:00098ee6  movea 0x890,r29,r6
+ram:00098eea  mov 0x1,r7
+ram:00098eec  jarl 0x0008aa20,lp
+ram:00098ef0  movea 0x890,r29,r6
+ram:00098ef4  mov 0x1,r7
+ram:00098ef6  jarl 0x0008aaac,lp
+ram:00098efa  movea 0x890,r29,r6
+ram:00098efe  mov 0x1,r7
+ram:00098f00  jarl 0x0008ab38,lp
+ram:00098f04  movea 0x890,r29,r6
+ram:00098f08  mov 0x0,r7
+ram:00098f0a  jarl 0x0008a8f2,lp
+ram:00098f0e  movea 0x18,r0,r16
+ram:00098f12  st.b r16,0x8ac[r29]
+ram:00098f16  movea 0x8a8,r29,r6
+ram:00098f1a  mov 0xd5808,r7
+ram:00098f20  mov 0x1,r8
+ram:00098f22  jarl 0x00089ca6,lp
+ram:00098f26  movea 0x19,r0,r15
+ram:00098f2a  st.b r15,0x9bc[r29]
+ram:00098f2e  movea 0x9b8,r29,r6
+ram:00098f32  movea 0x100,r0,r7
+ram:00098f36  jarl 0x00089aea,lp
+ram:00098f3a  movea 0x9b8,r29,r6
+ram:00098f3e  movea 0x7d5,r0,r7
+ram:00098f42  jarl 0x0008a97e,lp
+ram:00098f46  movea 0x9b8,r29,r6
+ram:00098f4a  movea 0x834,r0,r7
+ram:00098f4e  jarl 0x0008ac42,lp
+ram:00098f52  movea 0x9b8,r29,r6
+ram:00098f56  movea 0x7d0,r0,r7
+ram:00098f5a  jarl 0x0008ab9c,lp
+ram:00098f5e  movea 0x9b8,r29,r6
+ram:00098f62  mov 0x1,r7
+ram:00098f64  jarl 0x0008aa20,lp
+ram:00098f68  movea 0x9b8,r29,r6
+ram:00098f6c  mov 0x1,r7
+ram:00098f6e  jarl 0x0008ab38,lp
+ram:00098f72  movea 0x9b8,r29,r6
+ram:00098f76  mov 0x0,r7
+ram:00098f78  jarl 0x0008a8f2,lp
+ram:00098f7c  movea 0x50,r0,r14
+ram:00098f80  st.b r14,0xc[r29]
+ram:00098f84  mov r29,r6
+ram:00098f86  mov 0x1,r7
+ram:00098f88  jarl 0x0008d000,lp
+ram:00098f8c  mov r29,r6
+ram:00098f8e  mov 0x0,r7
+ram:00098f90  jarl 0x0008cfe8,lp
+ram:00098f94  mov r29,r6
+ram:00098f96  movea 0x2b8,r29,r7
+ram:00098f9a  jarl 0x0008cdec,lp
+ram:00098f9e  mov r29,r6
+ram:00098fa0  movea 0x2c8,r29,r7
+ram:00098fa4  jarl 0x0008cdec,lp
+ram:00098fa8  mov r29,r6
+ram:00098faa  movea 0x2d8,r29,r7
+ram:00098fae  jarl 0x0008cdec,lp
+ram:00098fb2  mov r29,r6
+ram:00098fb4  movea 0x2e8,r29,r7
+ram:00098fb8  jarl 0x0008cdec,lp
+ram:00098fbc  mov r29,r6
+ram:00098fbe  movea 0x2f8,r29,r7
+ram:00098fc2  jarl 0x0008cdec,lp
+ram:00098fc6  mov r29,r6
+ram:00098fc8  movea 0x408,r29,r7
+ram:00098fcc  jarl 0x0008cdec,lp
+ram:00098fd0  mov r29,r6
+ram:00098fd2  movea 0x518,r29,r7
+ram:00098fd6  jarl 0x0008cdec,lp
+ram:00098fda  mov r29,r6
+ram:00098fdc  movea 0x628,r29,r7
+ram:00098fe0  jarl 0x0008cdec,lp
+ram:00098fe4  mov r29,r6
+ram:00098fe6  movea 0x640,r29,r7
+ram:00098fea  jarl 0x0008cdec,lp
+ram:00098fee  mov r29,r6
+ram:00098ff0  movea 0x750,r29,r7
+ram:00098ff4  jarl 0x0008cdec,lp
+ram:00098ff8  mov r29,r6
+ram:00098ffa  movea 0x768,r29,r7
+ram:00098ffe  jarl 0x0008cdec,lp
+ram:00099002  mov r29,r6
+ram:00099004  movea 0x780,r29,r7
+ram:00099008  jarl 0x0008cdec,lp
+ram:0009900c  mov r29,r6
+ram:0009900e  movea 0x890,r29,r7
+ram:00099012  jarl 0x0008cdec,lp
+ram:00099016  mov r29,r6
+ram:00099018  movea 0x8a8,r29,r7
+ram:0009901c  jarl 0x0008cdec,lp
+ram:00099020  mov r29,r6
+ram:00099022  movea 0x9b8,r29,r7
+ram:00099026  jarl 0x0008cdec,lp
+ram:0009902a  st.w r0,0x8c[r29]
+ram:0009902e  ld.w 0x4[sp],lp
+ram:00099032  ld.w 0x0[sp],r29
+ram:00099036  add 0x8,sp
+ram:00099038  jmp [lp]
+*/

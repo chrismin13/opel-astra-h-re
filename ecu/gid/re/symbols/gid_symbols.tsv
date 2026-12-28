@@ -1,0 +1,106 @@
+# GID Delta symbols. addr_800 is empty when the item exists only in 8.0.1. Apply with tools/ghidra/GidSymbols.java
+kind	addr_801	addr_800	name	comment
+func	00e6c4	00e6c4	net_manager_per_channel	Virtual network manager (argument = channel). NOT ISO-TP — that is 0x222C2-0x23066 (see notes/09)
+func	01b5e0	01b5e0	diag_04_clear_dtc	SID 04 handler
+func	01b686	01b686	diag_10	SID 10 handler
+func	01b734	01b734	diag_1A_read_did	SID 1A handler, uses the DID table
+func	01b8aa	01b8aa	diag_20	SID 20 handler
+func	01b8e6	01b8e6	diag_23_read_memory	SID 23: EEPROM 0x000-0x3FF window, no security, max 0xFB bytes
+func	01bc0a	01bc0a	diag_27_security	SID 27 handler
+func	01be8e	01be8e	diag_28	SID 28 handler
+func	01bf2c	01bf2c	diag_34	SID 34 handler
+func	01c07c	01c07c	diag_36	SID 36 handler
+func	01c24a	01c24a	diag_3B_write_did	SID 3B handler
+func	01c3ce	01c3ce	diag_3E	SID 3E handler
+func	01c46a	01c46a	diag_A2	SID A2 handler
+func	01c4e8	01c4e8	diag_A5	SID A5 handler
+func	01c65a	01c65a	diag_A9_dtc	SID A9 handler
+func	01c982	01c982	diag_AA_read_dpid	SID AA handler, uses the DPID table
+func	01ccd6	01ccd6	diag_AE	SID AE handler
+func	01cfae	01cfae	diag_31	SID 31 handler
+func	021148	021148	dpid_5E_theft	Theft-protection status bits
+func	021250	021250	theft_tp_frame_rx	Receives 8-byte TP frames
+func	021b5c	021b5c	theft_tp_dispatch	Pairing request dispatcher (data[1] & 0x0F)
+func	0237fe	0237ec	dpid_17_adc	ADC voltage
+func	02387e	02386c	dpid_18_adc	ADC-derived conversions
+func	023ada	023ac8	dpid_19	DPID 19 builder
+func	023e98	023e60	can_periodic_task	Periodic CAN task
+func	024132	0240fa	ls_transceiver_hvwu	LS transceiver wake mode
+func	0246c8	024690	dpid_7E	DPID 7E builder
+func	02492e	0248f6	can_dtc_self_test	Self-test / DTC posting
+func	02ddce	02e070	shell_dispatch	UART shell command dispatcher
+func	02defe	02e1a0	shell_line_editor	UART shell character handler
+func	02efe2	02f284	shell_print	UART shell output
+func	02eac0	02ed62	log_printf	Module log output
+func	02f362	02f604	shell_cmd_testmodepage	UART command TestModePage, fakes the SETTINGS long press
+func	03a250	03a4e6	cs_post_message	Internal message post (msgId, payload, len)
+func	03eeb6	03f14c	diag_read_eeprom	Used by SID 23
+func	039b2e	039dd0	cfg_bc_speed_enabled	Always returns 0 in 8.0.1: gates the BC Speed item
+func	0440b0	044200	dpid_13_display_power	DPID 13 builder
+func	044208	044358	dpid_14_lcd_temps	DPID 14 builder
+func	0443d6	044526	dpid_15_heater	DPID 15 builder
+func	0445d0	044720	dpid_16_display_flags	DPID 16 builder
+func	047d2e	047e26	gid_dimming_init	Loads dimming LUT (EEPROM 0x44-0x50); 8.0.1 also 0x19F
+func	04804a	04811a	gid_dimming_set_output	Dimming PWM output. The LED-too-hot limit exists in both versions (0x48222); 8.0.1 only adds LED-temperature correction of the lowest PWM value (EEPROM 0x19F)
+func	046304	04641a	gid_temp_convert	Thermistor / ADC temperature conversion
+func	06aab0	06aa30	eeprom_read	(addr, buf, len), addr + len <= 0x3A2
+func	06a8d6	06a8b6	eeprom_read_default	Default value from the flash table
+func	06a918	06a8f8	eeprom_shutdown	Flush before power down
+func	072542	072486	FuBC_ctor	Board computer function unit
+func	073c3e	073980	FuBC_init	Board computer screen set-up
+func	0735d0	073312	FuBC_on_message	Sets the test mode flag
+func	07405a	073ce2	FuBC_set_test_mode_log	Logs "Activate FU BC - Test mode %s"
+func	074326	073fae	FuBC_on_bc_button	Steps the test pages
+func	074aa2	07472a	FuBC_request_main_page	Sends request 0x80 to FuMain
+func	074c7e	074906	dpid_0B	DPID 0B builder
+func	074d14	07499c	dpid_0C	DPID 0C builder
+func	074e88	074b10	dpid_10	DPID 10 builder
+func	074f06	074b8e	dpid_11	DPID 11 builder
+func	074f58	074be0	dpid_12	DPID 12 builder
+func	074faa	074c32	FuBC_execute	Recalculates all BC items
+func	0752b8	074eea	FuBC_update_screen	Refreshes the BC menu text
+func	079e94	0799f2	FuBC_on_return	Top-level Return
+func	08058c	0800ea	CRange_get_config	EEPROM 0x1E-0x3D
+func	080a70	0805ce	CRange_build_dpid	DPID 11 / 12 content
+func	080e3a	080998	CRange_calculate_function	Formats the range
+func	08154e	0810ac	CRange_calc_range	range = TC-Dist / RC-Dist
+func	081606	081164	CRange_round_hysteresis	Rounds the range with hysteresis
+func	08224c	081daa	CRange_calc_tank_content	Sensor value to litres
+func	083ca4		CSpeed_print_value	New in 8.0.1, unused
+func	083f1a		CSpeed_build_dpid	New in 8.0.1
+func	083f58		CSpeed_get_config	New in 8.0.1
+func	08a8a0	089eda	dpid_vehicle_data	Shared builder of DPID 04-0A
+func	08e7a0	08ddda	menu_set_cursor	Menu control cursor
+func	090210	08f84a	fu_request_display	Posts a display request (message 0x77)
+func	093136	092770	FuMain_get	Singleton getter
+func	093680	092cba	FuMain_ctor	Main page function unit
+func	093e58	093492	FuMain_on_data_exchange	Request 0x80 selects the tab
+func	093a7e	0930b8	FuMain_send_hmi_settings	Logs SendHmiSystemSettings
+func	09487e	093eb8	FuMain_rebuild_main_page	Restores the last tab
+func	09493e	093f78	FuMain_build_tab_list	From the fitted-FU mask
+func	095030	09466a	FuMain_select_tab	Sets the tab cursor
+func	0954f8	094b32	FuMain_fu_to_tab	FU id to tab position
+func	095534	094b6e	FuMain_store_last_tab	Last tab byte
+func	0a5688	0a48be	get_string	String lookup by language and string ID
+func	0a922a	0a83b2	rtc_ram_read	(addr, buf, len), battery-backed RAM
+table	008550	008550	sw_vers	Version strings
+table	0c1968	0c0aa8	can_tx_ids	37 x u16 (id << 2), MS then LS
+table	0c19b2	0c0af2	can_tx_dlc	DLC per TX object
+table	0c1be8	0c0d28	can_rx_ids	79 x u16 (id << 2), MS then LS
+table	0c1c88	0c0dc8	can_rx_index_map	RX object to handler
+table	0c351c	0c26c4	shell_cmd_table	20 function pointers
+table	0c71e4	0c638c	msg_names	280 x 50 bytes
+table	0ca8c8	0c9a70	log_module_names	30-byte records
+table	0cb970	0cab18	diag_services	{u8 sid, u8 flags, u16 0, u32 handler}
+table	0cb9f8	0caba0	diag_23_window	{u32 start, u32 length, u32 security level}
+table	0cbb84	0cad38	diag_dids	DIDs on the MS-CAN diagnostic address, 16-byte records
+table	0cbe84	0cb028	diag_dpids	{u8 dpid, u8 len, u16 0, u32 builder}
+table	0cc00c	0cb1b0	diag_dids_2	Second, shorter DID table
+table	0d4844	0d373c	test_page_names	7 string pointers
+table	0da920	0d96a8	FuMain_vtable	vtable
+table	0f4b2c	0f3790	eeprom_defaults	0x3A2 x {u32 value, u32 partition mask}
+ram	1037e08	10374e0	FuMain_instance	FuMain singleton
+ram	10001d0	10001d0	shell_testmode_copy	Shell's own copy of the test mode
+ram	10035c0	10035bc	shell_history	10 entries x 80 bytes
+func	0a58a4	0a4ada	app_checksum_test	(start, end): 16-bit 0 minus every byte, stored after F0 0D
+func	0a599c	0a4bd2	app_checksum_run	Tests the bootloader and the application

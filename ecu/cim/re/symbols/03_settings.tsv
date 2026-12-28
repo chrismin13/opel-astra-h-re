@@ -1,0 +1,50 @@
+kind	addr	name	comment	confidence
+ram	021fa	v_eep_feat_flags	DID 02[0]: bit 0 wheel radio buttons, 1 extra wheel switches 5/6, 2 cruise, 3 other wiper stalk type (never detected), 4 rear wiper. Tested at 0f2720, 0f2428, 0e51e5, 0ee504, 0e5b48	high
+ram	021fb	v_eep_stalk_swap	DID 02[1] bit 0: stalks swapped left/right (pins 0ee886, cancel direction 0e4c18, expected types 0ee4ff)	high
+ram	021fc	v_eep_stay_on_min	DID 03[0]: minutes 0x170 byte 0 bit 4 stays set after ignition off (0e850e), ended by a door with the key out (0e84b9)	high
+ram	021fd	v_eep_key_in_mode	DID 03[1] bit 0: what counts as key in (0e81ca); inferred: Open&Start	med
+ram	021ff	v_eep_wiper_int_def	DID 04[1]: default front interval pause, 0.5 s per count (0e5a16)	high
+ram	02200	v_eep_wiper_int_max	DID 04[2]: longest taught pause, 0.5 s per count (0e5b24, 0e5548)	high
+ram	02201	v_eep_wiper_int_min	DID 04[3]: shortest taught pause, 0.5 s per count (0e5543)	high
+ram	02206	v_eep_04_8_unused	DID 04[8]: no reader [unused]	high
+ram	02208	v_eep_04_10_unused	DID 04[10]: no reader [unused]	high
+ram	0220d	v_eep_05_3_unused	DID 05[3]: no reader [unused]	high
+ram	0220e	v_eep_keylock_min	[2] DID 06[0..1]: minutes until the key lock magnet releases, 0 = never (0e861e)	high
+ram	02210	v_eep_keylock_cfg	DID 06[2]: bit 0 key lock fitted (0e8614), bits 1/2 lock logic (0e8689, 0e867e); inferred: automatic vs Easytronic	med
+ram	02211	v_eep_programmed_mark	DID 06[3]: 0x5A = settings programmed, else fault B1001 (0e2976)	high
+ram	02225	v_eep_08_15_unused	DID 08[15..19]: no reader [unused]	high
+ram	0222a	v_eep_chime_timeout	DID 09[0]: chime request lifetime x10 ticks (0ef86b)	high
+ram	0222b	v_eep_chime_min_play	DID 09[1]: ticks a chime plays before it may be interrupted (0e1036, 0ef9c3); inferred: 10 ms tick	med
+ram	0222c	v_eep_09_2_unused	DID 09[2]: no reader [unused]	high
+ram	0222e	v_eep_0a_0_unused	DID 0A[0..2]: no reader [unused]	high
+ram	02231	v_eep_open_gong_cnt	DID 0A[3]: repeats of the gong for the fifth 0x230 opening, engine running (0f05ac)	high
+ram	02232	v_eep_key_warn_cnt	DID 0A[4]: key-left-in gongs, 0 = off, FF = endless (0ef3a0, 0f0801)	high
+ram	02233	v_eep_0a_5_unused	DID 0A[5]: no reader [unused]	high
+ram	02235	v_eep_door_spd_on	DID 0A[7]: km/h above which an open door gongs, engine running (0f069f)	high
+ram	02236	v_eep_door_spd_off	DID 0A[8]: km/h at or below which it is armed again (0f05e0)	high
+ram	02237	v_eep_0a_9_unused	DID 0A[9..11]: no reader [unused]	high
+ram	0223c	v_eep_0b_2_unused	DID 0B[2..3]: no reader [unused]	high
+ram	0223f	v_eep_0c_1_unused	DID 0C[1]: no reader [unused]	high
+ram	0210e	v_eep_dtc_mask	[12] DID 12: 96 fault-code enable bits, 0 = never stored (0e2461)	high
+ram	02c50	v_eep_modules_hs	DID B9: HS-CAN modules expected (0e6532..0e66fb)	high
+ram	02c52	v_eep_modules_ls	DID BA: LS-CAN modules expected (0e6235..0e64d7, 0e7c67)	high
+ram	02c4e	v_eep_bb	DID BB: stored and read back only (0f4f7e, 0f4fb3) [unused]	high
+ram	024d2	v_wiper_int_out	front interval pause sent in LS-CAN 0x175 byte 3, 0.5 s per count (0ede0a)	high
+ram	024bf	v_wiper_int_timer	time since the interval was switched off, 0.5 s per count (0e5b34)	high
+ram	024ff	v_key_status	bit 0 key in, bit 4 ignition state changed, bit 6 still-on signal	high
+table	e1a8a	tbl_dtc_list	96 fault codes, 3 bytes each: code, sub-code	high
+func	0e200b	diag_eep_load_all	read all settings blocks at start, flash defaults if a checksum is bad	high
+func	0e2445	diag_dtc_enabled	is this fault code enabled in v_eep_dtc_mask	high
+func	0e2976	diag_check_programmed	fault B1001 unless v_eep_programmed_mark is 0x5A	high
+func	0e3ed5	diag_dtc_set	store a fault code (index, sub-condition)	high
+func	0e3fb7	diag_dtc_clear	fault condition gone	med
+func	0e553d	wiper_int_teach	keep the measured pause within min and max	high
+func	0e5ac0	wiper_int_measure	time the pause while the interval is off	high
+func	0e61f4	can_ls_modules_check	U-codes for missing LS-CAN modules named in DID BA	high
+func	0e64e9	can_hs_modules_check	U-codes for missing HS-CAN modules named in DID B9	high
+func	0e84a6	key_stay_on_timer	still-on signal after ignition off	high
+func	0e864a	key_lock_sm	key lock magnet	high
+func	0ee4ce	stalk_type	stalk type found (0,1) or expected (2,3)	high
+func	0ee53d	stalk_type_check	fault B3840 when found and expected types differ	high
+func	0f0382	aud_openings_update	note changes of the five openings in LS-CAN 0x230	high
+func	0f2428	swc_extra_switches_sm	wheel switches 5/6 to HS-CAN; inferred: Easytronic shift buttons	med

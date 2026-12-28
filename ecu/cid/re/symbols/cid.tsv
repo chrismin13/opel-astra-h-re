@@ -1,0 +1,269 @@
+kind	addr	name	comment	confidence
+func	0231b6	adc_init	Five channels (GID: more); handler, alarm 19, start values	high
+func	0232fc	adc_calibrated	(channel) filtered value x 800 / (800 + EEPROM 2E8, 2E9, 2EE, 2EF for channels 0, 1, 3, 4)	high
+func	023846	dpid_17	[0,1] channel 4 calibrated, [4] battery 0.1 V, rest 0; no contrast voltages in the CID	high
+func	023924	dpid_18	All zero: the GID's contrast control does not exist here	high
+func	02ca58	CGI_Init	Empty: the CID has no graphics serial link	high
+func	02ca5a	CGI_Start	Empty	high
+func	02cce2	CGI_StateMachine	Returns 0; not called; inferred: place and size	med
+func	02ccee	CGI_Poll	Empty, called every 5 ms	high
+func	02e89c	shell_cmd_setscreen	Console "SetScreen": test pictures 0-13, posts message C8; "off" posts C9	high
+func	03e87a	diag_feature_mask	Table of bits for the DID and DPID access groups	high
+func	03edfc	did_12_lcd_temperature_calibration	EEPROM 12E, 130, 131-132, 135: sensor offsets, substitute temperatures, board to LCD difference	high
+func	03ef94	did_14_dimming_curves	EEPROM 2A2-2E6 (45h bytes): cold lamp curves	high
+func	03eff0	did_15_display_adjust	EEPROM 2E7 (brightness), 19E (production factor), 2FE-303 (FPGA phase and sync), 19F	high
+func	040456	dpid_14_empty	All zero (GID: LCD temperatures)	high
+func	04048c	dpid_15_empty	All zero (GID: heater)	high
+func	041006	diag2_feature_mask	Same as 03E87A for the LS-CAN list	high
+func	041eae	TempCalcBase_dtor_b	Second copy, in the table at C5868	high
+func	041ed0	TempCalcBase_GetFlags_b	Returns 0; base version	high
+func	041ed6	TempCalcBase_HasError_b	Byte +1A	high
+func	041ee2	DisplayCtrl_Instance	The display control object (300h bytes at 10D43A4), built on first use	high
+func	041f22	DisplayCtrl_dtor_b	Frees the object	high
+func	041f44	CidHeaterControl_Instance	The heater control object (0Ch bytes at 10D46A8)	high
+func	041f7a	DisplayCtrl_SwitchPanel	(on) output bit 80h, backlight 0, panel supply P7.6, 200 ms alarm B5 before the light comes back	high
+func	042144	DisplayCtrl_CalcLightOutput	Dim curve, cold and hot tables, production factor, PWM; fixed 70 % when the dimming EEPROM block is bad	high
+func	0422a8	DisplayCtrl_OnInput	(no ramp) takes the light input from LS-CAN 235 and updates the light	high
+func	0423a4	DisplayCtrl_Start	Alarms B3, B4, CB, B5; init; logs the first temperatures; 333 ms cycle	high
+func	0425c6	DisplayCtrl_GetBrightness	Brightness output 0..1000	high
+func	04264a	DisplayCtrl_OnMessage	Task 12 message handler: start/stop A7-A9, settings 9E, light AB, tests AD/AE, forced day/night AF, cycle B3	high
+func	042aa0	DisplayCtrl_OnSensorUpdate	(update object) kind 0 LCD, 3 board, 5 corrected temperature, 4 sensor flags with log	high
+func	042d38	DisplayCtrl_ctor	Dimming at +0C, brightness +1BC, LCD sensor +24C, board sensor +2A4	high
+func	042e20	DisplayCtrl_PollSensors	Every 333 ms one step: LCD sensor, board sensor, then the error check	high
+func	042eea	DisplayCtrl_Init	Reads flags (EEPROM 005), sensor limits and substitute temperatures, builds sensors, brightness and dimming	high
+func	04322c	DisplayCtrl_GetLcdTemp	LCD sensor or, for sensor source 1, board temperature minus the EEPROM difference	high
+func	043682	dpid_13_display_power	[0] input, [1] nominal, [2] current light 0..255; [3,4] LCD temperature (+40 C, 0.5 C), [5] battery 0.1 V; [6] bits 0-2 light state, bit 6 sensor good, bit 7 input valid	high
+func	043800	dpid_16_display_flags	[6] day/night setting, panel wanted, panel on, night 10h, normal 40h, curve 80h	high
+func	043976	DisplayCtrl_SetInversion	(input) picks day or night pictures from the setting, light input and EEPROM 005 bit 1; posts message 33	high
+func	043b4a	DisplayCtrl_CheckErrors	Board sensor, LCD sensor, program checksum, I2C; message CE for the fault memory	high
+func	043c4e	DisplayCtrl_StoreErrorReasons	Reason bits: 1/2 board short to ground/plus, 4 checksum, 8 I2C, 10h/20h LCD sensor short	high
+func	043db0	DisplayCtrl_ResetSensors	First reading of both sensors	high
+func	043f98	DisplayCtrl_LogTemps	Log line "Temperatures @"	high
+func	04408e	DisplayCtrl_CheckLcdSupply	Returns 1, not called; inferred: place in the file	med
+func	04409a	DisplayCtrl_CheckContrastVoltage	Returns 1, not called; inferred: place in the file	med
+func	0440a6	Dimming_dtor	Base class	high
+func	0440c8	Dimming_ctor	Production factor 100, light 0	high
+func	044102	Dimming_Ramp	(value, step 0-48, target) follows the curve at C5C88, about 1/e shape	high
+func	044206	CidDimming_ApplyProductionFactor	Light x EEPROM 19E / 100, at most 1000	high
+func	044238	CidDimming_dtor	Frees the object	high
+func	04425a	DisplayCtrl_Instance_b	Copy of DisplayCtrl_Instance	high
+func	04429a	CidHeaterControl_dtor	Frees the object; inferred: place beside its Instance function	med
+func	0442bc	CidHeaterControl_Instance_b	Copy	high
+func	0442f2	CidDimming_Init	EEPROM 055-07B (night, day and hot curves) and 2A2-2E7 (cold curves) into tables; bad block = defaults	high
+func	045104	CidDimming_FindFullLightTemp	(row) temperature where the cold table leaves 100 %	high
+func	04519e	CidDimming_GetDimLimit1	That temperature for the present light, interpolated between the 4 rows	high
+func	0453fa	CidDimming_SetOutput	(light 0..1000) to PWM 1; for sensor source 1 plus 1.5 x heater boost	high
+func	04549c	CidDimming_UpdateBoost	Same output with a new boost; not called	high
+func	0454f4	CidDimming_Off	PWM 1 = 0	high
+func	04550a	CidDimming_ApplyChart	Light input through the day or night curve (6 points)	high
+func	0455b0	CidDimming_LimitByTemp	Cold: raises the light by the table at +58; hot: limits it by the curve at +38; state at +19C	high
+func	045c92	CidDimming_GetState	0 normal, 1 hot limit, 4 cold table active	high
+func	045c9c	CidDimming_Log	Log line "CidDimming:"; not called	high
+func	045d08	CidDimming_FindColumns	(row, temperature) the two of 13 temperatures around it	high
+func	045d82	CidDimming_Interpolate	Between two temperatures and two light rows	high
+func	045ec8	DisplayCtrl_Instance_c	Copy	high
+func	045f08	CFlag_ctor	Test mode flag at +0 of display control	high
+func	045f30	CFlag_dtor	Frees the object	high
+func	045f52	CFlag_Set	Test mode on: normal light control stops	high
+func	045f80	CFlag_Clear	Test mode off	high
+func	045f8a	CFlag_Get	Is test mode on?	high
+func	045f96	DisplayCtrl_TestLight	(percent) fixed light from the tester	high
+func	045fe6	DisplayCtrl_TestBrightness	(percent) fixed brightness from the tester	high
+func	04601c	DisplayCtrl_Instance_d	Copy	high
+func	04605c	TempSensor_ctor	Not initialised yet	high
+func	046086	TempSensor_Update	States 0 start, 1 valid, 2 frozen (at most 8 s), 3 invalid; needs 5 s of good values to come back	high
+func	046320	TempSensor_Init	Limits, state 0	high
+func	046360	TempSensor_GetFlags	1 short to ground, 2 short to plus, 4 above, 8 below range	high
+func	046414	TempSensor_BadInFirstReads	Out of the hard limits within the first 4 readings	high
+func	046442	TempSensor_SetLimits	{channel, offset, short low, short high, range low, range high}	high
+func	04649e	DisplayCtrl_Instance_e	Copy	high
+func	0464de	CidBrightness_ctor	Two EEPROM bytes and the output	high
+func	04650e	CidBrightness_dtor	Frees the object	high
+func	046530	CidBrightness_Init	EEPROM 2E7 (factory value) and 07A (signed offset); default 80h and 0	high
+func	0465c2	CidBrightness_On	Sets PWM 2 to the stored value	high
+func	0465de	CidBrightness_Off	PWM 2 = 0	high
+func	0465f6	CidBrightness_Set	(0..1000) PWM 2	high
+func	046616	CidBrightness_Get	Stored value	high
+func	046620	CidBrightness_Calc	value / 255 x 1000 + offset, limited to 0..1000	high
+func	046ed4	BoardTempCalc_HasError	Byte +1A	high
+func	046ee0	BoardTempCalc_dtor	Frees the object	high
+func	046f1c	DisplayCtrl_Instance_f	Copy	high
+func	046f7e	TempUpdateBoardCalc_GetKind	3	high
+func	046f84	BoardTempCalc_Update	Reads the sensor, calculates, tells display control (kinds 3 and 4)	high
+func	0470bc	BoardTempCalc_RatioToResistance	10 kOhm x (1023 / x - 1)	high
+func	04715c	TempCalcBaseLcd_dtor_b	Frees the object	high
+func	04717e	TempFlagsLcdCalc_dtor	Frees the object	high
+func	0471ae	TempFlagsLcdCalc_GetKind	4	high
+func	0471c6	CidLcdTempCalc_dtor	Frees the object	high
+func	047252	CidLcdTempCalc_Init	(limits, substitute temperature)	high
+func	0472a0	CidLcdTempCalc_Update	Reads the sensor, calculates, tells display control (kinds 0 and 4)	high
+func	0473ba	CidLcdTempCalc_GetTemp	0.01 C	high
+func	047402	CidLcdTempCalc_RatioToTemp	47 kOhm divider: R / 47k to the table	high
+func	0474bc	CidLcdTempCalc_CalcTemp	From the AD value	high
+func	0474ec	CidLcdTempCalc_Lookup	NTC table at C6BEC: 18 points, 120 to -49 C; minus the EEPROM offset	high
+func	047794	CidHeaterControl_Step	Lamp boost when colder than 0 C at full light: states inactive, max dimming, boost (270 s), decline (30 s), end; not called in this version	high
+func	047b22	CidHeaterControl_GetTemp	Corrected LCD temperature	high
+func	047b46	CidHeaterControl_SetDimming	Keeps the present light	high
+func	047b4e	CidHeaterControl_Now	Seconds since start	high
+func	047b64	CidHeaterControl_Init	State inactive	high
+func	047bac	CidHeaterControl_Log	Log line with state and boost	high
+func	047c9c	Txt_SkipEscape	Length of an escape sequence while measuring; changes the font on the way	high
+func	048148	Txt_ParseFontSize	"S_" plus one or two size letters, or "DEF"	high
+func	048590	Txt_Prescan	Whole text once: line heights, "k" and "n" modes; the CID knows more size letters	high
+func	04e25e	CDisplayManager_GetLog	Log module	high
+func	04e268	CDisplayManager_CopyPicturesToRam	DMA of all pictures and fonts (5E4F38h bytes) from flash to 1131148; message C6 at the end	high
+func	04e7d2	CDisplayManager_SetVariant	(radio kind) Siemens EHU4 (0Ch): writes EEPROM 300 to FPGA register 16	high
+func	04eb00	CDisplayManager_BoxSuppressed	(bit) does the open page keep this info box away?	high
+func	04f33a	DispMgr_MessageHandler	Task 5: display messages, day/night 33, test pictures C7-C9, pictures copied C6, screen checksum CA, start picture 36/37/CD	high
+func	04faec	Page_DrawLines	(numbers, count) filled rectangles, with conditions 1 and 2	high
+func	0512e2	CIcon_Create	Jumps to the base version	high
+func	05131c	Icon_Bitmap	(code, sub, state) picture from the day or night table	high
+func	052878	ScrollBar_DrawBitmap	Bitmap plus watchdog	high
+func	052898	CScrollBar_PaintDial	18 marks and the pointer picture	high
+func	052aa8	CScrollBar_OnPaint	Track picture, then the slider built from the ends and middle of one picture	high
+func	052dc0	CScrollBar_SetTemplate	(track, slider, sizes, dial or bar)	high
+func	053a74	CList_Refresh	Fills the visible rows from the cache	high
+func	053faa	CList_SetRowStyle	Empty	high
+func	054b26	CList_Create	List with "Return" row and scroll bar	high
+func	054cc2	CList_OnPaint	Returns 1, the page picture is the background	high
+func	055676	CMenuCtrlPanel_Kick5ms	Lets other tasks run when 5 ms are over	high
+func	0556d8	CMenuCtrlPanel_OnPaint	Background picture, lines, then the picture of every used menu field	high
+func	055a94	CMenuCtrlPanel_Create	Six entries, "Return" and the second fixed item	high
+func	056ad0	CNaviPictogram_Create	Jumps to the base version	high
+func	0578bc	CPageCtrlPanel_OnPaint	Pictures, then lines of the page template	high
+func	05827e	CPopupCtrlPanel_OnPaint	Pictures, frame by priority, lines	high
+func	058b44	CPopupInfoStringPanel_OnPaint	Pictures and lines of the info box	high
+func	059adc	CScale_DrawFocusPicture	Focus frame cut from the four corners of one picture	high
+func	059c5e	CGraphicalScale_PaintH	Bar scale built from a picture, with marks	high
+func	05a07c	CScale_DrawBitmap	Bitmap plus watchdog	high
+func	05a09c	CGraphicalScale_PaintDial	Tuner dial: marks and pointer picture	high
+func	05adde	CScaleV_OnPaint	Vertical scale with slider picture	high
+func	05bae6	CScaleText_OnPaint	Text in the item colours	high
+func	05c070	CText_OnPaint	Text by id; colour depends on day/night and selection	high
+func	05c5f8	CTemplateDb_ctor	Moves the picture tables to their RAM address	high
+func	05c716	TemplateDb_RelocatePictures	Adds the RAM offset to every picture, font and glyph pointer, day and night	high
+func	05cf08	Tpl_StartAnimation	(count) list of the 22 picture numbers	high
+func	05cf22	Tpl_DynamicBarBitmap	Side picture number 92 in the present set	high
+func	05cf6a	Tpl_BargraphBitmap	(kind FE/FF, column, step, position) distance bar	high
+func	05d020	Tpl_SideStreetBitmap	(1 or 2, side, position)	high
+func	05d0a4	Tpl_FlagBitmap	(position) finish flag	high
+func	05d106	Tpl_OrientationBar16	(direction, ..., position, kind)	high
+func	05d206	Tpl_OrientationBar8	(direction, position)	high
+func	05d284	Tpl_StaBitmap	(arrow, direction) second arrow	high
+func	05d30a	Tpl_FtaBitmap	(arrow, position, thin) turn arrow	high
+func	05d5f0	Tpl_FocusFramePicture	Picture 0: red or grey bar for the selected entry	high
+func	05d608	Tpl_Picture	(number) picture from the day or night set	high
+func	05d656	Tpl_PagePicture	(number) {x, y, w, h, picture}	high
+func	05d904	Tpl_NoTemplate	Returns 0	high
+func	05d962	Tpl_MenuItemPicture	Template of control type 0D	high
+func	05da2c	Tpl_PictureControl	Template of control type 1	high
+func	05da5c	Tpl_IconPlace	Template of control type 0C	high
+func	05dcbe	TestScreen_Chessboard	40 x 39 fields	high
+func	05dd88	TestScreen_Off	Hides the test window	high
+func	05ddb0	CTestScreen_OnPaint	Two sets of pictures: from the console (0-13) and from the tester (white, black, chessboard, grey steps, red-green-blue)	high
+func	05ee5c	CMenuItem_OnPaint	Focus picture and text	high
+func	05f802	CItem_DrawFramePicture	Four corners of one picture stretched over the item	high
+func	05f93a	CItem_PaintFrame	Kind 1 thin frame, 2 picture	high
+func	05fe94	CListItem_OnPaint	Focus picture and text	high
+func	060842	CLensItem_Create	Jumps to the base version	high
+func	061cd0	CListWindow_OnPaint	Returns 1	high
+func	06291e	CTokenLine_OnPaint	Input line, cursor letter in the selected colour	high
+func	064288	CTypewriter_OnPaint	Pictures and lines of the keyboard	high
+func	065b10	CStartPicture_SetPalette	Copies one of the 8 palettes at CBAC0, chosen by the kind of start picture; the last picture of the animation and the normal Opel logo use 0	high
+func	065d4a	CStartPicture_OnShown	Palette	high
+func	066736	CSubPanel_OnPaint	Lines	high
+func	067368	CWnd_SetBkColor	Background colour	high
+func	06736e	CWnd_SetColor	Drawing colour	high
+func	06b416	ft_task_init	End of line test task	high
+func	06c184	ft_sound	End of line test: light and brightness (AD, AE) instead of the GID's sounds	high
+func	06c324	ft_command	End of line test commands: EEPROM, checksum, AD values, ports, test pictures	high
+func	07bb10	CTestPageHeater_Line5	Heat-St: empty; SCL-MS: EEPROM 092	high
+func	0942c8	CMainPageStandby_ctor	Main page without radio	high
+func	09c278	CSettingsScreen_Build	Like the GID without the contrast item	high
+func	09c440	CSettingsScreen_Setup	Time, language, units, day/night, ignition logic; no contrast entry	high
+func	09c6b4	CSettingsScreen_OnItemSelected	Opens the page of the entry	high
+func	09cc20	SetContrast	Empty	high
+func	0a3030	wait_for_power_off	Endless loop until the supply is gone	high
+func	0a3078	panel_supply_on	P7.6 = 1	high
+func	0a3082	panel_supply_off	P7.6 = 0	high
+func	0a308c	panel_pin_p6_6	Reads P6.6; not called	high
+func	0a313e	pwm_set	(1 backlight P2.1, 0..5000 = 0..1864h; 2 brightness P3.1, 0..1000 = 0..29ABh)	high
+func	0a3222	pwm_off	Output as a port pin, low; not called	high
+func	0a3276	panel_pin_p4_0_set	From bit 2 of EEPROM 005	high
+func	0a7a08	loader_port_init	Pins for the loader request	high
+func	0a96a2	crt_entry	C start-up	high
+func	0a98be	crt_short_wait	Only NOPs, while the FPGA fills	high
+func	0a98f2	crt_init_data	Clears RAM (display RAM with the FPGA), copies .data, relocates	high
+func	0aa608	Lcd_CalcScreenChecksum	(x0, y0, x1, y1) CRC-32 of a part of the shown picture	high
+func	0aa7ca	fpga_init	Video timing for 5.8 or 6.5 inch glass, sync phase and feedback from EEPROM 2FE and 302	high
+func	0aaa9c	backlight_pin_high	P2.1 as port pin, high; not called	high
+func	0aaaaa	lcd_empty_1	Empty	high
+func	0aaaac	fpga_set_colour	(index, colour) one entry of the FPGA palette; not called	high
+func	0aaae0	LCD_L0_SetLUTEntry	(index, colour) one entry of the FPGA palette	high
+func	0aab14	fpga_load_palette	Waits for the picture start, then all 256 colours; not called	high
+func	0aac3c	Lcd_SwapBuffers	Shows the drawn buffer (register 14), draws into the other one, loads a new palette	high
+func	0aadc8	Lcd_PaletteChanged	Palette goes to the FPGA with the next swap	high
+func	0aadd4	Lcd_Init	FPGA registers	high
+func	0aade8	lcd_get_pixel	Not called	high
+func	0aae12	LCD_L0_GetPixelIndex	(x, y)	high
+func	0aae3c	Lcd_Off	Empty	high
+func	0aae3e	LCD_L0_ControlCache	Empty	high
+func	0aae40	lcd_empty_2	Empty	high
+func	0aae42	fpga_draw_1bpp	(x, y, data, bit offset, w, h, bytes per line, colours) FPGA mode A or B; not called (inlined)	high
+func	0aaf9a	lcd_set_pixel	Not called (inlined)	high
+func	0ab01c	lcd_xor_pixel	Not called (inlined)	high
+func	0ab0c6	lcd_draw_line_1bpp	One line of a 1 bit picture by the CPU; not called (inlined)	high
+func	0ab5d8	lcd_draw_line_2bpp	Not called (inlined)	high
+func	0abb30	lcd_draw_line_4bpp	Not called (inlined)	high
+func	0abdc2	fpga_draw_8bpp	(x, y, data, w, h, stride) FPGA mode 2, or 4 = without colour 0; not called (inlined)	high
+func	0abed4	lcd_draw_line_8bpp	Not called (inlined)	high
+func	0ac7e8	LCD_L0_DrawBitmap	1 and 8 bit pictures by the FPGA, 2 and 4 bit by the CPU	high
+func	0ae1f4	fpga_fill	(x0, y0, x1, y1) FPGA mode C; not called (inlined)	high
+func	0ae2ec	LCD_L0_DrawHLine	FPGA fill, or XOR by the CPU	high
+func	0ae678	LCD_L0_FillRect	FPGA fill, or XOR by the CPU	high
+func	0aeb10	LCD_L0_DrawVLine	FPGA fill, or XOR by the CPU	high
+func	0aed26	LCD_L0_SetPixelIndex	(x, y, index)	high
+func	0aeda8	LCD_L0_XorPixel	(x, y)	high
+func	0aee52	fpga_copy_rect	(x, y, x2, y2, w, h) inside the draw buffer; not called	high
+func	0b235c	LCD_L0_Index2Color	Through the palette at 1082E08	high
+func	0b2368	LCD_L0_Color2Index	Nearest colour of the palette at 1082E08	high
+func	0b2374	LCD_InitLUT	Loads all 256 colours into the FPGA	high
+func	0b2420	LCD_GetPalette	Palette of a picture as display indexes; 0 = the picture already holds them	high
+func	0b4b50	WM_HandlePID	Touch input; unused	high
+func	0b4f58	LCD_ColorDistance	Sum of the squares of the differences; inferred: used by Color2Index	med
+func	0b52e2	uc_none_GetCharCode	One byte per character	high
+func	0b5416	GUI_ALLOC_GetMaxSize	emWin memory: largest free block	high
+func	0b54ce	gui_alloc_find_handle	First free handle	high
+func	0b54fa	gui_alloc_find_hole	(size)	high
+func	0b555a	gui_alloc_compact	Moves blocks together	high
+func	0b5634	gui_alloc_alloc	(size) handle	high
+func	0b6a3c	lcd_get_reverse	Returns 0; not called; inferred: emWin display query	med
+func	0b6a48	LCD_GetNumColors	256	high
+func	0b6a4e	LCD_GetBitsPerPixel	8; not called	high
+func	0b903c	fabsf	Clears the sign bit	high
+ram	1000000	g_frame_buffer_1	400 x 234 dots shown, 1024 bytes per line, one byte per dot	high
+ram	1780000	g_frame_buffer_2	Second buffer; FPGA register 14 = 0F shows it	high
+ram	1131148	g_pictures	All pictures and fonts, copied from flash 12C60C at start (5E4F38h bytes)	high
+ram	10803dc	g_pictures_ready	1 after TemplateDb_RelocatePictures	high
+ram	1082bd4	g_lcd_draw_buffer	Buffer the program draws into	high
+ram	1082bd8	g_lcd_palette_dirty	1 = load the palette with the next swap	high
+ram	1082bdc	g_lcd_shown_buffer	Buffer on the glass	high
+ram	1082e08	g_lcd_palette	256 colours, red in the lowest byte	high
+ram	10d46a8	g_heater_control	{state, light, boost, end boost}	high
+ram	10d43a4	g_display_ctrl	Display control object, 300h bytes	high
+ram	10a9004	g_template_db	+0 day (not 0) or night pictures, +4 RAM offset, +18 day tables, +34 night tables, +50 fonts	high
+ram	10d46b4	g_lcd_bk_index	Background colour index	high
+ram	10d46b5	g_lcd_color_index	Drawing colour index	high
+ram	10d46c0	g_lcd_draw_mode	emWin draw mode: 1 XOR, 2 transparent	high
+table	0cbac0	palettes	8 palettes of 256 colours {red, green, blue, 0}, one per kind of start picture (EEPROM 097); 0 = normal	high
+table	125d64	template_db	Version 15Ch, 86 pointers, see notes/03	high
+table	12c60c	picture_tables	Start of the pictures section	high
+table	123480	eeprom_defaults	{value, mask} for each of the 3A2h addresses	high
+table	0c5c88	dim_ramp	49 steps, 48..511 of 512	high
+table	0c6bec	lcd_ntc_table	18 x {degrees C, R / 47 kOhm}	high
+table	0c5d2c	cold_curve_rule	Consistency rule for EEPROM 2A2-2E7	high
+table	0ec468	fpga_bitstream	212,392 bytes for the Xilinx FPGA, bits mirrored	high
+table	120210	fpga_bitstream_length	33DA8h	high
+table	1203dc	crc32_table	For the screen checksum	high
+table	120940	lcd_device_api	emWin device: colour conversion and drawing functions	high
+table	120984	lcd_physical_palette	{100h, 1082E08}	high

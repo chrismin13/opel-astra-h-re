@@ -1,0 +1,111 @@
+block	address	data_bytes	coding	ram	code
+00	000	4	plain
+01	004	4	plain
+02	008	4	plain
+03	00C	4	plain
+04	010	4	plain
+05	014	2	each half byte as an error-correcting byte		r:0e8835 w:0e8539 w:0eea8b
+06	018	32	plain + CRC	27D5	r:0f0b4b w:0f1145
+07	03C	2	each half byte as an error-correcting byte		r:0f0b4b w:0f1145
+08	040	4	plain
+09	044	2	each half byte as an error-correcting byte		r:0ea5f8 r:0f0bd0 w:0f0bd0 w:0f1145
+0A	048	4	plain + CRC	2C52	r:0f4d7e w:0f4df2
+0B	050	2	each half byte as an error-correcting byte	2C4E	r:0f4d7e w:0f4df2
+0C	054	2	each half byte as an error-correcting byte	2C50	r:0f4d7e w:0f4df2
+0D	058	4	plain + CRC	2C48	r:0f4d7e w:0f4df2 w:0f80eb w:0f811c w:0f8163 w:0f817a
+0E	060	16	plain + CRC
+0F	074	16	plain + CRC
+10	088	16	plain + CRC
+11	09C	16	plain + CRC
+12	0B0	16	plain + CRC
+13	0C4	16	plain + CRC
+14	0D8	16	plain + CRC
+15	0EC	16	plain + CRC
+16	100	16	plain + CRC
+17	114	16	plain + CRC
+18	128	16	plain + CRC
+19	13C	16	plain + CRC
+1A	150	16	plain + CRC
+1B	164	16	plain + CRC
+1C	178	16	plain + CRC
+1D	18C	16	plain + CRC
+1E	1A0	16	plain + CRC
+1F	1B4	16	plain + CRC
+20	1C8	16	plain + CRC
+21	1DC	16	plain + CRC
+22	1F0	4	plain + CRC	2148	r:0e200b
+23	1F8	4	plain
+24	1FC	16	plain + CRC
+25	210	24	plain + CRC
+26	22C	36	plain + CRC
+27	254	36	plain + CRC
+28	27C	44	plain + CRC
+29	2AC	16	plain + CRC	2282	r:0e200b
+2A	2C0	2	each half byte as an error-correcting byte	21FA	r:0e200b
+2B	2C4	2	each half byte as an error-correcting byte	21FC	r:0e200b
+2C	2C8	12	plain + CRC	21FE	r:0e200b
+2D	2D8	4	plain + CRC	220A	r:0e200b
+2E	2E0	4	plain + CRC	220E	r:0e200b
+2F	2E8	4	plain + CRC	2212	r:0e200b
+30	2F0	20	plain + CRC	2216	r:0e200b
+31	308	4	plain + CRC	222A	r:0e200b
+32	310	12	plain + CRC	222E	r:0e200b
+33	320	4	plain + CRC	223A	r:0e200b
+34	328	2	each half byte as an error-correcting byte	223E	r:0e200b
+35	32C	2	each half byte as an error-correcting byte	2240	r:0e200b
+36	330	4	each half byte as an error-correcting byte	2242	r:0e200b
+37	338	48	each half byte as an error-correcting byte	2246	r:0e200b w:0f6d55
+38	398	4	plain + CRC	2276	r:0e200b
+39	3A0	8	plain + CRC	227A	r:0e200b
+3A	3AC	28	plain + CRC	214C	r:0e200b
+3B	3CC	252	plain + CRC		w:0e2a45
+3C	4CC	252	plain + CRC		w:0e2a45
+3D	5CC	12	plain + CRC	210E	r:0e1f7f
+3E	5DC	16	plain + CRC		w:0e2a45
+3F	5F0	4	not used
+40	5F4	4	not used
+41	600	4	each half byte as an error-correcting byte		r:0ebc2f w:0e9827 w:0eb079
+42	608	4	each half byte as an error-correcting byte	254F	w:0e978d
+43	610	4	each half byte as an error-correcting byte	2563	w:0e97b5
+44	618	4	each half byte as an error-correcting byte	2577	w:0e97db
+45	620	4	each half byte as an error-correcting byte	258B	w:0e9801
+46	628	4	each half byte as an error-correcting byte	259F	w:0e9827
+47	630	20	each half byte as an error-correcting byte		r:0ebc2f w:0eb49c x:0eb49c
+48	658	4	each half byte as an error-correcting byte	2661	r:0eaf89 r:0ebc2f w:0eaf89 w:0f6d55 x:0eaf89 x:0eb633
+49	660	8	each half byte as an error-correcting byte	2106	r:0e1f7f
+4A	670	16	plain + CRC
+4B	684	4	each half byte as an error-correcting byte
+4C	68C	8	each half byte as an error-correcting byte
+4D	69C	12	each half byte as an error-correcting byte
+4E	6B4	4	each half byte as an error-correcting byte
+4F	6BC	4	each half byte as an error-correcting byte
+50	6C4	4	each half byte as an error-correcting byte
+51	6CC	4	each half byte as an error-correcting byte
+52	6D4	4	each half byte as an error-correcting byte	25AB	w:0e9827
+53	6DC	4	plain	2E7E	r:0ebc2f w:0ebc2f w:0f6fdb
+54	6E0	4	each half byte as an error-correcting byte	2553	w:0e978d
+55	6E8	4	each half byte as an error-correcting byte	2567	w:0e97b5
+56	6F0	4	each half byte as an error-correcting byte	257B	w:0e97db
+57	6F8	4	each half byte as an error-correcting byte	258F	w:0e9801
+58	700	4	each half byte as an error-correcting byte	25A3	w:0e9827
+59	708	8	each half byte as an error-correcting byte
+5A	718	4	each half byte as an error-correcting byte
+5B	720	8	each half byte as an error-correcting byte
+5C	730	4	each half byte as an error-correcting byte
+5D	738	4	each half byte as an error-correcting byte
+5E	740	4	each half byte as an error-correcting byte
+5F	748	4	each half byte as an error-correcting byte
+60	750	20	plain + CRC	25B3	r:0ebc2f w:0eb079
+61	768	2	each half byte as an error-correcting byte		r:0ebc2f w:0eaed7 w:0eaf89
+62	770	4	plain + CRC		r:0ebc2f w:0e2a45 w:0eb49c w:0eb633 w:0f7047
+63	778	4	each half byte as an error-correcting byte
+64	780	4	each half byte as an error-correcting byte
+65	788	4	each half byte as an error-correcting byte
+66	790	4	each half byte as an error-correcting byte
+67	798	4	each half byte as an error-correcting byte
+68	7A0	44	plain + CRC	211A	r:0e1f7f w:0e2a45
+69	7D0	4	not used
+6A	7D4	4	not used
+6B	7D8	4	not used
+6C	7DC	4	not used
+6D	7E0	4	not used

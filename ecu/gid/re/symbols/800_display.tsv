@@ -1,0 +1,1210 @@
+func	04a0ba	CGidHeaterModel_Init	heater model start: takes over the stored/first temperature, disables the heater if the EEPROM values can't be read	high
+func	04a154	CDisplayCtrl_Get	single display control object (RAM 0104523c), built on first use	high
+func	04a194	CFlag_ctor	one byte = 0	high
+func	04a1bc	CFlag_dtor	takes the object apart	high
+func	04a1de	CFlag_Set	sets the byte if it is not set yet	high
+func	04a20c	CFlag_Clear		high
+func	04a216	CFlag_Get		high
+func	04a222	DisplayCtrl_SetValue10	passes value x10 to the object at +90	high
+func	04a272	DisplayCtrl_Set10	passes a value to the member at +0a	high
+func	04a29c	Txt_CharWidth	width of a character in the current font	high
+func	04a2b4	Txt_IndexOf	index after the first occurrence of a character (used to find the closing 'm')	high
+func	04a2de	Txt_SkipEscape	measuring pass: applies bold/font size of one ESC[..m and returns its length	high
+func	04a466	Txt_ParseNumber	up to 4 decimal digits followed by 'm'	high
+func	04a4b2	Txt_ParseTab	tab stop: l<n>m = text starts at column n*2, r<n>m = text ends at column n*2	high
+func	04a546	Txt_NoWrapAtStart	ESC[k at the very start: one line only, no wrapping	high
+func	04a55c	Txt_IsEscape	true for ESC [	high
+func	04a57c	Txt_IsNewline	true for 0x0A	high
+func	04a588	Txt_Measure	pixel width of a text up to the end or line break; optional table of character ends (max 255)	high
+func	04a6a2	Txt_ShrinkToFit	ESC[n: one line, no size changes; if the text is wider than the box the next smaller font is used	high
+func	04a732	Txt_ParseFontSize	ESC[fS_<letter>m or ESC[fDEFm	high
+func	04a7dc	Txt_ApplyEscape	drawing pass: all ESC[..m codes	high
+func	04ab30	Txt_Prescan	first pass over the text: line count (max 10), highest font per line, k and n codes; false when longer than 255 characters	high
+func	04ae76	Txt_NextRun	next stretch of characters with the same style: number of code characters and of visible characters	high
+func	04afb8	Txt_Begin	copies the box, runs the prescan, sets the start position	high
+func	04b08e	DbgPopup_TextStart	writes ESC[fS_bm ESC[lm	high
+func	04b0e2	DbgPopup_TextRect	service console: shows x,y,w,h instead of the text	high
+func	04b1c2	DbgPopup_TextRaw	service console: shows the raw text with * for ESC and line breaks	high
+func	04b232	DbgPopup_TextFont	service console: shows font letter and "bold"	high
+func	04b2dc	DbgPopup_TextAlign	service console: shows c/l/r and c/t/b	high
+func	04b3a4	Txt_Draw	draws a text into a box: clip, prescan, then run by run	high
+func	04b588	Txt_SetAlign	horizontal 0 centre, 1 left, 2 right; vertical 0 top, 4 bottom, 0xC middle	high
+func	04b5f6	Txt_SetFont	font number of the template; font 5 (small, bold) is the same font as 0	high
+func	04b60a	CTextRenderer_ctor	builds the object, start values	high
+func	04b688	DbgText_ToggleFrame	service console: draw a frame around every text	high
+func	04b69c	DbgText_SetMode	service console: 1 rectangle, 2 raw text, 3 font, 4 alignment instead of the text	high
+func	04b6c0	Txt_CharsThatFit	how many characters fit into a width	high
+func	04b6f2	Txt_CharsToDrop	how many characters must go at the front so that the end fits	high
+func	04b73c	Txt_SizeTable	normal or bold size table	high
+func	04b750	Txt_FontToLetter	font number to size letter, default 'b'	high
+func	04b7a2	Txt_StrikeOffset	vertical offset of the second line style (strike-through) for a size	high
+func	04b7ea	Txt_UnderlineOffset	vertical offset of the underline for a size	high
+func	04b832	Txt_LetterToFont	size letter and bold flag to font number	high
+func	04b882	Txt_SizeIndex	index in the baseline table (RAM 010003a4)	high
+func	04b8ba	Txt_LineY	y of a line for top/middle/bottom, with the baseline correction for mixed sizes	high
+func	04b98e	Txt_LineX	x of a line for left/centre/right; when too long says where the visible part ends	high
+func	04baa2	Txt_SwitchFont	selects the font if size or bold changed	high
+func	04bb02	Txt_JoinLines	ESC[k: all lines become one	high
+func	04bb68	Txt_NoteLineHeight		high
+func	04bbf4	Txt_ClearLineHeights		high
+func	04bc4a	Txt_NextSmallerLetter	next smaller size letter, smallest stays	high
+func	04bcae	Txt_IsSizeLetter		high
+func	04bcd2	Txt_LineHeight	height of line n	high
+func	04bcde	Txt_LineTop	sum of the heights above line n	high
+func	04bd0a	Txt_TotalHeight		high
+func	04bd34	Txt_StyleFont	font number of a style	high
+func	04bd52	Txt_StyleLetter		high
+func	04bd58	Txt_StyleSetFont		high
+func	04bd7e	Txt_StyleSetLetter		high
+func	04bd84	Txt_StyleClearOnce	clears the flags that only count for one run (tab, new line)	high
+func	04bda6	Txt_DrawRun	draws one run: position, cut at the box, characters, underline (flag +4) and strike-through (flag +5)	high
+func	04c466	Txt_SetStart	position of the first line	high
+func	04c5f8	Txt_StyleInit	default style: left/top not set (5), size letter 'A' = not set, nothing bold	high
+func	04c642	CLensItem_OnKillFocus	method OnKillFocus of the class	high
+func	04c67a	CLensItem_OnSetFocus	method OnSetFocus of the class	high
+func	04c6ba	CLensItem_OnKey	method OnKey of the class	high
+func	04c6f4	CLensItem_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	04c72a	CLensItem_ctor_copy	magnifier item of the typewriter; passes keys on to the typewriter	high
+func	04c774	CLensItem_GetType	control type number 6	high
+func	04c778	CLensItem_OnShownOnPage	returns 0: nothing to do in this class	high
+func	04c77c	CLensItem_Deactivate	does nothing in this class	high
+func	04c77e	CLensItem_Activate	does nothing in this class	high
+func	04c780	CLensItem_SetPanel	does nothing in this class	high
+func	04c782	Mem_Move	memory copy, works with overlapping areas	high
+func	04c7c6	CLensItem_RemoveChild	method RemoveChild of the class	high
+func	04c834	CLensItem_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	04c898	CLensItem_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	04c940	CLensItem_AddChild	at most 13 children	high
+func	04c95a	CLensItem_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	04caf2	CLensItem_OnShown	does nothing in this class	high
+func	04caf4	CLensItem_OnHidden	does nothing in this class	high
+func	04caf6	CLensItem_OnSized	returns 0: nothing to do in this class	high
+func	04cafa	CLensItem_OnMoved	returns 0: nothing to do in this class	high
+func	04cafe	CCtrl_GetAttr	attribute byte: 80 selectable, 40 hidden, 20 framed, 10 report cursor and value to the unit, 06 shown only with narrow menu (page) or opens the menu (menu item), 01 second colour	high
+func	04cb62	CCtrl_ReportCursor	message 79 to the display owner: which entry has the cursor (used by the active unit to follow a list or menu)	high
+func	04cc34	CCtrl_OnShownOnPage	returns 0: nothing to do in this class	high
+func	04cc38	CCtrl_Deactivate	does nothing in this class	high
+func	04cc3a	CCtrl_Activate	does nothing in this class	high
+func	04cc3c	CCtrl_SetAttr	takes over an attribute byte, masked by +72	high
+func	04cc86	CCtrl_SetPanel	does nothing in this class	high
+func	04cc88	CCtrl_OnHide	paints the background if hidden, then marks for repaint	high
+func	04ccd0	CCtrl_OnShow		high
+func	04cd10	CCtrl_ResetAttr	hidden, not selectable, no cursor	high
+func	04cd38	CCtrl_Select	puts the cursor on a control, warns "Trying to select a non selectable control"	high
+func	04cd80	CCtrl_IsSelectable	selectable and not blocked (+74)	high
+func	04cd94	CCtrl_HandleItem	attribute byte first, then the class's own HandleWod	high
+func	04ce14	CCtrl_ApplyTemplate	rectangle from the template (no rectangle = hidden), then the class's HandleTemplate	high
+func	04cec8	CCtrl_dtor	copy of CIcon_dtor (53936), same code	high
+func	04cf0c	Mem_Move_b	memory copy, works with overlapping areas	high
+func	04cf50	CCtrl_RemoveChild	method RemoveChild of the class	high
+func	04cfbe	CCtrl_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	04d022	CCtrl_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	04d0ca	CCtrl_AddChild	at most 13 children	high
+func	04d0e4	CCtrl_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	04d27c	CCtrl_Create	copy of CIconBase_Create (5371a), same code	high
+func	04d34a	CCtrl_OnShown	does nothing in this class	high
+func	04d34c	CCtrl_OnHidden	does nothing in this class	high
+func	04d34e	CCtrl_OnKey	returns 0: nothing to do in this class	high
+func	04d352	CCtrl_OnSized	returns 0: nothing to do in this class	high
+func	04d356	CCtrl_OnMoved	returns 0: nothing to do in this class	high
+func	04d35a	CCtrl_OnPaint	returns 0: nothing to do in this class	high
+func	04d35e	Pool_FreeNaviPic	6 objects of 88	high
+func	04d380	Pool_NewNaviPic		high
+func	04d3b0	Pool_FreeTypewriterInfo	1 object of a0	high
+func	04d3d2	Pool_NewTypewriterInfo		high
+func	04d402	Pool_FreeScale	10h objects of f8	high
+func	04d426	Pool_NewScale	copy of Pool_NewNaviPic (4d380), same code	high
+func	04d458	Pool_FreeGraphicScale	5 objects of 320	high
+func	04d47c	Pool_NewGraphicScale	copy of Pool_NewNaviPic (4d380), same code	high
+func	04d4ac	Pool_FreeMenu	10 objects of 24c	high
+func	04d4d0	Pool_NewMenu	copy of Pool_NewNaviPic (4d380), same code	high
+func	04d500	Pool_FreeList	3 objects of 93c	high
+func	04d524	Pool_NewList	copy of Pool_NewNaviPic (4d380), same code	high
+func	04d554	Pool_FreeListWindow	3 objects of 80	high
+func	04d574	Pool_NewListWindow		high
+func	04d5a2	Pool_FreeText	100 objects of a0	high
+func	04d5c6	Pool_NewText	copy of Pool_NewNaviPic (4d380), same code	high
+func	04d5f8	Pool_FreeIcon	80 objects of 84	high
+func	04d61c	Pool_NewIcon	copy of Pool_NewNaviPic (4d380), same code	high
+func	04d64e	Pool_FreeMenuItem	80 objects of dc	high
+func	04d672	Pool_NewMenuItem	copy of Pool_NewNaviPic (4d380), same code	high
+func	04d6a4	Pool_Free7	10 objects of cc	high
+func	04d6c6	Pool_New7	copy of Pool_NewNaviPic (4d380), same code	high
+func	04d6f6	Pool_FreeListItem	100 objects of cc	high
+func	04d71a	Pool_NewListItem	copy of Pool_NewNaviPic (4d380), same code	high
+func	04d74c	Pool_FindList	list object with a given list id	high
+func	04d790	Pool_RepaintIcons	repaints every icon with a given code and sub code	high
+func	04d810	Pool_RepaintTexts	repaints every text control that shows a given unit/text type	high
+func	04d890	Pool_ReleaseNaviPic		high
+func	04d8de	Pool_ReleaseTypewriterInfo	copy of Pool_ReleaseNaviPic (4d890), same code	high
+func	04d92c	Pool_ReleaseScale	copy of Pool_ReleaseNaviPic (4d890), same code	high
+func	04d97a	Pool_ReleaseGraphicScale	copy of Pool_ReleaseNaviPic (4d890), same code	high
+func	04d9c8	Pool_ReleaseMenu	copy of Pool_ReleaseNaviPic (4d890), same code	high
+func	04da16	Pool_ReleaseList	copy of Pool_ReleaseNaviPic (4d890), same code	high
+func	04da64	Pool_ReleaseListWindow	copy of Pool_ReleaseNaviPic (4d890), same code	high
+func	04dab2	Pool_ReleaseIcon	copy of Pool_ReleaseNaviPic (4d890), same code	high
+func	04db00	Pool_ReleaseText	copy of Pool_ReleaseNaviPic (4d890), same code	high
+func	04db4e	Pool_ReleaseMenuItem	copy of Pool_ReleaseNaviPic (4d890), same code	high
+func	04db98	Pool_Release7	copy of Pool_ReleaseNaviPic (4d890), same code	high
+func	04dbe2	Pool_ReleaseListItem		high
+func	04dc2a	Pool_GetNaviPic	takes a free object and sets its panel	high
+func	04dc7c	Pool_GetTypewriterInfo	copy of Pool_GetNaviPic (4dc2a), same code	high
+func	04dcce	Pool_GetScale	copy of Pool_GetNaviPic (4dc2a), same code	high
+func	04dd20	Pool_GetGraphicScale	copy of Pool_GetNaviPic (4dc2a), same code	high
+func	04dd72	Pool_GetMenu	copy of Pool_GetNaviPic (4dc2a), same code	high
+func	04ddc4	Pool_ListByIndex	list object 0..2 if in use; also reports the maximum 3	high
+func	04ddf8	Pool_GetList	copy of Pool_GetNaviPic (4dc2a), same code	high
+func	04de4a	Pool_GetListWindow	copy of Pool_GetNaviPic (4dc2a), same code	high
+func	04de9c	Pool_GetIcon	copy of Pool_GetNaviPic (4dc2a), same code	high
+func	04deee	Pool_GetText	copy of Pool_GetNaviPic (4dc2a), same code	high
+func	04df40	Pool_GetMenuItem	copy of Pool_GetNaviPic (4dc2a), same code	high
+func	04df8e	Pool_Get7	copy of Pool_GetNaviPic (4dc2a), same code	high
+func	04dfdc	Pool_GetListItem		high
+func	04e026	CDisplayManager_Nop1_copy	copy of CDisplayManager_Nop1 (50846), same code	high
+func	04e028	CCtrlPanel_StaticInit	builds the shared Return (01008f58) and Main (01009038) controls	high
+func	04e05e	CCtrlPanel_ShowItems	shows or hides every control between Return and Main after an update	high
+func	04e110	CCtrlPanel_WriteItems	goes through the item records of a message and hands each to the control with that number; item numbers from 40h on go to the list window. Too short: "Control %d dropped since not enough WOD data"	high
+func	04e280	CCtrlPanel_OnSetFocus	Return/Main hidden according to the page flags, cursor to the current control	high
+func	04e2e4	CCtrlPanel_RemoveItems	releases all controls except Return and Main	high
+func	04e39a	CCtrlPanel_CursorBack	n selectable controls backwards; at the start stays on the last one reached	high
+func	04e47c	CCtrlPanel_CursorForward	n selectable controls forwards; at the end stays on the last one reached	high
+func	04e562	CCtrlPanel_Item	control number n	high
+func	04e578	CCtrlPanel_CurrentItem		high
+func	04e592	CCtrlPanel_CursorPos		high
+func	04e598	CCtrlPanel_LastPos	number of the Main control	high
+func	04e5a4	CCtrlPanel_OnKey	turning moves the cursor (direction according to the key layout setting), reports 79/A0 for the old and new control; press sends 79/80 "selected"	high
+func	04e842	CCtrlPanel_SetCursor	0 Return, FE Main, FF leave (not allowed for a new page/menu), too high = last selectable control; warns if Return/Main are switched off	high
+func	04e918	CCtrlPanel_AddItem	inserts a control before Main, at most 32	high
+func	04e97e	CCtrlPanel_BuildItemsFromTemplate	creates the controls of a template; type 14h is only accepted silently	high
+func	04ee70	CCtrlPanel_WantsKeys	returns 0: nothing to do in this class	high
+func	04ee74	CCtrlPanel_Focus		high
+func	04eebe	CCtrlPanel_ActivateAll	tells every control that its page is now visible (scrolling, blinking start) and shows the page	high
+func	04ef34	CCtrlPanel_DeactivateAll	the opposite, page hidden	high
+func	04efaa	CCtrlPanel_IndexOf	number of a control	high
+func	04efd2	CCtrlPanel_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	04f008	CPanel_ctor	window that can hold 50 children	high
+func	04f05e	CCtrlPanel_ctor	builds the object, start values	high
+func	04f124	CPanel_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	04f15a	Mem_Move_c	memory copy, works with overlapping areas	high
+func	04f19e	CPanel_RemoveChild	method RemoveChild of the class	high
+func	04f20c	CPanel_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	04f270	CPanel_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	04f31a	CPanel_AddChild	at most 13 children	high
+func	04f336	CPanel_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	04f4ce	CPanel_Create	copy of CIconBase_Create (5371a), same code	high
+func	04f59c	CPanel_OnShown	does nothing in this class	high
+func	04f59e	CPanel_OnHidden	does nothing in this class	high
+func	04f5a0	CPanel_OnKey	returns 0: nothing to do in this class	high
+func	04f5a4	CPanel_OnKillFocus	method OnKillFocus of the class	high
+func	04f5b8	CPanel_OnSetFocus	method OnSetFocus of the class	high
+func	04f5cc	CPanel_OnSized	returns 0: nothing to do in this class	high
+func	04f5d0	CPanel_OnMoved	returns 0: nothing to do in this class	high
+func	04f5d4	CPanel_OnPaint	returns 0: nothing to do in this class	high
+func	04f5d8	CMainMenu_RequestPage	if the page of menu item n (1..6) is not loaded and the item is selectable: asks the display owner for it (CommServ request) and marks it as requested	high
+func	04f65a	CCtrlPanel_LastPos_copy	copy of CCtrlPanel_LastPos (4e598), same code	high
+func	04f666	CPanelMgr_ReportPage	message 79/90 to the display owner: which page is visible, its cursor, form of the menu (1 narrow, 2 wide); for a menu only before a new one is drawn, with the old cursor	high
+func	04f75c	CListWindow_Get	single list window (RAM 01009118)	high
+func	04f79a	CPanelMgr_ReportIfCtrl	report only if a page has been set	high
+func	04f7aa	CPanelMgr_PanelByNo	0 menu, 1..6 page of that menu item, 8 the panel itself (page without menu)	high
+func	04f7d6	CPanelMgr_ReportCurrent		high
+func	04f806	CPanelMgr_ActiveNo	8 = page without menu, else menu area/page number (bits 3..5 of +31a)	high
+func	04f822	CPanelMgr_ActivePanel		high
+func	04f846	CPanelMgr_ReportSelect	message 79/80: entry pressed (unit, area/page, cursor position, FE = Main)	high
+func	04f916	CMainMenu_AnyPagePending		high
+func	04f938	CMainMenu_RequestNext	asks for the page nearest to the menu cursor that is still missing (cursor, then -1, +1, -2, +2 ...); -1 when all are there	high
+func	04f9be	CMainMenu_NewMenu	new menu: forgets all six pages, shows the empty one, sets the owner in all	high
+func	04fac8	CPanelMgr_LeavePageMode		high
+func	04fad0	CPanelMgr_EnterPageMode	page without menu (+1342)	high
+func	04faf2	CPanelMgr_NoOfPanel		high
+func	04fb22	CPanelMgr_FocusedPage		high
+func	04fb76	CMainMenu_ShowPageOfItem	menu cursor moved: shows the page of that item (or the empty page), warns "No Menu item is selectable!"	high
+func	04fc14	CMainMenu_AssignPages	page message for several menu items at once (bit mask)	high
+func	04fc4c	CMainMenu_PageBuffer	first item number in the mask selects the buffer	high
+func	04fc88	CPanelMgr_ActiveUnit		high
+func	04fcb6	CPanelMgr_Create	menu, 6 pages and one empty page, each 208x128	high
+func	04fd5e	CPanelMgr_ctor	builds the object, start values	high
+func	04fdd8	CDisplayManager_StaticLog		high
+func	04fde2	Key_Steps	number of steps of a turn: |argument| for keys 16, 6A, 83, else 1	high
+func	04fe0e	Key_ToCode	key to key code: 16/6A/83 turn (0/1 or 3/2), 6B/17/84/90 press 6 release 7, 6C/8E 4, 6D/8F 5; 7 = nothing	high
+func	04fed0	CDisplayManager_Paint	repaints what is marked and flushes; with a wrong template version only a filled square 14h..28h is drawn	high
+func	04ff66	CListItem_ctorA		high
+func	04ff98	Pool_InitListItems		high
+func	04fff4	CListItem_ctorA_copy	copy of CListItem_ctorA (4ff66), same code	high
+func	050026	Pool_Init7	copy of Pool_InitListItems (4ff98), same code	high
+func	05007e	CMenuItem_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	0500b0	Pool_InitMenuItems	copy of Pool_InitListItems (4ff98), same code	high
+func	05010c	CIcon_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	05013e	Pool_InitIcons	copy of Pool_InitListItems (4ff98), same code	high
+func	05019a	CText_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	0501cc	Pool_InitTexts	copy of Pool_InitListItems (4ff98), same code	high
+func	050228	CListWindow_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	05025a	Pool_InitListWindows		high
+func	0502b0	CList_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	0502e2	Pool_InitLists	copy of Pool_InitListItems (4ff98), same code	high
+func	05033c	CMenuInd_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	05036e	Pool_InitGraphicScalesA	copy of Pool_InitListItems (4ff98), same code	high
+func	0503c8	CGraphScale_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	0503fa	Pool_InitGraphicScales	copy of Pool_InitListItems (4ff98), same code	high
+func	050454	CScale_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	050486	Pool_InitScales	copy of Pool_InitListItems (4ff98), same code	high
+func	0504e2	CTypewriterInfo_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	050514	Pool_InitTypewriterInfo		high
+func	05056c	CNaviPic_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	05059e	Pool_InitNaviPics	copy of Pool_InitListItems (4ff98), same code	high
+func	0505f6	CDisplayManager_ctor	pools of all controls, the page manager, test picture window and the six info boxes (radio name, climate, phone, ...)	high
+func	05073e	CDisplayManager_Get	single object (RAM 0100d980)	high
+func	050794	CDisplayManager_OnPaintTimer	paints, then starts itself again after 30 ms	high
+func	0507bc	InfoText_EndsWith	does an info text end with a given word	high
+func	050846	CDisplayManager_Nop1	does nothing in this class	high
+func	050848	Pool_Dtor1		high
+func	05087e	Pool_Dtor2	copy of Pool_Dtor1 (50848), same code	high
+func	0508b4	Pool_Dtor3	copy of Pool_Dtor1 (50848), same code	high
+func	0508ea	Pool_Dtor4	copy of Pool_Dtor1 (50848), same code	high
+func	050920	Pool_Dtor5	copy of Pool_Dtor1 (50848), same code	high
+func	050956	Pool_Dtor6	copy of Pool_Dtor1 (50848), same code	high
+func	05098c	Pool_Dtor7	copy of Pool_Dtor1 (50848), same code	high
+func	0509c2	Pool_Dtor8	copy of Pool_Dtor1 (50848), same code	high
+func	0509f8	Pool_Dtor9	copy of Pool_Dtor1 (50848), same code	high
+func	050a2e	Pool_Dtor10	copy of Pool_Dtor1 (50848), same code	high
+func	050a64	Pool_Dtor11	copy of Pool_Dtor1 (50848), same code	high
+func	050a9a	Pool_Dtor12	copy of Pool_Dtor1 (50848), same code	high
+func	050ad0	CDisplayManager_dtor	takes the object apart	high
+func	050d32	CDisplayManager_SetVariant	message 100: stores a display configuration value, then message 103	high
+func	050d52	CDisplayManager_Invalidate	everything is painted at the next paint tick	high
+func	050d72	CDisplayManager_Nop2	does nothing in this class	high
+func	050d74	CDisplayManager_Nop3	does nothing in this class	high
+func	050d76	Log_DisplayManager	log module of the display manager	high
+func	050d80	CDisplayManager_Init	clears the screen, creates the page manager and the info boxes from templates; box contents depend on the display variant; paint timer 30 ms	high
+func	051014	CDisplayManager_BoxSuppressed	is an info box (bit mask) forbidden on the visible page (template flags +186)? The audio box is also suppressed for texts ending in "Extern In"/"External In" while the unit in front is not 13h/0Dh	high
+func	051100	CDisplayManager_UpdateBoxes	hides boxes that the new page does not allow and shows the audio box again if its text still exists	high
+func	051274	CDisplayManager_OnMenuClosed	message 7A: back from page mode	high
+func	05129e	CDisplayManager_OnKey	key and argument to key code and steps, then to the control with the cursor	high
+func	0512ea	CDisplayManager_DeletePopupInfoString	info text of a box deleted: 90/91/92 hide only when all three are gone; A3, A4, A5, B1 hide at once; B0 switches off the board computer speed line	high
+func	051540	CDisplayManager_NewPopupInfoString	new info text: shows or repaints the box of that text type if the page allows it	high
+func	051806	CDisplayManager_RepaintNavi		high
+func	05181e	CDisplayManager_RepaintIcon		high
+func	051828	CDisplayManager_RepaintText	for types 10..12 (climate line etc.) also message 38	high
+func	051884	CDisplayManager_IfDtor		high
+func	051892	Msg_CallTimer	runs the callback of a timer message	high
+func	0518bc	DisplayMgr_TaskInit	start of the display task	high
+func	0518d8	DispMgr_MessageHandler	messages of the display manager: 31 display language (WOD) message, 26/27 key, 33 screen on with language, 36/37/3A display state, 8B unit left the bus, 9E language changed, C7..C9 test pictures, CA picture checksum, 98 module missing, 100, 101 list window data	high
+func	051e30	DisplayMgr_Subscribe	the 21 message numbers it listens to	high
+func	051f1c	Watchdog_Kick5ms	feeds the watchdog when more than 4 ms passed since the last time	high
+func	051f7e	Page_DrawPictures	fixed pictures of a page	high
+func	052002	Page_DrawLines	fixed lines of a page (filled rectangles from table F6340); line kind 1 only if the variant flag is set, kind 2 only while the navigation pictogram shows	high
+func	0520c0	CSymbolState_ctor	builds the object, start values	high
+func	052122	SymbolState_StaticInit	runs once at start	high
+func	052144	NaviPict_OnTimeout	12 s without navigation data: pictogram back to empty	high
+func	0521c8	CSymbolState_IfDtor	copy of CDisplayManager_IfDtor (51884), same code	high
+func	0521d6	NaviPict_Data	data of the unit or the empty pictogram	high
+func	0521f2	Symbols_SetAll	sets all states (FF = unknown, not drawn)	high
+func	05221a	Symbol_State	state of symbol code/sub code	high
+func	052236	InfoText_Get	text of unit/type: length and "empty" flag	high
+func	05225a	WOD_HandleStatic	messages 20/A0 (navigation pictogram), 40/C0 (texts), 41 (delete texts), 50 (symbols). Texts for a unit that may not write them are refused	high
+func	052614	SymbolState_Init		high
+func	05264c	CInfoTexts_ctorA	copy of CListItem_ctorA (4ff66), same code	high
+func	05267e	CInfoText40_ctor	text of up to 40 characters	high
+func	0526ca	CInfoText80_ctor	text of up to 80 characters	high
+func	052716	InfoTexts_StaticInit	72 texts of 40, 6 of 80 and 8 box texts of 40 characters, and which unit/type uses which one	high
+func	052a3e	InfoText_IsFixedUnit	units 0..7 and 9..14 have fixed text places; others share three	high
+func	052a52	InfoTexts_DeleteOfModule	a control unit left the bus: all its texts are deleted	high
+func	052cbc	InfoTexts_CheckAge	every 500 ms: page texts older than 12 s and box texts older than 8 s are deleted, also when their unit is no longer active. Not for units 4 (board computer), 11, 12 (main) and 13 (settings)	high
+func	052fcc	InfoTexts_Find	place of a text for unit and type; 90..92 only from unit 3, A3..A5 only from unit 10	high
+func	0530c6	CInfoText40_Buffer		high
+func	0530cc	CInfoText80_Buffer	copy of CInfoText40_Buffer (530c6), same code	high
+func	0530d2	CInfoText_Set		high
+func	0531c6	CInfoText_dtor	copy of CDisplayManager_IfDtor (51884), same code	high
+func	0531d4	InfoTexts_CheckAgeAll		high
+func	0531ee	InfoTexts_OnTimer		high
+func	053238	InfoTexts_ModuleGone		high
+func	053244	WOD_DeleteInfoTexts	message 41	high
+func	053384	WOD_SetInfoTexts	message 40/C0: list of [type, length, UTF-16 text]; types 36..7F and above B4 (except B5) are illegal; too long is cut	high
+func	05356e	InfoTexts_Get		high
+func	0535de	InfoTexts_Start		high
+func	053608	InfoTexts_StaticDtor		high
+func	0536e2	CIcon_GetType	control type number 1	high
+func	0536e6	CIcon_HandleWod	[attr, -, 1, code, sub code]	high
+func	05371a	CIconBase_Create	places the window: x, y, w, h, flags, parent	high
+func	0537e8	CIcon_Create	places the window: x, y, w, h, flags, parent	high
+func	05381a	Icon_Bitmap	picture of code, sub code and state from the icon table (F93C4)	high
+func	053862	CIcon_OnPaint	nothing while the state is FF or no picture exists	high
+func	053936	CIcon_dtor	takes the object apart	high
+func	05397a	CIconBase_ctor	copy of CPanel_ctor (4f008), same code	high
+func	0539ce	CIcon_ctor	accepts only the attributes 4E	high
+func	053a44	CIcon_Release	gives the object back to its pool	high
+func	053a6a	CIcon_GetType_b	control type number 3	high
+func	053a6e	CIcon_OnShownOnPage	returns 0: nothing to do in this class	high
+func	053a72	CIcon_Deactivate	does nothing in this class	high
+func	053a74	CIcon_Activate	does nothing in this class	high
+func	053a76	CIcon_SetPanel	does nothing in this class	high
+func	053a78	CIcon_Reset	copy of CCtrl_ResetAttr (4cd10), same code	high
+func	053aa0	CIconBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	053ad6	Mem_Move_d	memory copy, works with overlapping areas	high
+func	053b1a	CIconBase_RemoveChild	method RemoveChild of the class	high
+func	053b88	CIconBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	053bec	CIconBase_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	053c94	CIconBase_AddChild	at most 13 children	high
+func	053cae	CIconBase_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	053e46	CIconBase_OnShown	does nothing in this class	high
+func	053e48	CIconBase_OnHidden	does nothing in this class	high
+func	053e4a	CIconBase_OnKey	returns 0: nothing to do in this class	high
+func	053e4e	CIconBase_OnKillFocus	method OnKillFocus of the class	high
+func	053e62	CIconBase_OnSetFocus	method OnSetFocus of the class	high
+func	053e76	CIconBase_OnSized	returns 0: nothing to do in this class	high
+func	053e7a	CIconBase_OnMoved	returns 0: nothing to do in this class	high
+func	053e7e	CIconBase_OnPaint	returns 0: nothing to do in this class	high
+func	053e82	CListCache_ctor	200 text places of 107 characters shared by up to 24 lists	high
+func	053f08	ListCache_StaticInit	copy of SymbolState_StaticInit (52122), same code	high
+func	053f2a	ListCache_CountDown		high
+func	053f6a	ListCache_CountUp		high
+func	053fbc	ListCache_Text		high
+func	053fec	ListCache_SetText	cut at 107 bytes	high
+func	05408c	ListCache_FreeSlot		high
+func	0540d0	ListRange_Drop	frees n entries at the front or the back	high
+func	05416a	ListRange_GiveBack	a list with more than 72 entries gives one back when places run out	high
+func	0541ae	ListCache_Alloc	takes a free place, else takes one from another list	high
+func	05428c	ListCache_dtor	takes the object apart	high
+func	05429e	ListRange_SetTotal		high
+func	0542e2	ListRange_Get	text of entry n if it is loaded	high
+func	05430e	ListRange_Set		high
+func	05434c	ListRange_Clear		high
+func	054356	ListRange_Restart	list starts again at a position with a total	high
+func	054398	ListRange_Grow	up to 10 entries at the front or back, a list keeps at most 128	high
+func	0544b6	ListRange_Extend	makes room for new entries that join the loaded range; false if there is a gap	high
+func	054570	ListRange_ctor	builds the object, start values	high
+func	0545bc	ListView_LastPos		high
+func	0545cc	ListView_Valid		high
+func	0545e0	ListView_Loaded		high
+func	054632	ListView_Selectable	entry attribute 80	high
+func	054680	ListView_Visible		high
+func	05469a	ListView_PrevSelectable		high
+func	0546fa	ListView_NextSelectable		high
+func	05475c	ListView_ScrollDown		high
+func	0547de	ListView_ScrollUp		high
+func	054850	ListView_Reset	nothing selected (FFFE)	high
+func	054876	ListView_SetTotal		high
+func	0548d4	ListView_CursorDown	next selectable entry, scrolls when it leaves the window; list without a cursor scrolls line by line	high
+func	0549e6	ListView_CursorUp		high
+func	054ab2	ListView_SetCursor	FFF1 and higher = leave, FFFE = none; otherwise that entry or the nearest selectable one	high
+func	054bd0	ListView_SetTop		high
+func	054c14	ListView_ctor	builds the object, start values	high
+func	054c54	List_StaticInit	copy of CCtrlPanel_StaticInit (4e028), same code	high
+func	054c8a	CList_dtor_b	copy of Pool_Dtor1 (50848), same code	high
+func	054cc0	Watchdog_Kick5msB	copy of Watchdog_Kick5ms (51f1c), same code	high
+func	054d22	ScrollBar_FillRect		high
+func	054d48	CScrollBar_PaintDial	kind 1: scale with tick marks and a pointer (3 px wide, 10 px high)	high
+func	054eca	ScrollBar_DrawBitmap		high
+func	054eea	CScrollBar_OnPaint	bar of size +38 at offset +3a, nothing drawn when everything fits	high
+func	054fb2	CScrollBar_OnKey	passes keys to its list	high
+func	054ff0	CScrollBar_SetPos	offset = position x (length - bar) / last position	high
+func	0550a8	CScrollBar_SetTotal	bar length = track/entries, at least the height of the bar picture or 4 px	high
+func	055154	CScrollBar_Create	places the window: x, y, w, h, flags, parent	high
+func	055208	CScrollBarBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	05523e	Mem_Move_e	memory copy, works with overlapping areas	high
+func	055282	CScrollBarBase_RemoveChild	method RemoveChild of the class	high
+func	0552f0	CScrollBarBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	055354	CScrollBar_InsertChild		high
+func	0553fc	CScrollBar_AddChild		high
+func	055416	CScrollBar_PaintAll		high
+func	0555ae	CScrollBar_CreateBase	copy of CIconBase_Create (5371a), same code	high
+func	05567c	CScrollBar_ctorBase	builds the base part of the object	high
+func	0556d0	CList_RequestEntries	message 79/B0 to the radio: list id, number of entries, start position; waits at most 4500 ms	high
+func	055780	CList_RequestAgain		high
+func	0557c2	CList_FillEmpty	no answer after the second request: the missing entries are filled with empty text	high
+func	05586a	CList_OnRequestTimeout	first time asks again, second time gives up	high
+func	0558ba	CList_Report	message 79 with the kind given: 82 pressed, 92 page shown / full update, A2 cursor moved, C0 cursor rested; list position and row on the screen, FFF1/FF = left again after a rest message	high
+func	0559b4	CList_OnRestTimer	cursor did not move for the set time: 79/C0	high
+func	0559fc	CList_InitTimers		high
+func	055a44	CList_RestTime	EEPROM 7F x 100 ms, standard 50 (5 s)	high
+func	055a8c	CList_RestartRest		high
+func	055ad8	CList_MarkIfVisible		high
+func	055af8	CList_StoreEntries	reads the records of a list message into the cache; a record with "attributes only" changes the stored one	high
+func	055c10	CList_CheckRecords	number of records must match	high
+func	055c92	CList_Prefetch	asks for 8 more entries when fewer than 18 loaded ones (single line: 7) are left above or below the window; keeps up to 72 (28)	high
+func	055ddc	CList_Refresh	fills the visible rows, a missing entry is shown empty; sets the scroll bar	high
+func	05607a	CList_HandleTemplate	type 5 list with rows, title and scroll bar, type 0Dh single line list	high
+func	056340	CList_SetRowStyle	first row with the top line, preview without cursor	high
+func	0563c4	CList_SetReturnText	title "Return" in the chosen language	high
+func	05640a	CList_HandleWod	flags: 80 selectable, 40 report rest, 20 cursor in a single line list, 10 title = Return, 08 preview (inverse); then list id, title	high
+func	056610	CList_Nop	does nothing in this class	high
+func	056612	CList_SetPanel	remembers the page it belongs to	high
+func	05668e	CList_OnActivate	reports 92	high
+func	0566a6	CList_OnKey	turning moves the cursor (direction setting separate for lists and single lines), pressing reports 82	high
+func	056842	CList_Select	cursor to the title or a row	high
+func	056946	CList_Reset	back to start values	high
+func	056a0e	CList_HandleData	30 data set (total-1, cursor, count, start), 31 preview, 32 change of loaded entries, 33 throw everything away and start again. A data set at another position than asked for is ignored	high
+func	056de2	List_HandleUpdateWod	finds the list by id	high
+func	056e6c	CList_CreateBase	copy of CIconBase_Create (5371a), same code	high
+func	056f3a	CMenuPanel_TitleItem	returns 0: nothing to do in this class	high
+func	056f3e	CList_Create	places the window: x, y, w, h, flags, parent	high
+func	0570d2	CList_OnPaint	preview: inverse area	high
+func	057106	CList_dtor	takes the object apart	high
+func	057184	CList_ctorBase	copy of CPanel_ctor (4f008), same code	high
+func	0571d8	CList_ctor	6 rows	high
+func	0572dc	CList_Release	gives the object back to its pool	high
+func	0573aa	CList_GetType	control type number 5	high
+func	0573ae	CList_Deactivate	does nothing in this class	high
+func	0573b0	CList_Activate	does nothing in this class	high
+func	0573b2	CListBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	0573e8	CListBase_RemoveChild	method RemoveChild of the class	high
+func	057456	CListBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	0574ba	CListBase_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	057562	CListBase_AddChild	at most 13 children	high
+func	05757c	CListBase_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	057714	CListBase_OnShown	does nothing in this class	high
+func	057716	CListBase_OnHidden	does nothing in this class	high
+func	057718	CListBase_OnKey	returns 0: nothing to do in this class	high
+func	05771c	CListBase_OnKillFocus	method OnKillFocus of the class	high
+func	057730	CListBase_OnSetFocus	method OnSetFocus of the class	high
+func	057744	CListBase_OnSized	returns 0: nothing to do in this class	high
+func	057748	CListBase_OnMoved	returns 0: nothing to do in this class	high
+func	05774c	CListBase_OnPaint	returns 0: nothing to do in this class	high
+func	057750	CMenuCtrlPanel_Visible		high
+func	05775e	CMenuCtrlPanel_UpdatePage	compact menu: page controls marked "only with open menu" appear or vanish	high
+func	0577a2	CMenuCtrlPanel_SetMarks	which menu entries get a frame line or are drawn short	high
+func	057884	CMenuCtrlPanel_ApplyLayout		high
+func	057918	CMenuCtrlPanel_LastPos	copy of CCtrlPanel_LastPos (4e598), same code	high
+func	057924	CMenuCtrlPanel_ReturnPos	returns 0: nothing to do in this class	high
+func	057928	CMenu_CollapseTime	EEPROM 80 x 100 ms, standard 50 (5 s)	high
+func	057966	CMenuCtrlPanel_StartCollapse	only for layout 400	high
+func	05799c	CMenuCtrlPanel_RestartCollapse	not while the cursor is on Return or Main	high
+func	0579f6	CMenuCtrlPanel_SetItemStyle		high
+func	057ab6	CMenuCtrlPanel_OnPaint	clears, then the slanted steps between menu tabs from table F6340	high
+func	057bee	CMenu_SetReturnText		high
+func	057c24	CMenuCtrlPanel_Collapse	menu shrinks to its narrow form (templates 0/1)	high
+func	057c90	CMenuCtrlPanel_OnCollapseTimer		high
+func	057cb2	CMenuCtrlPanel_OnSetFocus	gets the cursor	high
+func	057ce2	CMenuCtrlPanel_Expand	wide form (template 1xx) and new collapse timer	high
+func	057d4c	CMenuCtrlPanel_PrevSelectable		high
+func	057da6	CMenuCtrlPanel_NextSelectable		high
+func	057e04	CMenuCtrlPanel_ScrollState	bits 8/9 of the layout: 0, 100, 200	high
+func	057e18	CMenuCtrlPanel_Create	six entries, Return and Main texts, collapse timer	high
+func	057fb8	CMenuCtrlPanel_OnKey	a key on a narrow menu opens it first	high
+func	058072	CMenuCtrlPanel_SelectPos		high
+func	0580a0	CMenuCtrlPanel_Select		high
+func	05818a	CMenuCtrlPanel_HandleWOD	10 new menu, 11 change: layout word: bits 0-2 number of outer levels, 3-5 active panel, 6-7 picture, 8-9 visible form (0 narrow, 1 wide, 2 hidden), 10-12 layout family (0, 400, 800, 1000, 1400), 13 no Main, 14 no Return	high
+func	0585b4	CMenuCtrlPanel_dtor	takes the object apart	high
+func	05861a	CMenuCtrlPanel_ctor	builds the object, start values	high
+func	058686	CMenuCtrlPanel_WantsKeys	returns 0: nothing to do in this class	high
+func	05868a	Mem_Move_f	memory copy, works with overlapping areas	high
+func	0586ce	CMenuCtrlPanel_RemoveChild	method RemoveChild of the class	high
+func	05873c	CMenuCtrlPanel_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	0587a0	CMenuCtrlPanel_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	05884a	CMenuCtrlPanel_AddChild	at most 13 children	high
+func	058866	CMenuCtrlPanel_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	0589fe	CMenuCtrlPanel_Create_b	copy of CIconBase_Create (5371a), same code	high
+func	058acc	CMenuCtrlPanel_OnShown	does nothing in this class	high
+func	058ace	CMenuCtrlPanel_OnHidden	does nothing in this class	high
+func	058ad0	CMenuCtrlPanel_OnKillFocus	method OnKillFocus of the class	high
+func	058ae4	CMenuCtrlPanel_OnSized	returns 0: nothing to do in this class	high
+func	058ae8	CMenuCtrlPanel_OnMoved	returns 0: nothing to do in this class	high
+func	058aec	CNaviPictogram_HandleTemplate	size: +80 = 1 large with details, 0 small	high
+func	058b28	CNaviPictogram_HandleWod	which unit's data	high
+func	058b34	CNaviPictogram_GetType	control type number 4	high
+func	058b38	CNaviPictogram_Release	gives the object back to its pool	high
+func	058b6e	CNaviPictogram_Release_b	does nothing in this class	high
+func	058b70	CNaviPictogram_ClearArrow	clears the area behind the arrow	high
+func	058d62	CNaviPictogram_NeedsFlag	chequered destination flag (F_5ea56) is needed	high
+func	058dc4	CNaviPictogram_IsSpecial	arrow numbers 1400..1415 (578h..587h)	high
+func	058dd8	CNaviPictogram_BarVisible		high
+func	058de4	CNaviPictogram_Style	EEPROM 82 bit 0 clear = second drawing style	high
+func	058e1c	CNaviPictogram_BarAllowedA	direction bar under the arrow itself is left out	high
+func	058e74	CNaviPictogram_BarAllowedB	the same for roundabouts	high
+func	058eba	CNaviPictogram_Draw	"bitmap or position not found"	high
+func	058f84	CNaviPictogram_CreateBase	copy of CIconBase_Create (5371a), same code	high
+func	059052	CNaviPictogram_Create	copy of CIcon_Create (537e8), same code	high
+func	059084	CNaviPictogram_HandleSTA	second arrow (what comes after the turn), only in the large form	high
+func	059180	CNaviPictogram_DynamicBar	distance bar, height value/maximum x 9Ah	high
+func	0592b2	CNaviPictogram_HandleBargraph	kinds FE (0..5 steps), FF (0..9 steps), below F1 = maximum of a free bar	high
+func	059388	CNaviPictogram_SideStreets	bits 10,20 left/right before, 1,2 after	high
+func	05948c	CNaviPictogram_OrientationBars	16 directions, or 8 for simple arrows	high
+func	059620	CNaviPictogram_ctorBase	copy of CPanel_ctor (4f008), same code	high
+func	059674	CNaviPictogram_ctor	builds the object, start values	high
+func	0596f2	CNaviPictogram_Get	single object	high
+func	059730	CNaviPictogram_OnPaint	draws itself	high
+func	059a06	CNaviPictogram_dtor	takes the object apart	high
+func	059a4e	CNaviPictogram_OnShownOnPage	returns 0: nothing to do in this class	high
+func	059a52	CNaviPictogram_Deactivate	does nothing in this class	high
+func	059a54	CNaviPictogram_Activate	does nothing in this class	high
+func	059a56	CNaviPictogram_SetPanel	does nothing in this class	high
+func	059a58	CNaviPictogram_Reset	copy of CCtrl_ResetAttr (4cd10), same code	high
+func	059a80	CNaviPictogramBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	059ab6	Mem_Move_g	memory copy, works with overlapping areas	high
+func	059afa	CNaviPictogramBase_RemoveChild	method RemoveChild of the class	high
+func	059b68	CNaviPictogramBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	059bcc	CNaviPictogramBase_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	059c74	CNaviPictogramBase_AddChild	at most 13 children	high
+func	059c8e	CNaviPictogramBase_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	059e26	CNaviPictogramBase_OnShown	does nothing in this class	high
+func	059e28	CNaviPictogramBase_OnHidden	does nothing in this class	high
+func	059e2a	CNaviPictogramBase_OnKey	returns 0: nothing to do in this class	high
+func	059e2e	CNaviPictogramBase_OnKillFocus	method OnKillFocus of the class	high
+func	059e42	CNaviPictogramBase_OnSetFocus	method OnSetFocus of the class	high
+func	059e56	CNaviPictogramBase_OnSized	returns 0: nothing to do in this class	high
+func	059e5a	CNaviPictogramBase_OnMoved	returns 0: nothing to do in this class	high
+func	059e5e	CNaviPictogramBase_OnPaint	returns 0: nothing to do in this class	high
+func	059e62	CPageCtrlPanel_OnVisible	returns 2: nothing to do in this class	high
+func	059e66	CPageCtrlPanel_OnPaint	clears and draws the fixed lines of the page; the part over the tab of the open menu stays free	high
+func	059ffe	CPageCtrlPanel_Template		high
+func	05a004	CPageCtrlPanel_ShowAll		high
+func	05a066	CPageCtrlPanel_HideExtra	hides controls with attribute bit "only with narrow menu"	high
+func	05a0d0	CPageCtrlPanel_UpdateExtra		high
+func	05a108	CPageCtrlPanel_OnShow	copy of CPageCtrlPanel_UpdateExtra (5a0d0), same code	high
+func	05a10c	CPageCtrlPanel_WantsKeys		high
+func	05a142	CPageCtrlPanel_Reset	back to start values	high
+func	05a16a	CMenuPanel_FirstPos	returns 0: nothing to do in this class	high
+func	05a16e	CPageCtrlPanel_HandleWOD	12 new page, 13 change, 70 list window setup: menu item, template, flags (2 no Main, 4 no Return, 8, 10, 1 room for the menu tab), box mask (16 bits, which info boxes are forbidden), cursor	high
+func	05a43c	CPageCtrlPanel_dtor	copy of CIcon_dtor (53936), same code	high
+func	05a480	CPageCtrlPanel_ctor	builds the object, start values	high
+func	05a4cc	Mem_Move_h	memory copy, works with overlapping areas	high
+func	05a510	CPageCtrlPanel_RemoveChild	method RemoveChild of the class	high
+func	05a57e	CPageCtrlPanel_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	05a5e2	CPageCtrlPanel_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	05a68c	CPageCtrlPanel_AddChild	at most 13 children	high
+func	05a6a8	CPageCtrlPanel_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	05a840	CPageCtrlPanel_Create	copy of CIconBase_Create (5371a), same code	high
+func	05a90e	CPageCtrlPanel_OnHidden	does nothing in this class	high
+func	05a910	CPageCtrlPanel_OnKillFocus	method OnKillFocus of the class	high
+func	05a924	CPageCtrlPanel_OnSized	returns 0: nothing to do in this class	high
+func	05a928	CPageCtrlPanel_OnMoved	returns 0: nothing to do in this class	high
+func	05a92c	CPanelType7	returns 3: nothing to do in this class	high
+func	05a930	CPopupCtrlPanel_OnPaint	clears the area, frame lines of the popup size of the current priority, then the popup's own lines	high
+func	05aa10	CPopupCtrlPanel_WantsKeys	copy of CPageCtrlPanel_WantsKeys (5a10c), same code	high
+func	05aa46	CPopupCtrlPanel_OnHide	focus back to the page or menu below	high
+func	05aaa4	CPopupCtrlPanel_OnShown	does nothing in this class	high
+func	05aaa6	CPopupCtrlPanel_OnOwnerChanged	popup unit 0/7F = no popup: page mode ends	high
+func	05ab10	CPopupCtrlPanel_Create	places the window: x, y, w, h, flags, parent	high
+func	05ab8c	CPopupCtrlPanel_Reset	back to start values	high
+func	05abb0	CPopupCtrlPanel_HandleWOD	14 new popup, 15 change: template, flags, cursor, items	high
+func	05ad24	CPopupCtrlPanel_dtor	copy of CIcon_dtor (53936), same code	high
+func	05ad68	CPopupCtrlPanel_ctor	builds the object, start values	high
+func	05adba	Mem_Move_i	memory copy, works with overlapping areas	high
+func	05adfe	CPopupCtrlPanel_RemoveChild	method RemoveChild of the class	high
+func	05ae6c	CPopupCtrlPanel_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	05aed0	CPopupCtrlPanel_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	05af7a	CPopupCtrlPanel_AddChild	at most 13 children	high
+func	05af96	CPopupCtrlPanel_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	05b12e	CPopupCtrlPanel_Create_b	copy of CIconBase_Create (5371a), same code	high
+func	05b1fc	CPopupCtrlPanel_OnKillFocus	method OnKillFocus of the class	high
+func	05b210	CPopupCtrlPanel_OnSized	returns 0: nothing to do in this class	high
+func	05b214	CPopupCtrlPanel_OnMoved	returns 0: nothing to do in this class	high
+func	05b218	CPopupInfoStringPanel_OnVisible	returns 4: nothing to do in this class	high
+func	05b21c	CPopupInfoStringPanel_OnPaint	draws itself	high
+func	05b26c	CPopupInfoStringPanel_HandleWOD	builds an info box from its template with texts and icons	high
+func	05b4e6	CPopupInfoStringPanel_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	05b51c	CPopupInfoStringPanel_ctor	builds the object, start values	high
+func	05b55c	CPopupInfoStringPanel_WantsKeys	returns 0: nothing to do in this class	high
+func	05b560	Mem_Move_j	memory copy, works with overlapping areas	high
+func	05b5a4	CPopupInfoStringPanel_RemoveChild	method RemoveChild of the class	high
+func	05b612	CPopupInfoStringPanel_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	05b676	CPopupInfoStringPanel_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	05b720	CPopupInfoStringPanel_AddChild	at most 13 children	high
+func	05b73c	CPopupInfoStringPanel_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	05b8d4	CPopupInfoStringPanel_Create	copy of CIconBase_Create (5371a), same code	high
+func	05b9a2	CPopupInfoStringPanel_OnShown	does nothing in this class	high
+func	05b9a4	CPopupInfoStringPanel_OnHidden	does nothing in this class	high
+func	05b9a6	CPopupInfoStringPanel_OnKillFocus	method OnKillFocus of the class	high
+func	05b9ba	CPopupInfoStringPanel_OnSized	returns 0: nothing to do in this class	high
+func	05b9be	CPopupInfoStringPanel_OnMoved	returns 0: nothing to do in this class	high
+func	05b9c2	CListWindowCtrl_HandleTemplate	returns 1: nothing to do in this class	high
+func	05b9c6	CListWindowCtrl_HandleWod	returns 1: nothing to do in this class	high
+func	05b9ca	CListWindowCtrl_Reset	back to start values	high
+func	05b9f0	Watchdog_Kick5msC	copy of Watchdog_Kick5ms (51f1c), same code	high
+func	05ba52	Ctrl_FillRectC	copy of ScrollBar_FillRect (54d22), same code	high
+func	05ba78	CListWindowCtrl_OnPaint	area for the external graphics unit in the key colour FF00FF	high
+func	05bb12	CListWindowCtrl_dtor	copy of CIcon_dtor (53936), same code	high
+func	05bb56	CPanel_ctor_copy	copy of CPanel_ctor (4f008), same code	high
+func	05bbaa	CListWindowCtrl_ctor	builds the object, start values	high
+func	05bc18	CListWindowCtrl_Release	copy of CIcon_Release (53a44), same code	high
+func	05bc3e	CListWindowCtrl_GetType	control type number 12	high
+func	05bc42	CListWindowCtrl_OnShownOnPage	returns 0: nothing to do in this class	high
+func	05bc46	CListWindowCtrl_Deactivate	does nothing in this class	high
+func	05bc48	CListWindowCtrl_Activate	does nothing in this class	high
+func	05bc4a	CListWindowCtrl_SetPanel	does nothing in this class	high
+func	05bc4c	CListWindowCtrlBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	05bc82	Mem_Move_k	memory copy, works with overlapping areas	high
+func	05bcc6	CListWindowCtrlBase_RemoveChild	method RemoveChild of the class	high
+func	05bd34	CListWindowCtrlBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	05bd98	CListWindowCtrlBase_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	05be40	CListWindowCtrlBase_AddChild	at most 13 children	high
+func	05be5a	CListWindowCtrlBase_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	05bff2	CListWindowCtrlBase_Create	copy of CIconBase_Create (5371a), same code	high
+func	05c0c0	CListWindowCtrlBase_OnShown	does nothing in this class	high
+func	05c0c2	CListWindowCtrlBase_OnHidden	does nothing in this class	high
+func	05c0c4	CListWindowCtrlBase_OnKey	returns 0: nothing to do in this class	high
+func	05c0c8	CListWindowCtrlBase_OnKillFocus	method OnKillFocus of the class	high
+func	05c0dc	CListWindowCtrlBase_OnSetFocus	method OnSetFocus of the class	high
+func	05c0f0	CListWindowCtrlBase_OnSized	returns 0: nothing to do in this class	high
+func	05c0f4	CListWindowCtrlBase_OnMoved	returns 0: nothing to do in this class	high
+func	05c0f8	CListWindowCtrlBase_OnPaint	returns 0: nothing to do in this class	high
+func	05c0fc	CGraphicalScale_SetPanel	remembers the page it belongs to	high
+func	05c15c	CGraphicalScale3_SetPanel	remembers the page it belongs to	high
+func	05c1a2	Watchdog_Kick5msD	copy of Watchdog_Kick5ms (51f1c), same code	high
+func	05c204	Ctrl_FillRectD	copy of ScrollBar_FillRect (54d22), same code	high
+func	05c22a	CGraphicalScale_PaintH	horizontal scale: ticks every 10^decimals units, zero mark, bar from zero to the value (3 px high)	high
+func	05c462	CGraphicalScale_PaintDial	second form: tick ruler with a pointer 3x10 px (radio tuning)	high
+func	05c62a	CGraphicalScale_SyncAttr		high
+func	05c6ce	CGraphicalScale3_SyncAttr		high
+func	05c736	CScale_FormatValue	value as text: + sign, leading zeros, decimals	high
+func	05c91c	CGraphicalScale_SyncBit0		high
+func	05c92a	CGraphicalScale3_UpdateText		high
+func	05c970	CScaleItem_Reset	copy of CPanelMgr_EnterPageMode (4fad0), same code	high
+func	05c990	CGraphicalScale_HandleTemplate	takes position, font and type from the page template	high
+func	05cae4	CGraphicalScale3_HandleTemplate	with value text; byte 42 selects the pointer form	high
+func	05cbc0	CScale_SendDisplayResponse	message 79: 83 pressed, 93 page shown, A3 changed; with item number and value (signed 16 bit)	high
+func	05cc58	CGraphicalScale_OnActivate		high
+func	05cc86	CScaleData_Reset	back to start values	high
+func	05ccb0	CGraphicalScale_Reset	back to start values	high
+func	05cd06	CGraphicalScale3_Reset	back to start values	high
+func	05cd2a	CGraphicalScale_OnPaint	draws itself	high
+func	05cd4c	CGraphicalScale3_GetType	control type number 8	high
+func	05cd50	CGraphicalScale_ReleaseTexts		high
+func	05cd9c	CGraphicalScale3_Release	gives the object back to its pool	high
+func	05cde0	CScaleText_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	05ce16	CScaleData_dtor	copy of CDisplayManager_IfDtor (51884), same code	high
+func	05ce24	CGraphicalScale_dtor	takes the object apart	high
+func	05ce96	CGraphicalScale3_dtor	takes the object apart	high
+func	05cee6	CGraphicalScale_ctorBase	copy of CPanel_ctor (4f008), same code	high
+func	05cf3a	CScaleData_ctor	builds the object, start values	high
+func	05cf76	CScaleText_ctor	builds the object, start values	high
+func	05cfb6	CGraphicalScale_ctor	builds the object, start values	high
+func	05d06e	CGraphicalScale3_ctor	builds the object, start values	high
+func	05d0ba	CScaleV_OnActivate	copy of CGraphicalScale_OnActivate (5cc58), same code	high
+func	05d0e8	CScaleV_OnPaint	vertical scale (equalizer bars): ticks every 2 x 10^decimals, slider 5 px high	high
+func	05d318	CScaleV_GetType	control type number 9	high
+func	05d31c	CScaleV_Release	gives the object back to its pool	high
+func	05d346	CScaleV_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	05d37c	CScaleV_ctor	builds the object, start values	high
+func	05d3b8	CDisplayManager_Nop1_copy_b	copy of CDisplayManager_Nop1 (50846), same code	high
+func	05d3ba	CScaleData_Clamp	outside min..max becomes max (also when below min)	high
+func	05d3da	CScale_HandleWOD	[attr][80 only the current value, 60 decimals, 10 plus sign][number of words][value][min][max][80 leading zeros, 40 wrap around, 1 reversed][step][left text][right text]; min not below max is an error and hides the control	high
+func	05d5b8	CGraphicalScale_HandleWOD	takes its part of a page message	high
+func	05d74c	CScaleText_SetInverse		high
+func	05d752	CGraphicalScale_OnKillFocus	loses the cursor	high
+func	05d786	Rect_Overlaps		high
+func	05d812	CGraphicalScale_OnSetFocus	texts inside the filled area are drawn inverse	high
+func	05d8c2	CScaleData_Step	value + steps x step size, optional wrap around	high
+func	05d922	CScale_KeyToStep	turn direction by setting; 4 = +1, 5 = -1	high
+func	05d99c	CGraphicalScale_OnKey	handles a key code	high
+func	05dac6	CScaleItem_UpdateText		high
+func	05dafc	CScaleItem_HandleWod	takes its part of a page message	high
+func	05db5a	CScaleItem_OnActivate	copy of CGraphicalScale_OnActivate (5cc58), same code	high
+func	05db88	CScaleItem_OnKey	handles a key code	high
+func	05dc40	CScaleItem_GetType	control type number 11	high
+func	05dc44	CScaleItem_Release	copy of CIcon_Release (53a44), same code	high
+func	05dc6a	CScaleItem_ResetAll		high
+func	05dcb0	CScaleItem_dtor	copy of CGraphicalScale3_dtor (5ce96), same code	high
+func	05dd00	CScaleItem_ctor	builds the object, start values	high
+func	05dd50	CScaleText_OnPaint	draws itself	high
+func	05ddc8	CScaleItem_OnKillFocus	method OnKillFocus of the class	high
+func	05dddc	CScaleText_GetType	control type number 7	high
+func	05dde0	CGraphicalScale_OnShownOnPage	returns 0: nothing to do in this class	high
+func	05dde4	CScaleItem_Deactivate	does nothing in this class	high
+func	05dde6	CScaleItem_Activate	does nothing in this class	high
+func	05dde8	CScaleItem_SetPanel	does nothing in this class	high
+func	05ddea	CGraphicalScaleBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	05de20	Mem_Move_l	memory copy, works with overlapping areas	high
+func	05de64	CGraphicalScaleBase_RemoveChild	method RemoveChild of the class	high
+func	05ded2	CGraphicalScaleBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	05df36	CGraphicalScaleBase_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	05dfde	CGraphicalScaleBase_AddChild	at most 13 children	high
+func	05dff8	CGraphicalScaleBase_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	05e190	CGraphicalScaleBase_Create	copy of CIconBase_Create (5371a), same code	high
+func	05e25e	CGraphicalScaleBase_OnShown	does nothing in this class	high
+func	05e260	CGraphicalScaleBase_OnHidden	does nothing in this class	high
+func	05e262	CGraphicalScaleBase_OnKey	returns 0: nothing to do in this class	high
+func	05e266	CGraphicalScaleBase_OnKillFocus	method OnKillFocus of the class	high
+func	05e27a	CGraphicalScaleBase_OnSetFocus	method OnSetFocus of the class	high
+func	05e28e	CGraphicalScaleBase_OnSized	returns 0: nothing to do in this class	high
+func	05e292	CGraphicalScaleBase_OnMoved	returns 0: nothing to do in this class	high
+func	05e296	CGraphicalScaleBase_OnPaint	returns 0: nothing to do in this class	high
+func	05e29a	CText_HandleWod	[attr, -, 1, unit, text type]	high
+func	05e2c4	CText_OnPaint	draws the info text of its unit/type	high
+func	05e376	CText_dtor	copy of CIcon_dtor (53936), same code	high
+func	05e3ba	CText_ctor	builds the object, start values	high
+func	05e406	CText_Release	copy of CIcon_Release (53a44), same code	high
+func	05e42c	CText_GetType	control type number 2	high
+func	05e430	CText_OnShownOnPage	returns 0: nothing to do in this class	high
+func	05e434	CText_Deactivate	does nothing in this class	high
+func	05e436	CText_Activate	does nothing in this class	high
+func	05e438	CText_SetPanel	does nothing in this class	high
+func	05e43a	Mem_Move_m	memory copy, works with overlapping areas	high
+func	05e47e	CText_RemoveChild	method RemoveChild of the class	high
+func	05e4ec	CText_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	05e550	CText_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	05e5f8	CText_AddChild	at most 13 children	high
+func	05e612	CText_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	05e7aa	CText_OnShown	does nothing in this class	high
+func	05e7ac	CText_OnHidden	does nothing in this class	high
+func	05e7ae	CText_OnKey	returns 0: nothing to do in this class	high
+func	05e7b2	CText_OnSized	returns 0: nothing to do in this class	high
+func	05e7b6	CText_OnMoved	returns 0: nothing to do in this class	high
+func	05e7ba	CTemplateDb_ctor	copies the picture and font table pointers	high
+func	05e82a	TemplateDb_StaticInit	copy of SymbolState_StaticInit (52122), same code	high
+func	05e84c	CDisplayManager_IfDtor_copy	copy of CDisplayManager_IfDtor (51884), same code	high
+func	05e85a	Tpl_StaPosition	second arrow position from table FB450	high
+func	05e8d0	Tpl_FtaPosition	arrow position, small or large	high
+func	05e940	Tpl_Return0		high
+func	05e948	Tpl_DynamicBarBitmap	none in this version	high
+func	05e94c	Tpl_BargraphBitmap	FE: 5 steps, FF: 9 steps, two styles	high
+func	05e9e0	Tpl_SideStreetBitmap		high
+func	05ea56	Tpl_FlagBitmap	chequered flag	high
+func	05ea9e	Tpl_OrientationBar16		high
+func	05eb84	Tpl_OrientationBar8		high
+func	05ebf4	Tpl_StaBitmap		high
+func	05ec58	Tpl_FtaBitmap	arrow number to picture, two styles	high
+func	05ed0c	Tpl_PopupFrame	popup size 1..3 (F904C)	high
+func	05ed34	Tpl_FindIcon	binary search code<<16|sub<<8|state	high
+func	05ed8c	Tpl_ColorA	one of two colour sets (normal/inverse)	high
+func	05edc2	Tpl_ColorB	copy of Tpl_ColorA (5ed8c), same code	high
+func	05edf8	Tpl_ColorC		high
+func	05ee08	Tpl_ColorD		high
+func	05ee76	Tpl_MenuItemColor	colours for state 1 plain, 2 with bit 0, 3 selectable, 4 cursor	high
+func	05eea0	Tpl_Font	font number 0..15	high
+func	05eeb8	Tpl_Line	rectangle n of F6340; the table address is in the code (5EED4), not taken from the template database	high
+func	05eee0	Tpl_MenuStep	slanted menu step n (F9864)	high
+func	05ef06	CMenuPanel_TitleItem_copy	copy of CMenuPanel_TitleItem (56f3a), same code	high
+func	05ef0a	Tpl_PagePicture		high
+func	05ef36	CMenuPanel_TitleItem_copy_b	copy of CMenuPanel_TitleItem (56f3a), same code	high
+func	05ef3a	Tpl_InfoBox		high
+func	05ef72	Tpl_MenuLayout		high
+func	05efaa	Tpl_ItemTypeB		high
+func	05efca	Tpl_ItemType	copy of Tpl_ItemTypeB (5efaa), same code	high
+func	05efea	Tpl_TypewriterItem		high
+func	05f01e	Tpl_ReturnMainItem	0 Return, 1 Main (F6518)	high
+func	05f030	Tpl_GraphicScale	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f062	Tpl_VerticalScale	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f094	Tpl_ScaleItem	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f0c6	Tpl_Typewriters		high
+func	05f0d0	Tpl_FindTypewriter		high
+func	05f108	Tpl_Typewriter		high
+func	05f190	Tpl_MenuItemN	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f1c2	Tpl_ListWindow		high
+func	05f1ea	Tpl_MenuItem	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f21c	Tpl_ScrollBarButton		high
+func	05f230	Tpl_ScrollBarTrack	copy of Tpl_ScrollBarButton (5f21c), same code	high
+func	05f244	CMenuPanel_TitleItem_copy_c	copy of CMenuPanel_TitleItem (56f3a), same code	high
+func	05f248	Tpl_List	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f27a	Tpl_NaviPictogram	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f2ac	Tpl_SubPanel	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f2e0	CMenuPanel_TitleItem_copy_d	copy of CMenuPanel_TitleItem (56f3a), same code	high
+func	05f2e4	CMenuPanel_TitleItem_copy_e	copy of CMenuPanel_TitleItem (56f3a), same code	high
+func	05f2e8	Tpl_InfoIcon	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f318	Tpl_Icon	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f348	Tpl_Type7	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f37a	Tpl_InfoText	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f3ac	Tpl_Text	copy of Tpl_TypewriterItem (5efea), same code	high
+func	05f3de	Tpl_FindByNo	copy of Tpl_FindTypewriter (5f0d0), same code	high
+func	05f416	Tpl_FindPopup	copy of Tpl_FindTypewriter (5f0d0), same code	high
+func	05f44e	Tpl_FindPage	copy of Tpl_FindTypewriter (5f0d0), same code	high
+func	05f486	TemplateDb_SetDayNight	which of the two colour sets	high
+func	05f492	Watchdog_Kick5msE	copy of Watchdog_Kick5ms (51f1c), same code	high
+func	05f4f4	Ctrl_FillRectE	copy of ScrollBar_FillRect (54d22), same code	high
+func	05f51a	TestScreen_Chessboard	8x8 px squares	high
+func	05f5d6	TestScreen_Off		high
+func	05f620	CTestScreen_OnPaint	service console pictures 1 box, 3 all on/off, 5/6 even/odd lines, 7 stripes; factory pictures 1 empty, 2 empty inverse, 4/8 chessboard, 10h all on	high
+func	05fa62	TestScreen_Clear		high
+func	05fa68	CTestScreen_SetScreen		high
+func	05fb20	CTestScreen_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	05fb56	CScrollBar_ctorBase_copy	copy of CScrollBar_ctorBase (5567c), same code	high
+func	05fbaa	CTestScreen_ctor	builds the object, start values	high
+func	05fbf2	CTestScreenBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	05fc28	Mem_Move_n	memory copy, works with overlapping areas	high
+func	05fc6c	CTestScreenBase_RemoveChild	method RemoveChild of the class	high
+func	05fcda	CTestScreenBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	05fd3e	CTestScreenBase_InsertChildBefore	copy of CScrollBar_InsertChild (55354), same code	high
+func	05fde6	CTestScreenBase_AddChild	copy of CScrollBar_AddChild (553fc), same code	high
+func	05fe00	CTestScreenBase_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	05ff98	CTestScreenBase_Create	copy of CIconBase_Create (5371a), same code	high
+func	060066	CTestScreenBase_OnShown	does nothing in this class	high
+func	060068	CTestScreenBase_OnHidden	does nothing in this class	high
+func	06006a	CTestScreenBase_OnKey	returns 0: nothing to do in this class	high
+func	06006e	CTestScreenBase_OnKillFocus	method OnKillFocus of the class	high
+func	060082	CTestScreenBase_OnSetFocus	method OnSetFocus of the class	high
+func	060096	CTestScreenBase_OnSized	returns 0: nothing to do in this class	high
+func	06009a	CTestScreenBase_OnMoved	returns 0: nothing to do in this class	high
+func	06009e	CTestScreenBase_OnPaint	returns 0: nothing to do in this class	high
+func	0600a2	CMenuItem_HandleTemplate	takes position, font and type from the page template	high
+func	060128	CMenuItem_HandleWod	takes its part of a page message	high
+func	06013e	CMenuItem_OnKillFocus	method OnKillFocus of the class	high
+func	060152	Watchdog_Kick5msF	copy of Watchdog_Kick5ms (51f1c), same code	high
+func	0601b4	CMenuItem_OnPaint	tab outline with slanted corners, with the cursor: filled and text inverse; frame flags +cc..+d3	high
+func	060624	CMenuItem_GetFlags	copy of CCtrlPanel_CursorPos (4e592), same code	high
+func	06062a	CMenuItem_Release	gives the object back to its pool	high
+func	06065c	CMenuItem_GetType	control type number 6	high
+func	060660	CMenuItem_SetFrame	8 frame flags: slanted left, slanted right, bottom, top, left, right, no shadow line x2	high
+func	06069e	CMenuItem_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	0606d4	CMenuItem_ctor	builds the object, start values	high
+func	06073c	CMenuItem_OnShownOnPage	returns 0: nothing to do in this class	high
+func	060740	CMenuItem_Deactivate	does nothing in this class	high
+func	060742	CMenuItem_Activate	does nothing in this class	high
+func	060744	CMenuItem_SetPanel	does nothing in this class	high
+func	060746	Mem_Move_o	memory copy, works with overlapping areas	high
+func	06078a	CMenuItem_RemoveChild	method RemoveChild of the class	high
+func	0607f8	CMenuItem_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	06085c	CMenuItem_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	060904	CMenuItem_AddChild	at most 13 children	high
+func	06091e	CMenuItem_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	060ab6	CMenuItem_OnShown	does nothing in this class	high
+func	060ab8	CMenuItem_OnHidden	does nothing in this class	high
+func	060aba	CMenuItem_OnKey	returns 0: nothing to do in this class	high
+func	060abe	CMenuItem_OnSized	returns 0: nothing to do in this class	high
+func	060ac2	CMenuItem_OnMoved	returns 0: nothing to do in this class	high
+func	060ac6	CListItem_GetType	control type number 23	high
+func	060acc	CItem_dtor	takes the object apart	high
+func	060b1a	CListItem_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	060b50	CItem_ctor	builds the object, start values	high
+func	060bb0	CListItem_ctor	copy of CScaleV_ctor (5d37c), same code	high
+func	060bec	CItem_SetText	at most 255 characters	high
+func	060c48	CItem_HandleWod	flags bits 1-2: 1 check box (2610/2612), 2 radio button (E000/E001), 3 own character; bit 3 on; bits 4-5: 0 mark right, 1 mark left, 2 indent byte follows (80 = left, rest x2 px); bit 0 set = no text; then [n][UTF-16BE]	high
+func	060e80	CMenuItem_HandleWodItem		high
+func	060e9a	Watchdog_Kick5ms_copy	copy of Watchdog_Kick5ms (51f1c), same code	high
+func	060efc	CItem_PaintFrame	list entry: 1 = outline, 2 = filled (cursor)	high
+func	061052	CItem_PaintText	mark plus text, tab stop n x 2 px	high
+func	061224	CItem_ToRecord	makes an item record again from the stored text (list cache)	high
+func	0613ac	Wod_ItemRecordLength	length of an item record and whether it is valid	high
+func	061486	CDisplayManager_Nop1_copy_c	copy of CDisplayManager_Nop1 (50846), same code	high
+func	061488	CItem_SetTextZ	zero-terminated text	high
+func	0614c6	CItem_SetText_copy	copy of CItem_SetText (60bec), same code	high
+func	061522	CListItem_OnPaint	draws itself	high
+func	0615d0	CListItem_HandleTemplate	style byte 10: 1 outline, 2 filled	high
+func	06163c	CItem_Reset	back to start values	high
+func	061692	CListItem_Release	gives the object back to its pool	high
+func	0616c4	CItem_GetType	control type number 7	high
+func	0616c8	CItem_OnShownOnPage	returns 0: nothing to do in this class	high
+func	0616cc	CItem_Deactivate	does nothing in this class	high
+func	0616ce	CItem_Activate	does nothing in this class	high
+func	0616d0	CItem_SetPanel	does nothing in this class	high
+func	0616d2	Mem_Move_p	memory copy, works with overlapping areas	high
+func	061716	CItem_RemoveChild	method RemoveChild of the class	high
+func	061784	CItem_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	0617e8	CItem_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	061890	CItem_AddChild	at most 13 children	high
+func	0618aa	CItem_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	061a42	CItem_OnShown	does nothing in this class	high
+func	061a44	CItem_OnHidden	does nothing in this class	high
+func	061a46	CItem_OnKey	returns 0: nothing to do in this class	high
+func	061a4a	CItem_OnSized	returns 0: nothing to do in this class	high
+func	061a4e	CItem_OnMoved	returns 0: nothing to do in this class	high
+func	061a52	SymbolState_StaticInit_copy	copy of SymbolState_StaticInit (52122), same code	high
+func	061a74	CTextBase_DrawStyled	font and alignment of the control, then the escape-code renderer	high
+func	061aea	CTextBase_DrawString		high
+func	061b34	CTextBase_SetClip		high
+func	061b6a	CWnd_SetClipC		high
+func	061b6e	CTextBase_DrawPlain	one line, no escape codes	high
+func	061cc8	CTextBase_DrawString_copy	copy of CTextBase_DrawString (61aea), same code	high
+func	061d12	CTextBase_HandleTemplate	font, horizontal alignment, vertical middle	high
+func	061d3a	CTextBase_SetClipRect		high
+func	061d62	CTextBase_Release	copy of TestScreen_Clear (5fa62), same code	high
+func	061d68	CTextBase_Reset	back to start values	high
+func	061dc0	CTextBaseWnd_Create	copy of CIconBase_Create (5371a), same code	high
+func	061e8e	CLensItem_Create	copy of CIcon_Create (537e8), same code	high
+func	061ec0	CTextBase_dtor	copy of CIcon_dtor (53936), same code	high
+func	061f04	CPanel_ctor_copy_b	copy of CPanel_ctor (4f008), same code	high
+func	061f58	CTextBase_ctor	builds the object, start values	high
+func	061fd0	CRect_dtor	takes the object apart	high
+func	061fe6	CTextBase_OnShownOnPage	returns 0: nothing to do in this class	high
+func	061fea	CTextBase_Deactivate	does nothing in this class	high
+func	061fec	CTextBase_Activate	does nothing in this class	high
+func	061fee	CTextBase_SetPanel	does nothing in this class	high
+func	061ff0	CTextBaseWnd_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	062026	Mem_Move_q	memory copy, works with overlapping areas	high
+func	06206a	CTextBaseWnd_RemoveChild	method RemoveChild of the class	high
+func	0620d8	CTextBaseWnd_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	06213c	CTextBaseWnd_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	0621e4	CTextBaseWnd_AddChild	at most 13 children	high
+func	0621fe	CTextBaseWnd_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	062396	CTextBaseWnd_OnShown	does nothing in this class	high
+func	062398	CTextBaseWnd_OnHidden	does nothing in this class	high
+func	06239a	CTextBaseWnd_OnKey	returns 0: nothing to do in this class	high
+func	06239e	CTextBaseWnd_OnKillFocus	method OnKillFocus of the class	high
+func	0623b2	CTextBaseWnd_OnSetFocus	method OnSetFocus of the class	high
+func	0623c6	CTextBaseWnd_OnSized	returns 0: nothing to do in this class	high
+func	0623ca	CTextBaseWnd_OnMoved	returns 0: nothing to do in this class	high
+func	0623ce	CTextBaseWnd_OnPaint	returns 0: nothing to do in this class	high
+func	0623d2	CGIText_dtor	takes the object apart	high
+func	06240c	CGIText_ctor	builds the object, start values	high
+func	062452	CDisplayManager_IfDtor_copy_b	copy of CDisplayManager_IfDtor (51884), same code	high
+func	062460	CGIFrame_ctor	builds the object, start values	high
+func	062490	CDisplayManager_IfDtor_copy_c	copy of CDisplayManager_IfDtor (51884), same code	high
+func	06249e	CListWindow_HandleTemplate	limits of the drawing area	high
+func	062518	CListWindow_ReleaseTexts	32 texts	high
+func	0625a6	CListWindow_ClearFrames	40 frames	high
+func	0625be	CListWindow_Text	object numbers 40..5F	high
+func	0625da	CListWindow_Frame	object numbers 10..37	high
+func	0625f4	CListWindow_CreateText		high
+func	06269a	CListWindow_ReportReady	message 79 [7, BE]: window ready, pictures may be sent	high
+func	0626ca	CCGIStore_Object	object numbers 80..80+n-1	high
+func	0626ec	CCGIStore_PixelsToPlanes	8 bits per pixel to the 8-plane order of the LCD	high
+func	0629fa	CCGIStore_ConvertInPlace		high
+func	062a02	CCGIStore_StoreConverted	6288 bytes / n per picture	high
+func	062aba	CCGIStore_StoreRaw	4240 bytes / n per picture	high
+func	062b5a	CCGIStore_StoreHeader		high
+func	062bc4	CCGIStore_Update	position and pixels may come in either order	high
+func	062c6e	CCGIStore_StoreBuffer	[object][picture number][length16][pixels]	high
+func	062d1e	CListWindow_HandlePictures	several pictures from the external graphics link	high
+func	062db2	CCGIStore_Reset	1..8 pictures	high
+func	062e32	CListWindow_Configure	WOD 70: number of pictures	high
+func	062e74	CListWindow_HandleTextItem		high
+func	062f00	CCGIStore_SetPosition		high
+func	062fac	CListWindow_HandleWod	[n frames x9 16][n texts x9 16][n pictures x10 8] then frames [no,x,y,w,h], text places [no,x,y,w,h], pictures [no,picture,x,y,w,h]	high
+func	063314	Watchdog_Kick5ms_copy_b	copy of Watchdog_Kick5ms (51f1c), same code	high
+func	063376	ScrollBar_DrawBitmap_copy	copy of ScrollBar_DrawBitmap (54eca), same code	high
+func	063396	CListWindow_OnPaint	pictures, then frames	high
+func	0634c6	CListWindow_SetPanel	remembers the page it belongs to	high
+func	06352a	CListWindow_Reset	back to start values	high
+func	0635c8	CListWindow_Release	gives the object back to its pool	high
+func	0635fe	CListWindow_GetType	control type number 19	high
+func	063604	CListWindow_dtor	takes the object apart	high
+func	06368a	CPanel_ctor_copy_c	copy of CPanel_ctor (4f008), same code	high
+func	0636de	CListWindow_ctor	builds the object, start values	high
+func	063786	CListWindow_OnShownOnPage	returns 0: nothing to do in this class	high
+func	06378a	CListWindow_Deactivate	does nothing in this class	high
+func	06378c	CListWindow_Activate	does nothing in this class	high
+func	06378e	CListWindowBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	0637c4	Mem_Move_r	memory copy, works with overlapping areas	high
+func	063808	CListWindowBase_RemoveChild	method RemoveChild of the class	high
+func	063876	CListWindowBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	0638da	CListWindowBase_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	063982	CListWindowBase_AddChild	at most 13 children	high
+func	06399c	CListWindowBase_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	063b34	CListWindowBase_Create	copy of CIconBase_Create (5371a), same code	high
+func	063c02	CListWindowBase_OnShown	does nothing in this class	high
+func	063c04	CListWindowBase_OnHidden	does nothing in this class	high
+func	063c06	CListWindowBase_OnKey	returns 0: nothing to do in this class	high
+func	063c0a	CListWindowBase_OnKillFocus	method OnKillFocus of the class	high
+func	063c1e	CListWindowBase_OnSetFocus	method OnSetFocus of the class	high
+func	063c32	CListWindowBase_OnSized	returns 0: nothing to do in this class	high
+func	063c36	CListWindowBase_OnMoved	returns 0: nothing to do in this class	high
+func	063c3a	CListWindowBase_OnPaint	returns 0: nothing to do in this class	high
+func	063c3e	CPanel_ctor_copy_d	copy of CPanel_ctor (4f008), same code	high
+func	063c92	CTokenLine_ctor	builds the object, start values	high
+func	063cd6	CListItem_ctorA_copy_b	copy of CListItem_ctorA (4ff66), same code	high
+func	063d08	Pool_InitListItems_copy	copy of Pool_InitListItems (4ff98), same code	high
+func	063d60	CCursorPosition_ctor	builds the object, start values	high
+func	063da2	CTypewriter_DefaultFunctionText	text 98	high
+func	063dfc	CCursorPosition_SetValid		high
+func	063e1c	CTypewriter_Clear		high
+func	063ee2	CTypewriter_ctor	builds the object, start values	high
+func	063fc2	SymbolState_StaticInit_copy_b	copy of SymbolState_StaticInit (52122), same code	high
+func	063fe4	CTokenLine_dtor	copy of CIcon_dtor (53936), same code	high
+func	064028	Pool_Dtor1_copy	copy of Pool_Dtor1 (50848), same code	high
+func	06405e	Pool_FreeNaviPic_copy	copy of Pool_FreeNaviPic (4d35e), same code	high
+func	064080	Pool_NewNaviPic_copy	copy of Pool_NewNaviPic (4d380), same code	high
+func	0640b0	CTokenLine_Reset	back to start values	high
+func	0640e0	CTypewriter_InitLines		high
+func	0640e8	CTypewriter_StaticInit	runs once at start	high
+func	0640f4	CCursorPosition_IsValid	everything is valid unless flag 4 (hide invalid) is set	high
+func	064110	CTokenLine_OnPaint	invalid letters are drawn as '.'	high
+func	0641f0	CTokenLine_SetTokens	x position of each letter	high
+func	0642ac	CCursorPosition_SetFocus	moves the magnifier over the letter	high
+func	064456	CCursorPosition_Set		high
+func	064478	CCursorPosition_SetToken		high
+func	0644d8	CTypewriter_Position	0 = function key 1, then line 1 (40), line 2 (40), line 3 (15), remaining function keys	high
+func	064550	CTypewriter_CurrentPosition		high
+func	064566	CTypewriter_SendDisplayResponse	message 79: 81 pressed, A1 cursor moved; [unit,kind,panel<<4,control,letter16,FF none / F0.. function key]	high
+func	064626	CTypewriter_FunctionValid	validity bits of the function keys, 1 = disabled	high
+func	064636	CTypewriter_SetupFunctionKeys	key sets: 0 delete + list count, 1 delete + OK, 2 shift, symbols, left, right, delete, OK	high
+func	0649ca	CIcon_GetType_copy	copy of CIcon_GetType (536e2), same code	high
+func	0649ce	CTypewriter_FindValid	next usable position in one direction, wrap only with flag 1	high
+func	064aca	CTypewriter_MoveTo		high
+func	064c2c	CTypewriter_FindToken		high
+func	064cbe	CTypewriter_RestoreCursor		high
+func	064d62	CTypewriter_ShowParts		high
+func	064e94	CTypewriter_AddControl		high
+func	064eb0	CMenuPanel_TitleItem_copy_f	copy of CMenuPanel_TitleItem (56f3a), same code	high
+func	064eb4	CTypewriter_HandleTemplate	takes position, font and type from the page template	high
+func	06508a	CTypewriter_HandleWOD	page item: flags 1 wrap around, 2 own OK text, 4 grey out invalid letters, 70 key set 0..2	high
+func	0652d8	CTypewriter_OnShownOnPage	copy of CList_OnActivate (5668e), same code	high
+func	0652f0	CTypewriter_ScrollLeft		high
+func	065376	CTypewriter_ScrollRight		high
+func	0653e6	CTypewriter_HandleSetToken	WOD 60: [id16][n1][n2][n3 (FF = keep)][cursor][nvalid][count16 (max 999)][shift/symbol icon][letters 16 bit][validity bits][function key bits]	high
+func	0657c6	CTypewriter_GetFunctionText		high
+func	0657d4	CTypewriter_Deactivate		high
+func	0657fc	CTypewriter_Activate		high
+func	065866	CTypewriter_OnKeyCode		high
+func	0658f2	CTypewriter_OnKillFocus	loses the cursor	high
+func	06593a	CTypewriter_OnSetFocus	gets the cursor	high
+func	065982	CTypewriter_SetPanel	remembers the page it belongs to	high
+func	065a04	Watchdog_Kick5ms_copy_c	copy of Watchdog_Kick5ms (51f1c), same code	high
+func	065a66	CTypewriter_OnPaint	draws itself	high
+func	065b14	CTypewriter_GetType	control type number 10	high
+func	065b18	CTypewriter_Release	gives the object back to its pool	high
+func	065bb6	CTypewriter_Reset	back to start values	high
+func	065bf8	CTypewriter_Delete	copy of CNaviPictogram_Release (58b38), same code	high
+func	065c2e	CTypewriterBase_Create	copy of CIconBase_Create (5371a), same code	high
+func	065cfc	CTypewriter_Create	places the window: x, y, w, h, flags, parent	high
+func	065d4e	CTypewriter_dtor	takes the object apart	high
+func	065dcc	CTypewriter_Find	only one typewriter exists	high
+func	065e2a	Wod_SetTypewriterToken		high
+func	065e88	CTokenLine_GetType	control type number 7	high
+func	065e8c	CTokenLine_OnShownOnPage	returns 0: nothing to do in this class	high
+func	065e90	CTokenLine_Deactivate	does nothing in this class	high
+func	065e92	CTokenLine_Activate	does nothing in this class	high
+func	065e94	CTokenLine_SetPanel	does nothing in this class	high
+func	065e96	CTypewriterBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	065ecc	Mem_Move_s	memory copy, works with overlapping areas	high
+func	065f10	CTypewriterBase_RemoveChild	method RemoveChild of the class	high
+func	065f7e	CTypewriterBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	065fe2	CTypewriterBase_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	06608a	CTypewriterBase_AddChild	at most 13 children	high
+func	0660a4	CTypewriterBase_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	06623c	CTypewriterBase_OnShown	does nothing in this class	high
+func	06623e	CTypewriterBase_OnHidden	does nothing in this class	high
+func	066240	CTypewriterBase_OnKey	returns 0: nothing to do in this class	high
+func	066244	CTypewriterBase_OnKillFocus	method OnKillFocus of the class	high
+func	066258	CTypewriterBase_OnSetFocus	method OnSetFocus of the class	high
+func	06626c	CTypewriterBase_OnSized	returns 0: nothing to do in this class	high
+func	066270	CTypewriterBase_OnMoved	returns 0: nothing to do in this class	high
+func	066274	CTypewriterBase_OnPaint	returns 0: nothing to do in this class	high
+func	066278	CListItem_ctorA_copy_c	copy of CListItem_ctorA (4ff66), same code	high
+func	0662aa	SymbolState_StaticInit_copy_c	copy of SymbolState_StaticInit (52122), same code	high
+func	0662cc	CDisplayManager_IfDtor_copy_d	copy of CDisplayManager_IfDtor (51884), same code	high
+func	0662da	Wod_RequestPage	message 79 [unit, BF, menu id, item]: page needed	high
+func	06632e	Wod_PageRequestTimeout	every 850 ms, three times, then the page is skipped	high
+func	0663fa	Wod_NextIsMatchingPage	a new menu is only taken when its first page follows in the same transfer	high
+func	06647c	Wod_ItemLength		high
+func	066494	Wod_Dispatch		high
+func	0670fe	Wod_HandleTransfer	walks through all messages of one transfer	high
+func	067216	ListRange_Clear_copy	copy of ListRange_Clear (5434c), same code	high
+func	067222	CDisplayManager_Nop1_copy_d	copy of CDisplayManager_Nop1 (50846), same code	high
+func	067224	StartPicture_FromEeprom	EEPROM 97 high nibble 0..7, default 1	high
+func	067268	StartPicture_NextFrame	15 pictures of the opening animation	high
+func	0672a6	StartPicture_Select	picture by setting and variant flag	high
+func	067376	CStartPicture_HandleTemplate	takes position, font and type from the page template	high
+func	0673c8	CStartPicture_HandleWod	returns 1: nothing to do in this class	high
+func	0673cc	CStartPicture_OnShown	does nothing in this class	high
+func	0673ce	CStartPicture_Reset	back to start values	high
+func	06744c	Watchdog_Kick5ms_copy_d	copy of Watchdog_Kick5ms (51f1c), same code	high
+func	0674ae	ScrollBar_DrawBitmap_copy_b	copy of ScrollBar_DrawBitmap (54eca), same code	high
+func	0674ce	CStartPicture_OnPaint	centred in its rectangle	high
+func	0675a6	CStartPicture_dtor	copy of CIcon_dtor (53936), same code	high
+func	0675ea	CPanel_ctor_copy_e	copy of CPanel_ctor (4f008), same code	high
+func	06763e	CStartPicture_ctor	builds the object, start values	high
+func	0676b4	CStartPicture_Release	copy of CIcon_Release (53a44), same code	high
+func	0676da	CStartPicture_GetType	control type number 1	high
+func	0676de	CStartPicture_OnShownOnPage	returns 0: nothing to do in this class	high
+func	0676e2	CStartPicture_Deactivate	does nothing in this class	high
+func	0676e4	CStartPicture_Activate	does nothing in this class	high
+func	0676e6	CStartPicture_SetPanel	does nothing in this class	high
+func	0676e8	CStartPictureBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	06771e	Mem_Move_t	memory copy, works with overlapping areas	high
+func	067762	CStartPictureBase_RemoveChild	method RemoveChild of the class	high
+func	0677d0	CStartPictureBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	067834	CStartPictureBase_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	0678dc	CStartPictureBase_AddChild	at most 13 children	high
+func	0678f6	CStartPictureBase_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	067a8e	CStartPictureBase_Create	copy of CIconBase_Create (5371a), same code	high
+func	067b5c	CStartPictureBase_OnShown	does nothing in this class	high
+func	067b5e	CStartPictureBase_OnHidden	does nothing in this class	high
+func	067b60	CStartPictureBase_OnKey	returns 0: nothing to do in this class	high
+func	067b64	CStartPictureBase_OnKillFocus	method OnKillFocus of the class	high
+func	067b78	CStartPictureBase_OnSetFocus	method OnSetFocus of the class	high
+func	067b8c	CStartPictureBase_OnSized	returns 0: nothing to do in this class	high
+func	067b90	CStartPictureBase_OnMoved	returns 0: nothing to do in this class	high
+func	067b94	CStartPictureBase_OnPaint	returns 0: nothing to do in this class	high
+func	067b98	CSubPanel_HandleTemplate	takes position, font and type from the page template	high
+func	067bd4	CSubPanel_HandleWod	returns 1: nothing to do in this class	high
+func	067bd8	CSubPanelBase_Create	copy of CIconBase_Create (5371a), same code	high
+func	067ca6	CMenuPanel_TitleItem_copy_g	copy of CMenuPanel_TitleItem (56f3a), same code	high
+func	067caa	CSubPanel_Create	places the window: x, y, w, h, flags, parent	high
+func	067d14	CSubPanel_Deactivate	copy of CTypewriter_Deactivate (657d4), same code	high
+func	067d3c	CSubPanel_Activate	copy of CCtrlPanel_Focus (4ee74), same code	high
+func	067d86	CSubPanel_Reset	back to start values	high
+func	067db2	CSubPanel_OnPaint	draws itself	high
+func	067dfe	CSubPanel_dtor	copy of CIcon_dtor (53936), same code	high
+func	067e42	CPanel_ctor_copy_f	copy of CPanel_ctor (4f008), same code	high
+func	067e96	CListWindowCtrl_ctor_copy	copy of CListWindowCtrl_ctor (5bbaa), same code	high
+func	067f04	CSubPanel_Release	copy of CIcon_Release (53a44), same code	high
+func	067f2a	CSubPanel_GetType	control type number 25	high
+func	067f30	CSubPanel_OnShownOnPage	returns 0: nothing to do in this class	high
+func	067f34	CSubPanel_SetPanel	does nothing in this class	high
+func	067f36	CSubPanelBase_dtor	copy of Pool_Dtor1 (50848), same code	high
+func	067f6c	Mem_Move_u	memory copy, works with overlapping areas	high
+func	067fb0	CSubPanelBase_RemoveChild	method RemoveChild of the class	high
+func	06801e	CSubPanelBase_RemoveAllChildren	method RemoveAllChildren of the class	high
+func	068082	CSubPanelBase_InsertChildBefore	puts a child in front of another one in the drawing order; at most 13 children	high
+func	06812a	CSubPanelBase_AddChild	at most 13 children	high
+func	068144	CSubPanelBase_PaintAll	copy of CScrollBar_PaintAll (55416), same code	high
+func	0682dc	CSubPanelBase_OnShown	does nothing in this class	high
+func	0682de	CSubPanelBase_OnHidden	does nothing in this class	high
+func	0682e0	CSubPanelBase_OnKey	returns 0: nothing to do in this class	high
+func	0682e4	CSubPanelBase_OnKillFocus	method OnKillFocus of the class	high
+func	0682f8	CSubPanelBase_OnSetFocus	method OnSetFocus of the class	high
+func	06830c	CSubPanelBase_OnSized	returns 0: nothing to do in this class	high
+func	068310	CSubPanelBase_OnMoved	returns 0: nothing to do in this class	high
+func	068314	CSubPanelBase_OnPaint	returns 0: nothing to do in this class	high
+func	068318	Gfx_SetClip	limited to 0..207 x 0..127	high
+func	0683b2	CWnd_RemoveAllChildren	does nothing in this class	high
+func	0683b4	CWnd_RemoveChild	does nothing in this class	high
+func	0683b6	CLensItem_PaintChildren	does nothing in this class	high
+func	0683b8	Watchdog_Kick5ms_copy_e	copy of Watchdog_Kick5ms (51f1c), same code	high
+func	06841a	CWnd_IsInverse	1 inverse, 2 as the parent	high
+func	06844c	CWnd_SetInverse		high
+func	068452	CWnd_DispatchKey	focus window first, then its parents	high
+func	0684b8	CWnd_IsReallyVisible		high
+func	0684f4	CWnd_Invalidate		high
+func	06851c	CWnd_PaintAll	repeats when something changed while painting	high
+func	0685d2	Mem_Move_v	memory copy, works with overlapping areas	high
+func	068616	CWnd_InsertBefore		high
+func	06872a	CWnd_TextWidth		high
+func	06877e	CWnd_DrawChars		high
+func	068812	CWnd_DrawStringRaw	at most 300 characters	high
+func	0688ee	CWnd_DrawStringAt		high
+func	068906	CWnd_SetClip		high
+func	0689f4	CWnd_SetBkColor	Background colour, swapped when the window is inverse	high
+func	068a28	CWnd_SetColor	Drawing colour, swapped when the window is inverse	high
+func	068a5c	CWnd_ToLocal		high
+func	068a7a	ScrollBar_DrawBitmap_copy_c	copy of ScrollBar_DrawBitmap (54eca), same code	high
+func	068a9a	CWnd_DrawBitmapPart		high
+func	068b9c	CWnd_DrawBitmapPartAbs		high
+func	068c42	CWnd_DrawFrame	outline without its corners	high
+func	068cb0	CWnd_DrawLine		high
+func	068cea	CWnd_OnShown	does nothing in this class	high
+func	068cec	CWnd_OnHidden	does nothing in this class	high
+func	068cee	CWnd_OnKey	returns 0: nothing to do in this class	high
+func	068cf2	CWnd_OnKillFocus	method OnKillFocus of the class	high
+func	068d06	CWnd_OnSetFocus	method OnSetFocus of the class	high
+func	068d1a	CWnd_OnSized	returns 0: nothing to do in this class	high
+func	068d1e	CWnd_OnMoved	returns 0: nothing to do in this class	high
+func	068d22	CWnd_OnPaint	returns 0: nothing to do in this class	high
+func	068d26	CWnd_Delete		high
+func	068dfe	CWnd_ToScreen		high
+func	068e1c	CWnd_GetRect		high
+func	068e40	CWnd_GetPos		high
+func	068e60	CWnd_SetRect		high
+func	068efe	CWnd_SetFocus		high
+func	068f68	CWnd_RemoveFromParent		high
+func	068fa6	CWnd_SetParent		high
+func	06900c	CWnd_SetOverlay	window above all others (test pictures)	high
+func	06903c	CWnd_Hide		high
+func	06907c	CWnd_Show		high
+func	0690be	CWnd_dtor	takes the object apart	high
+func	0690fc	CWnd_ctor	builds the object, start values	high
+func	06917a	CDisplayManager_StaticLog_copy	copy of CDisplayManager_StaticLog (4fdd8), same code	high
+func	069184	DMA_IntEnable		high
+func	06921e	DMA_IntDisable		high
+func	069258	DMA_Init		high
+func	069296	DMA_Claim		high
+func	069324	DMA_Release	gives the object back to its pool	high
+func	069370	DMA_FindFree		high
+func	0693d8	DMA0_NextBlock	at most 128 KB each	high
+func	06951c	DMA1_NextBlock	copy of DMA0_NextBlock (693d8), same code	high
+func	0696ca	DMA2_NextBlock	copy of DMA0_NextBlock (693d8), same code	high
+func	069878	DMA3_NextBlock	copy of DMA0_NextBlock (693d8), same code	high
+func	069a26	DMA_Copy	memory copy with a message at the end	high
+func	069ca8	DMA_Setup		high
+func	069f02	DMA_SetControl		high
+func	069f2e	DMA_GetControl		high
+func	069f62	DMA_SetDest		high
+func	069fcc	DMA_SetSource	copy of DMA_SetDest (69f62), same code	high
+ram	1000354	g_txt_sizes	normal sizes: 5 entries {font number, letter, underline y, strike y}	high
+ram	100037c	g_txt_sizes_bold	same table for bold text	high
+ram	10003a4	g_txt_baseline	{font number, baseline correction}	high
+ram	1000494	g_display_last_kick	time of the last watchdog feed in the display task	high
+ram	10089cc	g_dbg_text_mode	service console text mode (0 off)	high
+ram	10089d0	g_dbg_text_frame	service console: frame around every text	high
+ram	100d980	g_display_manager	the one display manager object	high
+ram	1025294	g_symbol_states	icon states and navigation data per unit	high
+ram	1028818	g_info_texts	pools of the static info texts	high
+ram	105a260	g_list_cache	200 shared list texts	high

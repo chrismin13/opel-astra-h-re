@@ -1,0 +1,1094 @@
+# GID 8.0.0: display hardware, service console, priorities, dimming/contrast/heater, LCD driver, emWin, C/C++ runtime. Notes: notes/10_display_hardware.md
+kind	addr	name	comment	confidence
+func	02c852	ls425_poll	Called by can_periodic_task: posts the next stored value of LS 425 when DTC 0x13 or 0x19 is set or 1044DE4 bit 3 is set; after 350 calls without a new value the interrupt bits are set again and bits 0-5 of the value cleared; unknown: what LS 425 means	med
+func	02c8dc	ls425_received	Called for every changed LS 425: when b0 bits 4-5 are not 0 the byte goes into a two-entry ring and is passed on at once or by the poll; unknown: what LS 425 means	med
+func	02c96c	ls425_push	Two-entry ring at 1003584: stores one byte of LS 425	high
+func	02ca14	ls425_pop	Two-entry ring at 1003584: takes one byte with interrupts off	high
+func	02ca86	ls425_ring_full	1 when both ring entries are used	high
+func	02cace	ls425_set_mask	Sets bits 0-1 of 10459C2; unknown: use of these bits (receive block of LS 425)	med
+func	02caf0	ls425_hold	Clears bits 0-1 of 1045A1B and the counter 1003590; unknown: use of these bits (receive block of LS 425)	med
+func	02cb26	ls425_release	Sets bits 0-1 of 1045A1B; unknown: use of these bits (receive block of LS 425)	med
+func	02cb48	ls425_clear_value	Clears bits 0-5 of the received byte of LS 425 (1044FF8)	high
+func	02cb76	ls425_state	Bits 0x32 of 1045A08; unknown: use of these bits (receive block of LS 425)	med
+func	02cb90	ls425_post	Posts message 0xBF (GATEWAY_CAN_MSG_INDICATION) with 0x800, length 8, source 5: LS 425 goes to the gateway	high
+func	02cbc6	CGI_Init	Start-up: subscribes messages 0x102-0x104, sets UART1 up	high
+func	02cc0e	CGI_Start	Message 0x103: only when an EHU with graphics link is configured; allocates DMA channel 0 or 1 for the 4 KB buffer 1050F48	high
+func	02cd0a	CGI_UartInit	UART1 settings and pin P7.3 as input	high
+func	02cd52	CGI_DmaRestart	Stops, re-points and restarts the receive DMA at a buffer offset	high
+func	02cdf6	CGI_HandleHeader	Answers 0x20 to sign of life (0x80); for a send request 0x10 checks checksum and length and answers 21/22/31/32	high
+func	02cf90	CGI_StateMachine	Receive states idle/wait data/busy/receiving; answers, timeouts and the 90 s sign-of-life supervision (see notes 10)	high
+func	02d6c2	CGI_Poll	Called from the 10 ms task: hands new DMA bytes to CGI_StateMachine, re-arms the buffer	high
+func	02d834	CGI_OnMessage	0x102 = buffer freed, 0x103 = start, 0x104 = EHU active flag	high
+func	02d88a	isr_uart1_a_empty	Empty interrupt handler	high
+func	02d88c	isr_uart1_b_empty	Empty interrupt handler	high
+func	02d88e	isr_uart1_error	Counts receive errors in 10001A2; CGI_Poll then resets the UART	high
+func	02d8a0	CGI_ResetErrorCount	After clearing DTCs: sign-of-life error count 0, next check in 90 s	high
+func	02d8c8	CGI_DmaCallback	Empty DMA callback	high
+func	02d8ca	CGI_ChecksumOk	Byte sum of the first n bytes against the 16-bit big-endian value in the two bytes after them	high
+func	02d964	shell_last_command_ok	1 when the last command knew its argument; not called	high
+func	02d97c	shell_get_line	Address of the edit line 1003F1C; not called	high
+func	02d986	shell_get_arg	Address of argument n (80 bytes each at 1045ABF); not called	high
+func	02d99e	shell_get_command_table	Address of the command table; not called	high
+func	02d9a8	log_modules_init	Builds the 34-entry log module table from the 24 fixed names; the rest is free	high
+func	02db3c	shell_add_char	Adds a character or handles backspace (08 or 7F); line limit 79 characters	high
+func	02dc62	shell_execute_line	History, lower case, alias replacement, splits into command + 4 arguments (space or comma, quotes), dispatches	high
+func	02e070	shell_dispatch	Asks every command whether the word is its own (call 4), then runs it (call 5)	high
+func	02e14c	shell_feed_string	Types a whole string into the console; not called	high
+func	02e1a0	shell_line_editor	Character handler: CR runs, ESC [ A / ESC [ B step through 10 history lines	high
+func	02e462	shell_cmd_section_dctrl	Group heading "dctrl" of the help list	high
+func	02e4ae	shell_cmd_alias	Command Alias: prints or defines up to 10 aliases (RAM only)	high
+func	02e7fc	shell_cmd_help	Command Help / ?	high
+func	02eb06	log_add_module	Registers a further log module by name (stackLog, Segger)	high
+func	02ec72	log_get_module	Address of log module entry n	high
+func	02ec8c	log_find_module	Finds a log module by name; not called	high
+func	02ed06	log_begin_module	Selects module entry and level for the next log_printf	high
+func	02ed1a	log_begin	Selects module number and level for the next log_printf	high
+func	02ed62	log_printf	Prints one log line when logging runs, the module level is on and no interrupt is active	high
+func	02ee84	log_critical	Prints "CRITICAL:" lines whenever logging runs	high
+func	02ef40	log_info	Prints "INFO:" lines when info logging is on	high
+func	02f008	log_printf_to	Same as log_printf with module and level as arguments	high
+func	02f10c	shell_get_print_buffer	Shared 400-byte print buffer 1046007	high
+func	02f116	log_shutdown	Clears the print buffer and switches console output off; not called	high
+func	02f140	log_start	Logging on, level "error" on for every module	high
+func	02f18e	log_set_info	Info lines on or off	high
+func	02f19a	log_level_text	Writes the level name; an error line also counts in the crash log (03BBAA)	high
+func	02f26e	shell_enable	Console input and output on	high
+func	02f27a	shell_disable	Console input and output off	high
+func	02f284	shell_print	Sends a string to UART0	high
+func	02f2b8	shell_poll	Called from the console task: reads up to 128 received characters	high
+func	02f364	shell_set_input_hook	Another function gets the input first; not called	high
+func	02f36e	shell_get_input_hook	Current input function	high
+func	02f37a	str_to_lower	Lower case in place	high
+func	02f3e0	shell_cmd_setscreen	Command SetScreen: test pictures 1,5,6,7,0 or off (messages 0xC8, 0xC9, 0xF0)	high
+func	02f604	shell_cmd_testmodepage	Command TestModePage: fakes the SETTINGS long press and the BC key	high
+func	02f8bc	shell_cmd_eeprom	Command EEPROM: read, write, write_immediate, fill, clear, verify, dump, delphi	high
+func	02fd88	shell_cmd_rtc	Command RTC: reads and writes clock-chip RAM 0-233	high
+func	02ff9c	shell_cmd_hwindex	Command HWIndex: prints the board index from the resistor code on ADC 2	high
+func	03003a	shell_cmd_memory	Command Memory: reads and writes any address	high
+func	0301ea	shell_cmd_setdimming	Command SetDimming 0-100 (message 0xAE)	high
+func	0302b6	shell_cmd_setcontrast	Command SetContrast 0-10000 (message 0xAC)	high
+func	03038c	shell_cmd_displaychecksum	Command CalculateDisplayChecksum (message 0xCA)	high
+func	030568	shell_cmd_reset	Command Reset: wd = endless loop until the watchdog resets, cause = last reset cause	high
+func	0306f8	shell_cmd_debugpins	Command SetDebugPinMask: group 0-3, decimal mask	high
+func	03083e	shell_cmd_rawad	Command GetRawADValue 0-11	high
+func	03092c	shell_cmd_modulelogging	Command SetModuleLogging: start, stop, info, print, levels per module	high
+func	031210	shell_cmd_stackinfo	Command StackInfo: stack usage log every 64/128/256 ms	high
+func	0313dc	shell_cmd_version	Command ver: freeze date, version numbers	high
+func	0314e6	shell_cmd_crashlog	Command Crashlog: read or clear	high
+func	031a08	shell_cmd_adconverter	Command adconverter battvolt: battery voltage	high
+func	031b2a	shell_cmd_dbgtext	Command DbgText: draw text sizes, frames, raw codes, font or alignment	high
+func	031d3e	shell_cmd_dbginfo	Command DbgInfo text: string pool usage	high
+func	031e72	shell_cmd_theft	Console command for the theft protection. Not analysed on purpose	high
+func	031fde	shell_cmd_dbgpopup	Command DbgPopup: requests popup priority 190 for function unit 13 and draws a built-in popup	high
+func	0321c2	shell_cmd_dbgswc	Command DbgSwc: simulates the 9 steering wheel controls	high
+func	032368	shell_cmd_tasktime	Command TaskTime: run time of each task and message	high
+func	032b4a	shell_cmd_checkctrl	Command CheckCtrl id 0/1: simulates a check control warning	high
+func	032c76	shell_cmd_powermgr	Command PowerMgr status	high
+func	032d66	shell_print_hexdump	8 bytes per line with address and text	high
+func	032f44	shell_parse_number	Decimal, 0x hex, or octal with leading 0	high
+func	032fdc	shell_format_float	Number with fixed decimals, padded with blanks	high
+func	0330f8	ClockDate_OnRdsFrame	Posts message 0xE3 with the received RDS date bytes	high
+func	03311a	ClockDate_OnMessage	Message entry of the clock task, passes to 033644	high
+func	033142	ClockDate_Task	Task entry: init, then the message loop	high
+func	033158	ClockDate_Subscribe	Registers the clock task and its 21 messages	high
+func	033244	ClockDate_TaskInit	Calls 033C3C	high
+func	03325c	dpid_02_clock	DPID with clock settings, offsets and local hour and minute	high
+func	0333ac	ClockDate_DiagSetTime	Diagnostics: set time and date (message 0xEA)	high
+func	033406	ClockDate_DiagGetTime	Diagnostics: read time and date	high
+func	033448	ClockDate_DiagSetConfig	Diagnostics: write EEPROM 0x87-0x8D	high
+func	0334ec	ClockDate_DiagGetConfig	Diagnostics: read EEPROM 0x87-0x8D	high
+func	033584	ClockDate_ctor	Allocates the 0x4C-byte object	high
+func	0335a8	ClockDate_IsSynced	Byte +0xC: clock is synchronised by RDS (clock symbol)	high
+func	0335b4	ClockDate_SetSynced	Sets the synchronised flag; it ends after EEPROM limit x 500 ms, posts 0xE5	high
+func	033644	ClockDate_HandleMessage	All events of the clock task	high
+func	033c3c	ClockDate_InitObject	Timers, start values from clock-chip RAM, first drawing	high
+func	033e50	ClockDate_dtor	Destructor	high
+func	033e72	ClockDate_RequestGps	Asks for GPS time once (message 0xE4) unless RDS is in use	high
+func	033eaa	ClockDate_SetDefault	Default time and date after a cold start	high
+func	033f20	ClockDate_EngineOffTimer	Engine stopped: stores the time and starts the 10 s "engine off time" timer; engine running: stops it	high
+func	03c0a4	cpu_save_system_regs	Copies EIPC, PSW, ECR, CTPC and so on to the crash log	high
+func	03c0fe	StackSup_Init	Registers the log module stackLog, first measurement	high
+func	03c170	StackSup_Clear	Clears the results; not called	high
+func	03c1a8	StackSup_Configure	On/off, warning limit in percent, period in ms	high
+func	03c1da	StackSup_Tick	Measures when its period is due	high
+func	03c20a	StackSup_Print	Prints use of all 20 task stacks	high
+func	03c2c2	StackSup_MeasureAll	Measures all tasks, logs new maxima and limits	high
+func	03c3e0	StackSup_MeasureOne	Percent of one stack from the untouched zero words; 101 when the guard word 12345678 is gone	high
+func	03c560	msg_call_callback	Message 3 = call the function pointer in the message	high
+func	03c588	Dah_Subscribe	Registers task 14 (Dah) and messages 32 26 27 30 28 2C 2E 36 98	high
+func	03c5fc	Dah_Init	Log module 1, 100 ms timer 0x1A, priority tables	high
+func	03c63c	Dah_OnMessage	Display priority requests, ECU removed, key group answers, 100 ms tick	high
+func	03c7ca	Dah_Task	Task entry: init, then the message loop	high
+func	03c7e0	Dah_GetLog	Log module of the priority handler	high
+func	03c7ec	CPriority_dtor	Destructor	high
+func	03c80e	CPriority_IsTimed	0: this priority never changes by itself	high
+func	03c814	CPriority_NextLevel	Returns its own level	high
+func	03c820	Dah_GetMainOwner	Function unit that owns the main area	high
+func	03c83e	Dah_GetPopupOwner	Function unit that owns the popup area (0 none, 7F = popup covered by a full-screen owner)	high
+func	03c85c	CPriorityHandling_ctor	Builds both tables with one object per chain: main 230, 210, 200 (2 s 150, 10 s 100, 10 s 25), 190 (14 s 140), 185, 180, 10, 5; popup 254, 253, 252, 250, 200 (3 s 180), 190, 170 (1 s 130, 10 s 40), 160 (5 s 140), 150, 145, 125, 120, 110, 100, 90, 70. Objects 150, 140, 100, 25 of main are built but not used	high
+func	03ccce	CPriorityHandling_dtor	Destructor	high
+func	03cd14	CPriorityHandling_Init	Order of the levels in MDRT (12) and PDRT (20), state cleared	high
+func	03d00a	CPriorityHandling_HandleRequest	One display request (types 0-4, 6 main; 10-14, 16 popup), answers it and recalculates	high
+func	03d5d4	CPriorityHandling_SendDisplayPriorityResponse	Message 0x79 to the requester: grant and reason	high
+func	03d70c	CPriorityHandling_SendDisplayPriorityState	Message 0x7A with the 8-byte state (sent as 0x2B0)	high
+func	03d814	CPriorityHandling_Calculate	Highest entry of both tables becomes the owner; sends the new state; starts the 2600 ms drawing time limit	high
+func	03da2a	CPriorityHandling_GetMainOwner	Byte +0x331	high
+func	03da36	CPriorityHandling_GetPopupOwner	Byte +0x334	high
+func	03da42	CPriorityHandling_MainDrawn	New main owner has drawn: stops the time limit, settles the key groups	high
+func	03da6c	CPriorityHandling_PopupDrawn	New popup owner has drawn: stops the time limit	high
+func	03da84	CPriorityHandling_RemoveEcu	Deletes all entries of one ECU, not for the GID itself (0x46)	high
+func	03db0a	CPriorityHandling_RemoveApplications	Message 0x36: deletes main entries of function units 1-15 except 12	high
+func	03db58	CPriorityHandling_MainTimeout	2600 ms without drawing: the main owner loses its entry	high
+func	03db9c	CPriorityHandling_PopupTimeout	2600 ms without drawing: the popup owner loses its entry	high
+func	03dbe0	CPriorityHandling_Tick	100 ms: ages both tables	high
+func	03dc2a	CPriorityHandling_OnKeyGroupGrant	Message 0x28	high
+func	03dc46	CPriorityHandling_OnKeyGroupTransferAnswer	Message 0x2C	high
+func	03dc62	CPriorityHandling_OnKeyGroupTransfer	Message 0x2E	high
+func	03dc7e	CPriorityHandling_CountPopupAttr	Sum of the low two attribute bits of all popup entries	high
+func	03dc9c	CPriorityHandling_MainWantsKnob	Attribute bit 2 of the main owner	high
+func	03dccc	KeyGroupCtrl_Calculate	Requests, releases or transfers key group 0 (climate knob) and 2 (radio knob) for the new owner	high
+func	03de88	KeyGroupCtrl_OnGrant	Answer to a request: active, retry up to 3 times or release	high
+func	03e048	KeyGroupCtrl_OnTransferAnswer	Answer to a transfer	high
+func	03e140	KeyGroupCtrl_OnTransfer	Key group 2 was given back	high
+func	03e18e	ApplyEhuRotaryState	Tells the display server to ignore the radio's own knob while the GID owns it (message 0x34)	high
+func	03e22a	static_init_priority_handling	Constructor of the global object 10084F0	high
+func	03e24c	CPriorityTimed_dtor	Destructor	high
+func	03e26e	CPriority_IsTimedYes	1: this priority drops with time	high
+func	03e274	CPriorityStandby_dtor	Destructor	high
+func	03e296	CPriorityTimed_NextLevel	Looks up the hold time of the current level and returns the next one	high
+func	03e32c	CPriorityStandby_NextLevel	As 03E296; in addition 100 goes to 25 when the last key is 10 s or more ago, and 25 back to 100 when a key came within 10 s	high
+func	03e3b8	CPriorityTable_ctor	Table object (0x198 bytes), kind 0 main, 1 popup	high
+func	03e404	CPriorityTable_dtor	Destructor	high
+func	03e426	CPriorityTable_Clear	Empties all entries	high
+func	03e44a	CPriorityTable_SetCleanMask	Attribute bits that a "clean" request deletes (main 2, popup 4)	high
+func	03e452	CPriorityTable_SetLevels	Stores the level objects and numbers	high
+func	03e4dc	CPriorityTable_FindLevel	First place whose object has the asked number, 0x19 when there is none. The lower places of a chain have the number of its start, so 150, 140, 100, 25 (main) and 180, 140, 130, 40 (popup) cannot be asked for	high
+func	03e51a	CPriorityTable_Add	Puts a function unit on a place and replaces who was there; for a chain that ages it also clears the lower places of the same chain; reason 3 when the number does not exist	high
+func	03e6c8	CPriorityTable_Change	Entry found by unit and the number it asked for (not the aged place); same number: only new attributes, the age goes on; other number: delete and add	high
+func	03e838	CPriorityTable_Delete	Deletes the entry of a unit with this number (or all of the unit); reason 1 when there is none	high
+func	03e910	CPriorityTable_GetTop	First used place from the top: returns the number the unit asked for (not the aged place), unit, attributes	high
+func	03e9c0	CPriorityTable_DeleteWhere	0 by ECU, 1 by function unit, 2 by clean mask, 3 first entry	high
+func	03eb54	CPriorityTable_Age	Moves entries whose hold time is over	high
+func	03ed96	CPriorityTable_Log	Prints the table as MDRT or PDRT	high
+func	03efac	CPriorityTable_CountAttr	Sum of attribute bits 0-1 of all entries	high
+func	03eff6	diag_supply_ok	DTC tests of some modules only between 10.0 and 16.0 V	high
+func	03f062	diag_stub_1	Empty	high
+func	03f064	diag_stub_2	Empty	high
+func	03f066	diag_disable_comm	Service 28: stops normal messages (013FDA)	high
+func	03f078	diag_enable_comm	Normal messages back on, EEPROM writing back on	high
+func	03f08e	diag_stub_3	Empty	high
+func	03f090	diag_stub_4	Empty	high
+func	03f092	diag_leave_tests	Removes the test picture and stops the device test	high
+func	03f0b6	watchdog_reset_wait	Endless loop until the watchdog resets	high
+func	03f0c4	diag_return_0a	Returns 0	high
+func	03f0ca	diag_return_1a	Returns 1	high
+func	03f0d0	diag_return_0b	Returns 0	high
+func	03f0d6	diag_return_FEa	Returns 0xFE	high
+func	03f0de	diag_enter_bootloader	Service 34 without format byte: sets the marker A55A and lets the watchdog start the bootloader	high
+func	03f110	diag_programmed_state	Service A2: 2 when DTC 2 is set, else 0	high
+func	03f14c	diag_read_eeprom	Service 23: refreshes the DTC status block, then reads EEPROM	high
+func	03f196	diag_feature_enabled	One of 9 features (EEPROM 0xA6-0xA9): 1 when its bit is 0	high
+func	03f22e	diag_return_1b	Returns 1	high
+func	03f234	diag_return_0c	Returns 0	high
+func	03f23a	diag_return_0d	Returns 0	high
+func	03f240	diag_return_0e	Returns 0	high
+func	03f246	diag_clear_dtc_store	Clears and saves the DTC memory; 78 while writing, 22 after 30 s	high
+func	03f2d0	diag_feature_mask	Bit of feature 0-8 in EEPROM 0xA6-0xA9	high
+func	03f334	did_01_crashlog	DID 01: crash counters and EEPROM 0x362 (79 bytes), read only	high
+func	03f458	did_02_stack_usage	DID 02: stack use of 20 tasks; writing starts or stops the measurement	high
+func	03f51c	did_0F_debug_pins	DID 0F: four debug pin masks	high
+func	03f85e	did_10_display_calibration	DID 10: EEPROM 0x12E-0x143, clock RAM 0x53-0x5A, EEPROM 0x183-0x19E	high
+func	03f972	did_11_contrast_curves	DID 11: EEPROM 0x144-0x182	high
+func	03fa06	did_13_identification_block	DID 13: EEPROM 0x100-0x127 and 0-4	high
+func	03faba	did_24_limits_99	DID 24: EEPROM 0x99, 0x98, 0x9A	high
+func	03fb72	did_25_limits_9C	DID 25: EEPROM 0x9C, 0x9B, 0x9D	high
+func	03fc2a	did_26_limits_9F	DID 26: EEPROM 0x9F, 0x9E, 0xA0	high
+func	03fce2	did_3E_write_eeprom_block	Writes a block of EEPROM bytes; only up to 0x84, or 0xD1 while DID D1 is ZZ	high
+func	03fe90	did_40_time_date	DID 40: time and date	high
+func	03fee0	did_42_settings_a	DID handled by 09F496	high
+func	03ff0a	did_43_settings_b	DID handled by 09F508	high
+func	03ff34	did_44_clock_config	DID 44: EEPROM 0x87-0x8D	high
+func	03ff84	did_45_eeprom_96	DID 45: EEPROM 0x96-0x97	high
+func	040024	did_46	DID 46: EEPROM 0xA1-0xA5	high
+func	04007c	did_47_eeprom_AA	DID 47: EEPROM 0xAA	high
+func	0400d4	did_4C	DID 4C: feature bits EEPROM 0xA6-0xA9	high
+func	0401b8	did_4D	DID 4D: EEPROM 0xD2, 0xD3	high
+func	040244	did_4F	DID 4F: EEPROM 0xD4	high
+func	04029c	did_5E_reset	DID 5E: write 1 = save EEPROM and clock RAM, then restart	high
+func	04030c	did_72_hardware_version	DID 72: EEPROM 0x114 (2 characters), dot and the board index	high
+func	0403c4	did_73_eeprom_0	DID 73: EEPROM 0-4 with a space	high
+func	040460	did_76_compatibility	DID 76: 8 identification bytes from ROM	high
+func	040502	did_77_checksums	DID 77: 4 bytes at 85C0	high
+func	040564	did_7B_software_date	DID 7B: freeze date, slash, O or U (text of 0416B2)	high
+func	0405a2	did_7C_software_name	DID 7C: 11 characters at the pointer 8584	high
+func	0405d2	did_7F_production_date	DID 7F: EEPROM 0x116-0x119	high
+func	040618	did_90_vin	DID 90: VIN, EEPROM 0xC1-0xD1	high
+func	040674	did_92_supplier	DID: 7 characters at 8590 and 00	high
+func	0406c4	did_95_supplier_id	DID 95: 2 characters at 8598	high
+func	0406f4	did_97_name	DID: 13 characters at 859C	high
+func	040724	did_98_eeprom_100	DID 98: EEPROM 0x100-0x109, write needs access	high
+func	040794	did_99	DID 99: EEPROM 0x10A-0x10D, write needs access	high
+func	040804	did_9A	DID: 2 bytes at 85B4	high
+func	040834	did_A0_const_FE	DID A0: 0xFE	high
+func	040850	did_B0_const_62	DID B0: 0x62	high
+func	04086c	did_B9_bus_config_94	DID B9: EEPROM 0x94-0x95; a change is announced with message 0xEB	high
+func	040902	did_BA_bus_config_8E	DID BA: EEPROM 0x8E-0x91	high
+func	040998	did_BB_bus_config_92	DID BB: EEPROM 0x92-0x93	high
+func	040a2e	did_C1_software_version	DID C1: 11 characters at 8550 (8.0.0/-----)	high
+func	040a5e	did_C2_software_text	DID C2: 5 characters at pointer 1000278	high
+func	040a90	did_CB_part_number	DID CB: EEPROM 0x10E-0x111	high
+func	040b00	did_CC_part_number_rom	DID CC: 4 bytes at pointer 100027C	high
+func	040b32	did_D1	DID D1: EEPROM 0x124	high
+func	040b78	did_DB	DID DB: EEPROM 0x112	high
+func	040be8	did_DC_rom_bytes	DID DC: 2 bytes at pointer 1000280	high
+func	040c1a	dpid_01	DPID 01: ignition, engine and lamp states	high
+func	040d08	dpid_02_wrapper	Calls 09F426	high
+func	040d1e	dpid_03_clock	Calls 03325C	high
+func	040d34	dpid_04_wrapper	Calls 089F18	high
+func	040d4a	dpid_05_wrapper	Calls 089F30	high
+func	040d60	dpid_06_wrapper	Calls 089F48	high
+func	040d76	dpid_07_wrapper	Calls 089F60	high
+func	040d8c	dpid_08_wrapper	Calls 089F78	high
+func	040da2	dpid_09_wrapper	Calls 089F90	high
+func	040db8	dpid_0A_wrapper	Calls 089FA8	high
+func	040dce	dpid_0B_wrapper	Calls dpid_0B	high
+func	040de4	dpid_0C_wrapper	Calls dpid_0C	high
+func	040dfa	dpid_0D_wrapper	Calls 0749D2	high
+func	040e10	dpid_0E_wrapper	Calls 074A20	high
+func	040e26	dpid_0F_wrapper	Calls 074AC2	high
+func	040e3c	dpid_10_wrapper	Calls dpid_10	high
+func	040e52	dpid_11_wrapper	Calls dpid_11	high
+func	040e68	dpid_12_wrapper	Calls dpid_12	high
+func	040e7e	dpid_13_wrapper	Calls dpid_13_display_power	high
+func	040e94	dpid_14_wrapper	Calls dpid_14_lcd_temps	high
+func	040eaa	dpid_15_wrapper	Calls dpid_15_heater	high
+func	040ec0	dpid_16_wrapper	Calls dpid_16_display_flags	high
+func	040ed6	dpid_17_wrapper	Calls dpid_17_adc	high
+func	040eec	dpid_18_wrapper	Calls dpid_18_adc	high
+func	040f02	dpid_19_wrapper	Calls dpid_19	high
+func	040f18	dpid_5E_wrapper	Theft state byte for diagnostics	high
+func	040f38	dpid_7E_wrapper	Calls dpid_7E	high
+func	040f4e	cpid_01_test_picture	Device control: customer test picture 0, 1, 2, 4, 8 or 10 (message 0xC7)	high
+func	040f9a	cpid_7D_power_test	Device control handled by 0A71A2	high
+func	040fea	routine_acs_test	Routine: message 0xEC to the factory test, waits for the 6-byte answer	high
+func	04105e	diag_send_response_ms	Queues the diagnostic answer on MS-CAN unless bit 6 of 1044DE4	high
+func	04107c	diag_fill_frame_ms	Fills the rest of an 8-byte frame with 0	high
+func	0410ca	diag_confirm_ms	Answer frame was sent	high
+func	0410dc	diag_rx_single_ms	Single-frame request on MS-CAN (0x246)	high
+func	041178	diag_tp_send_ms	Longer answer through ISO-TP	high
+func	0411a4	diag_on_message	DTC test results (0xCE), power mode (0xCF), test answer (0xD0)	high
+func	041228	diag_init	Subscribes messages, loads the DTC memory from EEPROM 0x1A0	high
+func	041264	diag_build_dtc_status_block	Packs the states of 33 DTCs into EEPROM 0xE2-0xFF	high
+func	041620	diag_subscribe	Messages 0xCE-0xD0	high
+func	041658	diag_dtc_nibble	4 status bits of one DTC	high
+func	0416b2	diag_software_identity	Freeze date and O (original) or U (updated); writes the date to EEPROM 0x11A when it is still blank	high
+func	0417a6	diag2_stub_1	Empty	high
+func	0417a8	diag2_stub_2	Empty	high
+func	0417aa	diag2_disable_comm	Second diagnostic server (LS-CAN): normal messages off	high
+func	0417be	diag2_enable_comm	Second server: normal messages on, power manager told	high
+func	0417e2	diag2_programming_mode	Second server: both message groups off	high
+func	0417fc	diag2_restore	Second server: 00F96C(1)	high
+func	041810	diag2_stub_3	Empty	high
+func	041812	diag2_reset_wait	Endless loop until the watchdog resets	high
+func	041814	diag2_return_0a	Returns 0	high
+func	04181a	diag2_return_1a	Returns 1	high
+func	041820	diag2_return_0b	Returns 0	high
+func	041826	diag2_return_FE	Returns 0xFE	high
+func	04182e	diag2_enter_bootloader	Same as 03F0DE for the second server	high
+func	041860	diag2_programmed_state	Same as 03F110	high
+func	04189c	diag2_read_eeprom	Same as diag_read_eeprom	high
+func	0418e6	diag2_feature_enabled	Same as 03F196	high
+func	04197e	diag2_return_1b	Returns 1	high
+func	041984	diag2_return_0c	Returns 0	high
+func	04198a	diag2_return_0d	Returns 0	high
+func	041990	diag2_return_0e	Returns 0	high
+func	041996	diag2_clear_dtc_store	Same as 03F246	high
+func	041a20	diag2_feature_mask	Same as 03F2D0	high
+func	041a84	diag2_did_01_crashlog	Same as 03F334	high
+func	041ba8	diag2_did_02_stack_usage	Same as 03F458	high
+func	041c6c	diag2_did_0F_debug_pins	Same as 03F51C	high
+func	041fae	diag2_did_13_identification_block	Same as 03FA06	high
+func	042062	diag2_did_72_hardware_version	Same as 04030C	high
+func	04211a	diag2_did_73_eeprom_0	Same as 0403C4	high
+func	0421b6	diag2_did_76_compatibility	Same as 040460	high
+func	042258	diag2_did_77_checksums	Same as 040502	high
+func	0422ba	diag2_did_7B_software_date	Same as 040564	high
+func	0422f8	diag2_did_7C_software_name	Same as 0405A2	high
+func	042328	diag2_did_7F_production_date	Same as 0405D2	high
+func	04236e	diag2_did_92_supplier	Same as 040674	high
+func	0423be	diag2_did_97_name	Same as 0406F4	high
+func	0423ee	diag2_did_9A	Same as 040804	high
+func	04241e	diag2_did_B0_const_62	Same as 040850	high
+func	04243a	diag2_did_B9_bus_config_94	Same as 04086C	high
+func	0424d0	diag2_did_BA_bus_config_8E	Same as 040902	high
+func	042566	diag2_did_BB_bus_config_92	Same as 040998	high
+func	0425fc	diag2_did_C1_software_version	Same as 040A2E	high
+func	04262c	diag2_did_CB_part_number	Same as 040A90	high
+func	04269c	diag2_did_CC_part_number_rom	Same as 040B00	high
+func	0426ce	diag2_did_D1	Same as 040B32	high
+func	042714	diag2_did_DB	Same as 040B78	high
+func	042784	diag2_did_DC_rom_bytes	Same as 040BE8	high
+func	0427b6	diag2_send_response	Queues the answer on LS-CAN	high
+func	0427cc	diag2_fill_frame	Fills the rest of an 8-byte frame with 0	high
+func	04281a	diag2_confirm	Answer frame was sent	high
+func	04282c	diag2_rx_single	Single-frame request on LS-CAN	high
+func	0428ba	diag2_tp_send	Longer answer through ISO-TP	high
+func	0428d4	HeaterModel_Instance	First call builds the singleton at 10451D8, returns it	high
+func	042914	HeaterModel_ctor	new(0x60) when called without memory; clears +0x50	high
+func	04293e	HeaterModel_dtor	Frees the object when bit 0 of the second argument is set	high
+func	042960	Heater_ctor	new(0x2C) when called without memory	high
+func	042984	DisplayCtrl_Instance	First call builds the display control singleton at 104523C, returns it	high
+func	0429c4	DisplayCtrl_SwitchPanel	0 = display on when it was off (frame 0x696 b4 bit 7 set, light 0, LCD command AF, light back to target); 1 = display off (bit cleared, light 0, LCD command AE)	high
+func	042a5e	DisplayCtrl_UpdateLight	Runs per input change and per 10 ms ramp step: input 0..255 to 0..1000, day/night, chart, ramp, inversion, light output	high
+func	042b98	DisplayCtrl_CalcLightOutput	Dim chart, LED temperature derating, production factor, PWM; fixed 25 % when the dimming EEPROM block is bad	high
+func	042ce8	DisplayCtrl_OnInput	Reads the dimming value from the bus frame, restarts the 51-step ramp when it changed, then light and contrast	high
+func	042d6e	DisplayCtrl_Register	Task 12 handler and subscriptions: A7-AC, AE-B0, ED, F0, 9E	high
+func	042e00	DisplayCtrl_Start	Creates timers B1-B5 and CB, first init, prints first temperatures, starts B2 (1000 ms) and B3 (333 ms)	high
+func	042f2c	DisplayCtrl_GetLightPercent	0 input, 1 nominal output, 2 current output as percent and one decimal (value x 100 / 255)	high
+func	04309a	Heater_IsOnGlobal	Returns heater struct +0x18 (state) of 1045474~; inferred: the test screen shows it as heater status	high
+func	0430d4	DisplayCtrl_GetBrightnessState	Calls 482E0 on the dimming object, for the test screens~	high
+func	0430f2	DisplayCtrl_GetTemp	Temperature 0..4 in 0.01 C: 0 LCD master, 1 LCD slave, 2 board, 3 corrected LCD, 4 LED; else 7FFF	high
+func	043130	DisplayCtrl_OnMessage	Task 12 message handler; table in notes	high
+func	0435d2	DisplayCtrl_Task	Start, then message loop	high
+func	0435e8	DisplayCtrl_OnSensorUpdate	Takes a temperature or the status flags from a sensor object: kinds 0 master, 1 slave, 3 board, 4 flags, 5 corrected LCD, 6 LED	high
+func	043856	DisplayCtrl_ctor	Size 0x234: contrast at +0xA, dimming at +0x90, LCD sensors at +0x13C, board sensor at +0x1D8	high
+func	0438c4	DisplayCtrl_dtor	Destroys the parts	high
+func	043922	DisplayCtrl_PollSensors	Every 333 ms one step: 1 reads the LCD sensors, 3 reads the board sensor and checks for errors; so each about once a second	high
+func	0439e4	DisplayCtrl_Init	Reads EEPROM 5, 12E-132, 135, builds sensors, contrast, heater, heater model, dimming; sets 180 degree rotation from EEPROM 5 bit 2	high
+func	043cd4	DisplayCtrl_GetSensorFlags	Copies the 4 status flags of sensor n, true if any is set: 4 above range, 8 below range, 1 short to ground, 2 short to plus	high
+func	043d7e	DisplayCtrl_GetLcdTemp	Average of LCD master and slave, 0.01 C	high
+func	043db4	DisplayCtrl_LcdSensorRangeError	True when master or slave is above or below range	high
+func	043df0	DisplayCtrl_GetDay	Returns 10089B4: 1 day, 0 night	high
+func	043dfe	DisplayCtrl_GetInverse	Returns 10089B8: 1 inverse	high
+func	043e0c	DisplayCtrl_GetChart	Returns 10089BC: 1 day or input 0, 2 night	high
+func	043e1a	lut_interp_s16	Linear interpolation in n pairs of int16 x,y, rounded; 0 below, 1 inside, 2 above the table (end values are held)	high
+func	043ff4	lut_interp_float	Same, float result	high
+func	0441b0	temp_to_dpid	(T + 40 C) in 0.1 C, not below 0	high
+func	0441d4	temp_to_dpid_half	(T + 40 C) in half degrees, not below 0	high
+func	044200	dpid_13_display_power	[0] input, [1] nominal, [2] current light 0..255; [3,4] LED temperature (+40 C, 0.5 C), [5] battery 0.1 V; [6] bit 0 temperature limit active, bit 6 board sensor good, bit 7 input valid	high
+func	044358	dpid_14_lcd_temps	[0,1] master, [2,3] slave, [4,5] average, all (T+40 C) in 0.1 C, low byte first; [6] bit 0 master good, bit 1 slave good, bit 2 difference at most 30 C	high
+func	044526	dpid_15_heater	[2,3] |corrected - average| x10, [4,5] corrected temperature; [6] low bits phase (0 first heating, 1 cooling, 2 dead or other, 3 heating), bit 6 sensor out of range, bit 7 heater on	high
+func	044720	dpid_16_display_flags	[0] target, [1] measured contrast voltage 0.1 V; [6] bits 0-1 day/night setting, 2 = +0xB5 flag, 3 display on, 4 night, 6 normal (not inverse), 7 night chart	high
+func	04485a	DisplayCtrl_CalcDayNight	Forced by 1000298, else day when lights signal A = 0 and (signal B = 0 or signal C <> 1)	high
+func	0448e6	DisplayCtrl_SetInversion	Setting 1 = LCD normal (A6), 2 = automatic, other = inverse (A7); automatic: input 0 inverse, else EEPROM 5 bit 1 clear normal, set day inverse and night normal. Forced day (AF 1) always inverse, forced night (AF 0) always normal	high
+func	044a66	DisplayCtrl_SelectChart	Light 0 day chart; EEPROM 5 bit 0 clear always night chart; else by day/night	high
+func	044adc	DisplayCtrl_GetCorrectedTempC	Corrected LCD temperature in whole C	high
+func	044afc	DisplayCtrl_CheckErrors	Builds the DTC test result (DTC index 0x0A) for message CE: passed only when all sensors, heater, contrast, LCD supply and both checksums are good	high
+func	044bf0	DisplayCtrl_StoreErrorReasons	Reason bits: 1/2 board sensor, 4 and 8 checksum results, 10/20 LCD master, 40/80 LCD slave, 100 heater, 200 contrast voltage, 400 LCD supply	high
+func	044d28	DisplayCtrl_ReadBattery	+0x134 battery in V (float), +0x138 battery in 0.1 V (FF from 25.5 V)	high
+func	044dbc	DisplayCtrl_ResetSensors	Restarts both sensor objects, corrected temperature = average	high
+func	044dfe	eeprom_consistency_check	Checks n EEPROM values (u8, s8, u16, s16) against a table of 16 bytes each: check kind, type, min, max; logs the first bad one	high
+func	044fa6	DisplayCtrl_LogTemps	Every 5 s: clock, temperatures, heater model, contrast PWM and heater status as a log line	high
+func	0450cc	DisplayCtrl_CheckLcdSupply	ADC input 5 (LCD supply) below 2 more than 5 times in a row = fault; only while running	high
+func	045162	DisplayCtrl_CheckContrastVoltage	Measured and target contrast voltage differ by more than 0.5 V more than 5 times in a row = fault	high
+func	045216	TempCalcBase_CalcAdRatio	Double arithmetic on +8 with 1000: table converter helper~; unknown: exact unit	high
+func	045256	TempCalcBase_dtor	Frees the object when bit 0 is set	high
+func	045278	TempCalc_dtor	Resets the vtable to CB7DC and frees	high
+func	0452a8	TempFlags_GetKind	Returns 4 (status flags update)	high
+func	0452ae	TempUpdateMaster_dtor	Frees when bit 0 is set	high
+func	0452d0	TempUpdateMaster_GetKind	Returns 0	high
+func	0452d6	TempSensor_HasError	Returns +0x1A	high
+func	0452e2	DisplayCtrl_Instance2	Same as 42984, second copy from another source file	high
+func	045322	TempUpdateBoard_dtor	Frees when bit 0 is set	high
+func	045344	TempUpdateBoard_GetKind	Returns 3	high
+func	04534a	TempUpdateLed_dtor	Frees when bit 0 is set	high
+func	04536c	TempUpdateLed_GetKind	Returns 6	high
+func	045372	BoardTempSensor_ctor	Table CBAFC, 0x54 bytes, holds a sensor monitor and the NTC converter at +0x20	high
+func	0453c2	BoardTempSensor_dtor	Frees when bit 0 is set	high
+func	0453e4	BoardTempSensor_Init	EEPROM values: ADC limits, LED offset (+0x51), default temperature (+0x18)	high
+func	045442	BoardTempSensor_Update	Reads the NTC channel; invalid = default from EEPROM 131; reports board temperature (kind 3), LED temperature = board + offset (kind 6) and flags for sensor 2	high
+func	0455b6	CGidBoardTempCalc_GetTemp	Board temperature for sensor type 2	high
+func	04562c	BoardTempSensor_RatioToResistance	R = 10000 / (1023 / AD - 1), a 10 k pull-up divider	high
+func	0456cc	CGidBoardTempCalc_CalcNtcResistance	NTC resistance from the AD value; 0 = default temperature	high
+func	04576a	CGidBoardTempCalc_CalcTemp	Table CB854 (35 points, -45 to 125 C), linear between points	high
+func	045a26	BoardTempSensor_CalcLedTemp	LED = board - EEPROM 135 (signed) x 1 C	high
+func	045a46	BoardTempSensor_GetFlags	Forwards to TempSensor_GetFlags	high
+func	045a6a	TempCalcLcd_dtor	Frees when bit 0 is set	high
+func	045a8c	TempFlagsLcd_dtor	Resets the vtable to CBB4C and frees	high
+func	045abc	TempFlagsLcd_GetKind	Returns 4	high
+func	045ac2	TempCalcBaseLcd_dtor	Frees when bit 0 is set	high
+func	045ae4	TempCalcBaseLcd_GetKind	Returns 0	high
+func	045aea	TempCalcBaseLcd_HasError	Returns +0x1A	high
+func	045af6	DisplayCtrl_Instance3	Same as 42984, LCD temperature source file	high
+func	045b36	TempUpdateLcd_dtor	Frees when bit 0 is set	high
+func	045b58	TempUpdateLcd_GetKind	Returns the sensor number, 0 master or 1 slave	high
+func	045b60	CGidLcdTempCalc_Init	Two sensors, default temperature EEPROM 132, EMC countdown 5	high
+func	045c16	CGidLcdTempCalc_ctor	Table CBFF0, two sensor monitors at +0x24 and +0x54	high
+func	045c6e	CGidLcdTempCalc_dtor	Frees when bit 0 is set	high
+func	045c90	CGidLcdTempCalc_Update	Both LCD sensors with plausibility: change above 4 C per read or difference above 20 C holds the old value for 30 s; either sensor invalid = default for both; EMC check off for 5 reads after start	high
+func	046348	CGidLcdTempCalc_GetTemp	Master or slave temperature	high
+func	0463bc	CGidLcdTempCalc_GetFlags	Forwards to TempSensor_GetFlags of sensor 0 or 1	high
+func	04641a	gid_temp_convert	LCD sensor voltage to 0.01 C by a polynomial	high
+func	046516	CGidLcdTempCalc_CalcTemp	AD value of sensor n through the polynomial 4641A	high
+func	04655c	DisplayCtrl_Instance4	Same as 42984, temperature sensor source file	high
+func	04659c	TempSensor_ctor	0x30 bytes, not initialised	high
+func	0465c6	TempSensor_Update	AD validity state machine: 0 start, 1 valid, 2 frozen (max 8 s), 3 invalid; back to valid after 5 s of good values	high
+func	046860	TempSensor_Init	Clears the state after SetLimits	high
+func	0468a0	TempSensor_GetFlags	2 = short to plus (AD at or above +0x20), 1 = short to ground (AD at or below +0x1E), 4 above range (+0x24), 8 below range (+0x22)	high
+func	046954	TempSensor_BadInFirstReads	True when one of the first 3 readings is a short	high
+func	046982	TempSensor_SetLimits	Channel, offset C, limits (short to ground below 0x3FF, short to plus up to 0x3FF, range)	high
+func	0469de	DisplayCtrl_Instance5	Same as 42984, contrast source file	high
+func	046a1e	CGidContrast_ctor	0x86 bytes	high
+func	046a42	CGidContrast_dtor	Frees when bit 0 is set	high
+func	046a64	CGidContrast_Init	EEPROM 144-181: two 13-point temperature tables, production offset, gains, limits; EEPROM 4F-50 customer offset and step	high
+func	047974	CGidContrast_Update	Target voltage from temperature (0.2 C hysteresis) and offsets; on change sets a start PWM and starts the 100 ms regulation; always refreshes the LCD scan commands	high
+func	047b2c	CGidContrast_Regulate	100 ms: PWM += (target - measured)/2 x gain/100 until the difference is within 0.03 V, limits 0..10000	high
+func	047c24	CGidContrast_GetPwm	Commanded PWM, 0.01 %	high
+func	047c2e	CGidContrast_GetTarget	Target voltage, 0.01 V	high
+func	047c38	CGidContrast_GetMeasured	Measured voltage, 0.01 V	high
+func	047c42	CGidContrast_SetPwmRaw	Test: sets the contrast PWM directly	high
+func	047c5a	CGidContrast_SetPwm	Clamps to EEPROM 17F x 50 (min) and 17E x 50 (max), sends it to PWM channel 3	high
+func	047ca8	CGidContrast_VoltageToPwm	Start PWM = (gain x V + 50)/100 + offset (EEPROM 17A/17B and minus 17C/17D)	high
+func	047cda	CGidContrast_AdcToVoltage	V[0.01 V] = (AD x k x 5 / 1023 + 50000) / 100, k = EEPROM 180/181	high
+func	047dc4	CGidDimming_dtor	Frees when bit 0 is set	high
+func	047de6	DisplayCtrl_Instance6	Same as 42984, dimming source file	high
+func	047e26	gid_dimming_init	EEPROM 44-50 (13 bytes), 182 PWM low limit, 19E production factor; a read error fixes the light at 25 %	high
+func	04811a	gid_dimming_set_output	0 = PWM 0, else low limit + light x (1000 - low limit) / 1000; in test mode the value goes out unchanged	high
+func	04819c	CGidDimming_ApplyChart	Three-point table EEPROM 44-49 (x5), day chart adds EEPROM 4A x5, at most 1000	high
+func	048222	CGidDimming_LimitByLedTemp	Above EEPROM 4B C the light is limited to the line (4B C, 4D x5) to (4C C, 4E x5)	high
+func	0482e0	CGidDimming_IsTempLimited	1 while the LED temperature is above the start of the limit line	high
+func	0482e8	Dimming_dtor	Frees when bit 0 is set	high
+func	04830a	Dimming_ctor	Table CC99C, production factor 100 %	high
+func	048344	Dimming_Ramp	Step n of 51: start + (table CC938[n]+1) x difference / 512, exact target from step 49	high
+func	048448	CGidDimming_ApplyProductionFactor	Light x EEPROM 19E % , at most 1000	high
+func	04847a	HeaterModel_Instance2	Same as 428D4	high
+func	0484ba	HeaterModel_ctor2	Same as 42914	high
+func	0484e4	HeaterModel_dtor2	Frees when bit 0 is set	high
+func	048506	DisplayCtrl_Instance7	Same as 42984, heater source file	high
+func	048546	HeaterControl_Step	State machine of the LCD heater, every 5 s; table in notes	high
+func	048966	HeaterControl_ReadEeprom	EEPROM 136-143, 133, 51, 52 with range checks; switch-off = EEPROM 51 - 40 C, switch-on = switch-off - EEPROM 52	high
+func	048c60	HeaterControl_On	PWM channel 2 on, +0x16 = 1; not while the display test holds the outputs	high
+func	048c94	HeaterControl_Off	PWM channel 2 off, +0x16 = 0; not while the display test holds the outputs	high
+func	048cc4	HeaterControl_GetTemp	Corrected LCD temperature in C	high
+func	048ce2	HeaterControl_Init	STARTUP state; bad EEPROM = error state; EEPROM 52 = 0 disables the heater	high
+func	048d7c	HeaterControl_ThermalEquilibrium	Called by the heater model: state COOLING unless still in STARTUP, heater off	high
+func	048da0	HeaterControl_SetError	State 5, heater off	high
+func	048dbc	Heater_dtor	Frees when bit 0 is set	high
+func	048dde	Heater_ctor2	Same as 42960	high
+func	048e02	DisplayCtrl_Instance8	Same as 42984, heater model source file	high
+func	048e42	TempUpdateCorrected_dtor	Frees when bit 0 is set	high
+func	048e64	TempUpdateCorrected_GetKind	Returns 5	high
+func	048e6a	CGidHeaterModel_Step	Every 5 s: estimates the real liquid temperature while heating, decides on thermal equilibrium, stores its state in the clock RAM 53-5A	high
+func	049252	CGidHeaterModel_GetTemp	Model temperature, 0.01 C	high
+func	04925e	CGidHeaterModel_GetInputs	Master, slave, range error	high
+func	0492b0	CGidHeaterModel_Now	Seconds from the clock chip (A7474)	high
+func	0492c6	CGidHeaterModel_ReadClockRam	53 last model temp, 55 last average, 57 last time	high
+func	049354	CGidHeaterModel_ReadEeprom	Constants EEPROM 183-19D (/1000, two of them /10), 136-143, 51, 52, 134	high
+func	049a4a	CGidHeaterModel_WriteClockRam	Writes the same three values	high
+func	049ad8	CGidHeaterModel_GetLcdAverage	Average LCD temperature	high
+func	049af6	CGidHeaterModel_CalcAfterBreak	Model temperature after a break of t minutes: T = average + (last model - last average) x (a - b t + c t^2) / (d + e t + f t^2) ("formula 7.2"); inferred: from the order of the soft-float calls	med
+func	049ccc	CGidHeaterModel_CalcRunning	Model temperature per 5 s step from the average, the last values and the heater power PG = U^2/R x factor/10 (U = battery - offset)	high
+func	0a474a	LanguageText_dtor	Frees when bit 0 is set	high
+func	0a476c	LanguageText_SetLanguage	Accepts languages 0-10, 12, 13 (mask 37FF) for the text table	high
+func	0a4788	LanguageText_GetLanguageName	String numbers 8A-97 for the 14 language ids	high
+func	0a48be	get_string	Text n (0..9D) of the current language from the table list 10024F0; else an empty text	high
+func	0a48f6	LanguageText_StaticInit	Builds the global object 10418A8	high
+func	0a4918	UnitText_ctor	One word, set to 0	high
+func	0a4940	UnitText_dtor	Frees when bit 0 is set	high
+func	0a4962	UnitText_Get	UTF-16 unit text n (0..9) of the active unit set (setting 9E938)	high
+func	0a49ae	UnitText_GetLength	Number of characters of that text	high
+func	0a4a14	UnitText_StaticInit	Builds the global object 10418B0	high
+func	0a4a36	AppChecksum_Register	Task 1 handler and timer 0x19	high
+func	0a4a5c	AppChecksum_OnTimer	Runs the program checksum, result 1 good, 2 bad in 1002558	high
+func	0a4a92	AppChecksum_Task	Start, then message loop	high
+func	0a4aa8	AppChecksum_GetResult	0 not run, 1 good, 2 bad	high
+func	0a4ab8	AppChecksum_GetSum	Sum of the two calculated checksums, for the CalculateDisplayChecksum command and test screen	high
+func	0a4ada	app_checksum_test	0 minus all bytes as 16 bit, compared with the big-endian word at end+2; pauses every 500 bytes	high
+func	0a4bd2	app_checksum_run	Boot block 0-7FFC, then 8000-13FFFC; 10 s after start	high
+func	0ac098	main	Kernel start: reset outputs, tasks, interrupts	high
+func	0ac108	irq_unused_return	Empty interrupt handler	high
+func	0ac112	irq_unused_halt	Disables interrupts, then stays	high
+func	0ac126	irq_enter	Saves all registers, switches to the interrupt stack on the first level, level counter 1045936	high
+func	0ac1f6	irq_leave	Restores the registers saved by irq_enter	high
+func	0ac2b6	task_init_stack	Guard word 12345678 at the stack bottom, entry address at the top	high
+func	0ac32e	task_init_saved_registers	Puts the start values of r22-r29 on a new stack	high
+func	0ac350	task_switch	Saves the stack pointer of the old task and loads that of the new one	high
+func	0ac3a0	kernel_enable_interrupts	Calls AC3B6	high
+func	0ac3b6	irq_enable_all	Enable interrupts, clears the in-interrupt flag 104635E	high
+func	0ac3c4	irq_disable	Critical section start	high
+func	0ac3ca	kernel_hang	Endless loop, used on fatal kernel errors	high
+func	0ac3da	irq_enable_if_task	Critical section end; stays off when inside an interrupt	high
+func	0ac3ec	kernel_version_text	Address of a text at F0AD0	high
+func	0ac3f6	kernel_hang2	Endless loop	high
+func	0ac430	GUI_X_ErrorOut	emWin error text to the log, module Segger level 1	high
+func	0ac45c	GUI_X_Log	emWin log text, level 0x40	high
+func	0ac48a	GUI_X_ExecIdle	Empty	high
+func	0ac48c	GUI_X_Init	Registers log module Segger, prints Initializing	high
+func	0ac4c4	GUI_X_Delay	Task sleep in ms	high
+func	0ac4da	GUI_X_GetTime	Time in ms	high
+func	0ac4f4	Lcd_CalcScreenChecksum	CRC-32 over the pixels of a rectangle, each pixel as four bytes; for CalculateDisplayChecksum	high
+func	0ac7c4	Lcd_Fill	Writes one byte to all columns of the pages of both controllers; second argument 1 also clears the frame buffer (0xE00 bytes)	high
+func	0acbac	Lcd_ReadLowerStatus	Reads 2000004	high
+func	0acbca	Lcd_ReadLowerData	Reads 2000005	high
+func	0acbe8	Lcd_ReadUpperStatus	Reads 20000002; inferred: a typing error for 2000002 in the source, nobody calls it	med
+func	0acc06	Lcd_ReadUpperData	Reads 2000003	high
+func	0acc24	Lcd_WriteLowerBlock	n bytes to 2000005	high
+func	0acd00	Lcd_WriteUpperBlock	n bytes to 2000003	high
+func	0acddc	Lcd_FlushNormal	Frame buffer to both controllers, 8 lines to one page byte, line 0 = bit 0	high
+func	0ad34a	Lcd_ClearBorders	Columns left and right of the 208 visible ones, and page 8, on both controllers	high
+func	0ad53a	Lcd_FlushRotated	Same as FlushNormal but from the last pixel backwards, 180 degrees	high
+func	0adaa0	Lcd_Flush	1 = lock, 0 = unlock and flush, 2 = flush, A0 = mark dirty and flush; nothing is sent while locked; rotated copy when 10027F3 = 0	high
+func	0ae952	Lcd_Init	E1, A2, A0 upper / A1 lower, C0 upper / C8 lower, E4, 28, EE, then clear	high
+func	0aea3c	LCD_L0_DrawBitmap	Copies a bitmap (1, 2, 4, 8 bits per pixel) into the frame buffer, with separate code for each draw mode	high
+func	0b36dc	lcd_empty_1	Empty	high
+func	0b36de	LCD_L0_FillRect	Fills a rectangle in the frame buffer with 32-bit words, draw mode by the colour index	high
+func	0b419c	LCD_L0_DrawVLine	Vertical line in the frame buffer	high
+func	0b42e6	LCD_L0_DrawHLine	Horizontal line in the frame buffer	high
+func	0b44e4	lcd_empty_2	Empty	high
+func	0b44e6	LCD_L0_GetPixelIndex	Reads one pixel (non-zero = set)	high
+func	0b4520	LCD_L0_SetPixelIndex	Writes one pixel	high
+func	0b457a	LCD_L0_XorPixel	Inverts one pixel	high
+func	0b45d2	LCD_L0_SetLUTEntry	Empty, two colours only	high
+func	0b45d4	Lcd_GetFrameBuffer	Returns 3FF8304	high
+func	0b45dc	Lcd_Off	Command AE to both controllers; nobody calls it	high
+func	0b4606	LCD_L0_ControlCache	Empty	high
+func	0b4608	Lcd_SetRotation	Stores 10027F3	high
+func	0b4612	Lcd_SetOption27F2	Stores 10027F2; unknown: only the navigation pictogram sets it, no reader found in the driver code read	med
+func	0b461c	theft_eeprom_setup	Belongs to the theft protection, not analysed	high
+func	0b465a	theft_post_mode	Belongs to the theft protection, posts messages F5, F6 or F7, not analysed	high
+func	0b470c	theft_wrapper_1	Belongs to the theft protection, not analysed	high
+func	0b4740	theft_frame_wrapper	Belongs to the theft protection, not analysed	high
+func	0b4782	OptionsPanel_dtor	Frees when bit 0 is set	high
+func	0b47a4	empty_b47a4	Empty	high
+func	0b47a6	ListPanelBase_dtor	Resets the vtable to D8B64 and frees	high
+func	0b47d6	FuMain_MenuPanel_ctor	0x1A0-byte panel with a list control made by FuMain_ctor; unknown: which menu it shows, belongs to the FuMain area	med
+func	0b48b0	cxx_register_static_dtor_1	Puts a destructor record on list 1 (terminates when called during shutdown)	high
+func	0b4918	cxx_register_static_dtor	Puts the destructor record of a function-local static object on list 2	high
+func	0b4980	cxx_run_dtors_entry	Entry of the next function without register save	high
+func	0b4982	cxx_run_dtors	Runs and removes the destructor records of one object or all (list 1)	high
+func	0b49a6	cxx_run_dtors_body	Body of the loop above	high
+func	0b4a5a	cxx_run_static_dtors	Runs all destructor records of list 2	high
+func	0b4a7a	cxx_run_static_dtors_body	Body of the loop above	high
+func	0b4ad4	cxx_exit_dtors	Called at exit: one of the two lists	high
+func	0b4b0c	cxx_static_init	Runs all static constructors once, table F1968	high
+func	0b4b2c	cxx_static_init_body	Body of the function above	high
+func	0b4b90	cxx_array_cookie_error	Array length word damaged: runtime error 9	high
+func	0b4bae	cxx_vec_delete_entry	Entry of the next function	high
+func	0b4bb0	cxx_vec_delete	Destroys an array from the end, then frees it	high
+func	0b4bd4	cxx_vec_delete_body	Body of the function above	high
+func	0b4ccc	cxx_vec_delete_default	cxx_vec_delete with the standard free function	high
+func	0b4d16	cxx_vec_dtor_call	Calls a destructor helper for a whole array	high
+func	0b4d3c	cxx_vec_dtor_call_body	Body of the function above	high
+func	0b4dbe	cxx_vec_new_entry	Entry of the next function	high
+func	0b4dc0	cxx_vec_new	Allocates an array with length word and constructs each element	high
+func	0b4de4	cxx_vec_new_body	Body of the function above	high
+func	0b4f18	cxx_vec_new_default	cxx_vec_new with the standard allocator	high
+func	0b4f66	cxx_vec_new_then_call	cxx_vec_new, then calls a function with the result	high
+func	0b4f8a	cxx_vec_new_then_call_body	Body of the function above	high
+func	0b4fc4	cxx_vec_delete_variant	Argument variant of cxx_vec_delete	high
+func	0b5014	cxx_vec_new_variant_1	Argument variant of cxx_vec_new	high
+func	0b5068	cxx_vec_new_variant_2	Argument variant of cxx_vec_new	high
+func	0b50b6	cxx_vec_new_variant_3	Argument variant of cxx_vec_new	high
+func	0b5126	cxx_vec_new_variant_4	Argument variant of cxx_vec_new	high
+func	0b517c	cxx_vec_new_variant_5	Argument variant of cxx_vec_new	high
+func	0b51ce	cxx_vec_new_variant_6	Argument variant of cxx_vec_new	high
+func	0b521a	cxx_vec_new_variant_7	Argument variant of cxx_vec_new	high
+func	0b5288	cxx_pure_virtual	Pure virtual function called: runtime error 6	high
+func	0b52a6	operator_new	Allocates at least 1 byte; calls the new-handler when memory is out	high
+func	0b52c6	operator_new_body	Body of the function above	high
+func	0b5324	memzero	memset(p, 0, n)	high
+func	0b5344	cxx_error_text	Text of a C++ runtime error number	high
+func	0b53d0	cxx_runtime_error	Prints the error text and aborts	high
+func	0b5428	operator_delete	Frees when not null	high
+func	0b5448	operator_new_array	Calls operator_new	high
+func	0b5464	operator_delete_array	Calls operator_delete	high
+func	0b5480	cxx_new_failed	Empty handler for out of memory	high
+func	0b5482	GL_DrawPoint	Pixel, or a filled circle for a thick pen	high
+func	0b54a6	GUI_DrawPoint	Same with window clipping loop	high
+func	0b54f2	gl_abs	Absolute value	high
+func	0b54fe	gl_swap	Swaps two ints	high
+func	0b5510	gl_line_style_skip	True when this pixel of a dashed or dotted line is a gap	high
+func	0b55b6	GL_DrawLine1	One pixel wide line with line style	high
+func	0b579e	gl_draw_rect_edges	Two horizontal and two vertical lines	high
+func	0b57fe	GUI_DrawRect	Rectangle frame with pen size	high
+func	0b5898	GL_MoveTo	Sets the line start point	high
+func	0b58aa	GUI_MoveTo	Same in window coordinates	high
+func	0b58c2	GL_MoveRel	Moves the line start point	high
+func	0b58e8	gl_atan_table	Arc tangent from a table with interpolation (F1044)	high
+func	0b5946	GUI_ATan2	Angle in 1/4096 turn	high
+func	0b59c2	GUI_Sin	Sine from table F1020, 1024 = 1	high
+func	0b5a48	GUI_Cos	GUI_Sin of the angle plus a quarter turn	high
+func	0b5a50	gl_line_offset	Half pen width across the line direction	high
+func	0b5b18	gl_draw_line_end	Round end of a thick line	high
+func	0b5b2c	GL_DrawLine	Line with any pen size, thick lines as filled polygon	high
+func	0b5c4e	gl_draw_line_from_pos	Line from the stored start point	high
+func	0b5c66	GUI_DrawLineTo	Line to a point, moves the start point	high
+func	0b5cba	GL_DrawLineTo	Same without clipping loop	high
+func	0b5d06	gl_draw_line_rel	Line by a distance	high
+func	0b5d22	GUI_DrawLineRel	Same with clipping loop	high
+func	0b5d66	GL_DrawPolygon	Closed polygon outline	high
+func	0b5dfa	GUI_DrawPolygon	Same with clipping loop	high
+func	0b5e62	GUI_DrawLine	Line with clipping loop	high
+func	0b5ed2	GL_DrawBitmap	Bitmap through its own draw method or LCD_DrawBitmap	high
+func	0b5ff4	GUI_DrawBitmap	Same with clipping loop	high
+func	0b6074	gl_poly_prev_y	Last different y before a polygon point	high
+func	0b60a2	gl_poly_points_reset	Point list 104199C empty	high
+func	0b60ac	gl_poly_hline	Horizontal line with sorted ends	high
+func	0b60be	gl_poly_add_point	Sorted insert, 12 points at most	high
+func	0b610a	gl_poly_add_or_draw	Local peak: single pixel, else a crossing point	high
+func	0b6128	gl_poly_edge_x	Crossing of an edge with a line y	high
+func	0b61ca	gl_poly_flush_line	Fills between pairs of crossing points	high
+func	0b6244	GL_FillPolygon	Scan line fill	high
+func	0b63aa	GUI_FillPolygon	Same with clipping loop	high
+func	0b6412	GUI_GetColor	Text colour as RGB	high
+func	0b642a	GUI_GetColorIndex	Text colour index	high
+func	0b642e	GUI_GetBkColor	Background colour as RGB	high
+func	0b6446	GUI_GetBkColorIndex	Background colour index	high
+func	0b644a	GUI_GetDispPosY	Text cursor y	high
+func	0b6454	GUI_GetDispPosX	Text cursor x	high
+func	0b645e	GUI_GetFont	Current font	high
+func	0b6468	GUI_GetFontDistY	Font line distance x magnification	high
+func	0b646c	gui_set_x	Text cursor x	high
+func	0b6478	gui_set_y	Text cursor y	high
+func	0b6484	GUI_GotoXY	Text cursor	high
+func	0b64b6	GUI_GotoX	Text cursor x	high
+func	0b64cc	GUI_GotoY	Text cursor y	high
+func	0b64e2	GUI_RestoreContext	Copies 0x58 bytes back to 10454A0	high
+func	0b6502	GUI_SaveContext	Copies the 0x58-byte context	high
+func	0b6522	GUI_SetColor	Jump to LCD_SetColor	high
+func	0b6526	GUI_SetBkColor	Jump to LCD_SetBkColor	high
+func	0b652a	GUI_SetDrawMode	Jump to LCD_SetDrawMode	high
+func	0b652e	GUI_SetFont	Sets the font, returns the old one	high
+func	0b6544	GUI_SetLUTEntry	Empty effect	high
+func	0b654c	GUI_SetTextMode	Draw mode for text	high
+func	0b655a	gui_draw_text_lines	Underline, strike-through and overline of one character by style bits 1, 2, 4	high
+func	0b664e	GUI_SetTextStyle	Style bits for the line drawing function	high
+func	0b6670	GUI_GetCharDistX	Character width of the current font	high
+func	0b6698	gui_get_font_ydist	Line distance of the font	high
+func	0b66aa	GUI_GetYAdjust	Vertical offset for text alignment	high
+func	0b66ec	GUI_DispNextLine	Cursor to the start of the next line	high
+func	0b6720	GL_DispChar	Draws one character, 0A = next line, 0D ignored	high
+func	0b6784	GUIPROP_FindChar	Finds the font block that holds a character	high
+func	0b67ae	GUIPROP_IsInFont	True when the font has the character	high
+func	0b67ce	GUIPROP_GetFontInfo	Font type 1, proportional	high
+func	0b67d6	GUIPROP_GetCharDistX	Width of a character x magnification	high
+func	0b6836	GUIPROP_DispChar	Draws a character of a proportional font	high
+func	0b699c	gl_draw_ellipse	Ellipse outline or rings with a thick pen; inferred: calls the line function per step	med
+func	0b6bb2	GUI_DrawEllipse	Clipping loop around B699C	high
+func	0b6c3a	GL_FillEllipse	Ellipse as horizontal lines	high
+func	0b6dfa	GUI_FillEllipse	Clipping loop around B6C3A	high
+func	0b6e82	GL_FillCircle	Circle as horizontal lines	high
+func	0b6fc8	GUI_FillCircle	Clipping loop around it	high
+func	0b7022	gl_circle_8_points	The eight mirrored pixels	high
+func	0b70e4	GL_DrawCircle	Circle outline	high
+func	0b71e4	GUI_DrawCircle	Clipping loop around it	high
+func	0b7260	gui_init_context	Default font, colours, clip rectangle, device table	high
+func	0b72ec	GUI_Init	Context, LCD_Init, window manager	high
+func	0b732a	GUI_ClearRect	Fills a rectangle with the background colour	high
+func	0b73c0	GUI_Clear	Whole window	high
+func	0b73ea	lcd_swap_index	Colour slot depending on reverse mode	high
+func	0b7400	lcd_set_color_index	Stores the drawing colour index (slot 1, the one fills and set dots use)	high
+func	0b7426	LCD_Color2Index	Through the device table	high
+func	0b744a	LCD_SetColor	Drawing colour (text, lines, fills)	high
+func	0b7476	lcd_set_bk_index	Stores the background index (slot 0)	high
+func	0b749c	LCD_SetBkColor	Background colour	high
+func	0b74c8	LCD_Index2Color	Through the device table	high
+func	0b74ec	LCD_GetMaxClipRect	Reads the device rectangle into the clip rectangle	high
+func	0b7518	LCD_SetDrawMode	Bit 0 xor, bit 1 transparent, bit 2 swap colours	high
+func	0b7548	LCD_FillRect	Clips, then device FillRect	high
+func	0b75a0	LCD_Init	Lcd_Init, colours, clears the display	high
+func	0b75e6	LCD_DrawBitmap	Clips and scales, then device DrawBitmap	high
+func	0b78ce	LCD_DrawHLine	Clips, then device function	high
+func	0b791e	LCD_DrawPixel	Clips, sets or inverts	high
+func	0b798c	LCD_DrawVLine	Clips, then device function	high
+func	0b79dc	LCD_GetColorIndex	Text colour index	high
+func	0b79ea	LCD_GetBkColorIndex	Background colour index	high
+func	0b79f8	LCD_L0_GetRect	0,0 to 207,127	high
+func	0b7a12	LCD_GetIndexMask	Returns 1	high
+func	0b7a16	LCD_Index2Color_BW	0 black, else FFFFFF	high
+func	0b7a1a	LCD_Color2Index_BW	(R+G+B+0x17F)/0x2FD	high
+func	0b7a1e	LCD_InitLUT	Calls the empty SetLUTEntry for both colours	high
+func	0b7a4e	LCD_GetPalette_body	Converts a bitmap palette to colour indexes	high
+func	0b7ac8	LCD_GetPalette	Jump to the function above	high
+func	0b7acc	LCD_GetIndexMask_copy	Returns 1	high
+func	0b7ad0	LCD_Index2Color_BW_copy	Same as B7A16	high
+func	0b7ae0	LCD_Color2Index_BW_copy	Same as B7A1A	high
+func	0b7afe	memdev_pixel_ptr	Address of pixel x,y in the active memory device	high
+func	0b7b66	memdev_GetPixelIndex	One byte per pixel	high
+func	0b7b80	memdev_XorPixel	Inverts a pixel, marks it used	high
+func	0b7c1a	memdev_SetPixelIndex	Writes a pixel, marks it used	high
+func	0b7c96	memdev_DrawVLine	Vertical line by draw mode	high
+func	0b7db8	memdev_FillRect	Rectangle by draw mode	high
+func	0b7eb4	memdev_DrawHLine	Rectangle of height 1	high
+func	0b7eba	memdev_DrawBitLine_8_lut	8-bit line with colour table	high
+func	0b7f82	memdev_DrawBitLine_8	8-bit line, copy or transparent	high
+func	0b8028	memdev_DrawBitLine_1	1-bit line	high
+func	0b81ee	memdev_DrawBitLine_2	2-bit line	high
+func	0b8364	memdev_DrawBitLine_4	4-bit line	high
+func	0b858e	memdev_DrawBitmap	Chooses the line function by bits per pixel	high
+func	0b8748	memdev_mark_lines	Marks used pixels line by line	high
+func	0b87ae	GUI_USAGE_DecUseCnt	Frees the usage map at zero	high
+func	0b87e4	memdev_set_usage	Usage map handle of the active device	high
+func	0b880c	wm_add_to_list	Window into the linear list	high
+func	0b885e	wm_insert_into_parent	Window as child, keeps the stay-on-top order	high
+func	0b8928	WM_SelectWindow	Active window and its origin; returns the old one	high
+func	0b898e	wm_offset_rect_by_window	Rectangle to window coordinates	high
+func	0b899e	wm_is_desktop_visible	0 for the desktop window	high
+func	0b89b4	wm_clip_to_parents	Clips by all parents, false when invisible	high
+func	0b8a16	wm_rect_not_empty	x0<=x1 and y0<=y1	high
+func	0b8a34	wm_invalidate_one	Adds a rectangle to the invalid area of a window	high
+func	0b8ade	WM_InvalidateArea	All windows that touch the rectangle	high
+func	0b8b1e	WM_InvalidateArea_entry	Jump to the function above	high
+func	0b8b22	WM_InvalidateRect	Part or all of one window	high
+func	0b8bec	WM_InvalidateWindow	Whole window	high
+func	0b8bf6	WM_SendMessage	Calls the window callback	high
+func	0b8c3e	wm_send_message_no_para	Message id only	high
+func	0b8c64	WM_CreateWindowAsChild	Creates a window	high
+func	0b8de2	WM_CreateWindow	Without parent	high
+func	0b8e1c	wm_get_client_rect	Rectangle from 0,0	high
+func	0b8e42	WM_DefaultProc	Default answers to messages	high
+func	0b8ed8	wm_desktop_callback	Desktop: key messages, paint with desktop colour if set	high
+func	0b8f36	WM_Activate	Window manager on	high
+func	0b8f42	WM_Init	Lists empty, creates the desktop window	high
+func	0b9006	WM_Deactivate	Window manager off, full clip rectangle	high
+func	0b9012	WM_SetDefault	Default colours and font, no user clip	high
+func	0b902c	wm_active_or_transparent	Window whose origin is used	high
+func	0b9048	wm_apply_user_clip	User clip rectangle in screen coordinates	high
+func	0b90ae	wm_set_clip	Clip rectangle of the active window	high
+func	0b9118	wm_get_invalid_rect	Copies +8..+0xE of a window	high
+func	0b913a	wm_iterate_find_x0	Clipping iterator, next left edge	high
+func	0b922c	wm_iterate_find_x1	Clipping iterator, next right edge	high
+func	0b930c	wm_iterate_find_y1	Clipping iterator, next bottom edge	high
+func	0b93d8	wm_iterate_next_rect	Next visible rectangle	high
+func	0b95b0	WM_GetNextIVR	Next visible rectangle of the drawing loop	high
+func	0b960a	WM_InitIVRSearch	Starts the visible-rectangle loop	high
+func	0b9772	wm_paint_window	Sends WM_PAINT (0F)	high
+func	0b9824	wm_paint_transparent	Paints one transparent window in a rectangle	high
+func	0b98d6	wm_paint_transparent_children	Recursive	high
+func	0b998c	wm_paint_transparent_siblings	Windows above	high
+func	0b99fa	wm_paint_one	Window and transparent ones above it	high
+func	0b9a4e	wm_paint_memdev_callback	Paint called from a memory device	high
+func	0b9aee	wm_draw_if_invalid	Paints a window with invalid area	high
+func	0b9bd2	wm_draw_next	Next invalid window	high
+func	0b9c4e	WM_Exec1	One job: input, keys or paint	high
+func	0b9cc6	WM_Exec	Until nothing is left	high
+func	0b9cec	WM_GetActiveWindow	Active window	high
+func	0b9cf6	WM_IsWindow	True when in the list	high
+func	0b9d32	wm_reset_draw_pos	Paint order from the start	high
+func	0b9d3c	wm_clear_references	Removes a deleted window from pointer records	high
+func	0b9d60	wm_delete_siblings	Deletes a chain of children	high
+func	0b9d9c	wm_remove_from_parent	Out of the child list	high
+func	0b9e0e	wm_detach	Out of the parent, invalidates its area	high
+func	0b9e50	wm_remove_from_list	Out of the linear list	high
+func	0b9ea0	WM_DeleteWindow	Children, message WM_DELETE, memory	high
+func	0b9f78	WM_BringToTop	Last among its siblings	high
+func	0b9ff6	wm_remove_pid_record	Removes a pointer record	high
+func	0ba02e	wm_add_pid_record	Adds a pointer record	high
+func	0ba040	WM_GetDesktopWindow	Desktop	high
+func	0ba04a	WM_GetParent	Parent handle	high
+func	0ba06c	WM_NotifyParent	Message 26 to the parent	high
+func	0ba092	WM_SendToParent	Message with source handle	high
+func	0ba0d2	wm_pid_target	Window under the pointer or the capture window	high
+func	0ba102	wm_is_modal_allowed	False outside the modal window	high
+func	0ba152	wm_send_pid_to_parents	Touch message up the chain	high
+func	0ba1c8	wm_send_pid_message	Pointer message in window coordinates	high
+func	0ba22a	WM_HandlePID	Touch input; not used in this display	high
+func	0ba408	GUI_GetYSizeOfFont	Font height x magnification	high
+func	0ba424	gui_rect_intersect	In place	high
+func	0ba466	GUI__IntersectRects	Result in a third rectangle	high
+func	0ba4d4	gui_memset	Word-wise fill	high
+func	0ba53e	GUI_ALLOC_AllocZero	Allocates and clears	high
+func	0ba57e	GUI_MergeRect	Smallest rectangle around two	high
+func	0ba600	GUI_MoveRect	Moves a rectangle	high
+func	0ba62e	gui_store_key_msg	One-entry key buffer	high
+func	0ba64a	GUI_StoreKeyMsg	Sends to the focus window or buffers	high
+func	0ba67c	GUI_StoreKey	One-entry key code	high
+func	0ba692	GUI_PollKeyMsg	Delivers the buffered key	high
+func	0ba6f0	GUI_GetKey	Reads and clears the key	high
+func	0ba6fe	GUI_ClearKeyBuffer	Until empty	high
+func	0ba714	GUI_PID_Init	Installs the pointer handler	high
+func	0ba726	GUI_PID_StoreState	Pointer state	high
+func	0ba78e	GUI_PID_GetState	Reads it	high
+func	0ba7b8	GUI_RectsIntersect	True when two rectangles touch	high
+func	0ba7f0	GUI_SetDefault_body	Colours, pen, font and modes	high
+func	0ba83a	GUI_SetDefault	Jump to the function above	high
+func	0ba83e	GUI_SetLineStyle	Line style	high
+func	0ba850	GUI_SetTextAlign	Text alignment	high
+func	0ba85e	GUI_UC_SetEncodeNone	Text encoding table F1838, one byte per character	high
+func	0ba870	uc_none_Encode	Stores the byte	high
+func	0ba878	uc_none_GetCharSize_a	Returns 1	high
+func	0ba87c	uc_none_GetCharSize_b	Returns 1	high
+func	0ba880	uc_none_GetCharCode	Returns the byte	high
+func	0ba88a	gui_alloc_free_block	Frees a block of the GUI heap	high
+func	0ba8fe	GUI_ALLOC_Free	Free when the handle is not 0	high
+func	0ba90a	GUI_ALLOC_FreePtr	Frees and clears the handle	high
+func	0ba92e	gui_alloc_block_size	Block size	high
+func	0ba93c	GUI_ALLOC_GetSize	Same with check	high
+func	0ba94a	gui_alloc_init	Heap of 0x84D0 bytes at 107257C, 0x427 handles	high
+func	0ba998	gui_alloc_check_init	Once	high
+func	0ba9aa	GUI_ALLOC_GetMaxSize	Largest free gap	high
+func	0baa1a	GUI_ALLOC_GetNumFreeBytes	Free bytes	high
+func	0baa34	GUI_ALLOC_h2p	Handle to address	high
+func	0baa54	gui_alloc_round_up	Multiple of 4	high
+func	0baa5e	gui_alloc_find_handle	Free handle	high
+func	0baa84	gui_alloc_find_hole	First gap that fits	high
+func	0baae0	gui_alloc_compact	Moves blocks together	high
+func	0babb6	gui_alloc_alloc	Allocates	high
+func	0bacb2	GUI_ALLOC_AllocNoInit	Handle, 0 = no memory	high
+func	0bacd0	GUIMONO_IsInFont	Fixed-width font test	high
+func	0bad1c	GUIMONO_GetFontInfo	Font type 2	high
+func	0bad24	GUIMONO_GetCharDistX	Fixed width	high
+func	0bad3a	GUIMONO_DispChar	Draws a character of the default 6x8 or 8x8 font	high
+func	0bafaa	WM_SetScreenClip	Clip rectangle limited to the device	high
+func	0bafec	memdev_write_to_display	Used parts of a memory device to the frame buffer	high
+func	0bb1e6	GUI_MEMDEV_Select	Drawing goes to a memory device or back to the display	high
+func	0bb280	GUI_MEMDEV_CopyToLCDAt	Copies at a position	high
+func	0bb332	GUI_MEMDEV_CopyToLCD	Copies at its own position	high
+func	0bb342	gui_memdev_create	Size, heap block, usage map	high
+func	0bb4ca	GUI_MEMDEV_CreateEx	With flags	high
+func	0bb57a	GUI_MEMDEV_Create	Default flags	high
+func	0bb594	GUI_MEMDEV_Delete	Frees all parts	high
+func	0bb5da	memdev_GetIndexMask	From the device below	high
+func	0bb60a	memdev_Index2Color	From the device below	high
+func	0bb63e	memdev_Color2Index	From the device below	high
+func	0bb672	memdev_GetRect	Device rectangle	high
+func	0bb6c8	gui_min	Minimum	high
+func	0bb6d4	GUI_MEMDEV_Draw	Draws through a band-sized memory device	high
+func	0bb830	GUI_MEMDEV_Clear	Clears the usage map	high
+func	0bb874	GUI_MEMDEV_GetYSize	Height	high
+func	0bb89e	GUI_MEMDEV_ReduceYSize	Smaller height	high
+func	0bb8d8	GUI_MEMDEV_SetOrg	Position on the screen	high
+func	0bb956	GUI_USAGE_BM_Create	Usage bit map	high
+func	0bba08	usage_Delete	Frees	high
+func	0bba10	usage_GetNextDirty	Next run of used pixels	high
+func	0bbb08	usage_Clear	All unused	high
+func	0bbb30	usage_AddHLine	Marks a run	high
+func	0bbbfc	usage_AddPixel	Marks one pixel	high
+func	0bbc50	wm_get_prev_sibling	Previous window of the same parent	high
+func	0bbc9e	WM_IsParentOf	True when p2 is inside p1	high
+func	0bbce6	wm_is_same_or_parent	Same or parent	high
+func	0bbcfa	wm_send_if_enabled	Only to enabled windows	high
+func	0bbd30	wm_is_window	Jump to WM_IsWindow	high
+func	0bbd38	WM_OnKey	Key message to the focus window	high
+func	0bbd76	wm_is_point_in	Visible and inside	high
+func	0bbda6	wm_screen_to_win	Recursive search	high
+func	0bbe3e	WM_Screen2hWinEx	Window under a point, with stop window	high
+func	0bbe6a	WM_Screen2hWin	Window under a point	high
+func	0bbe8e	wm_capture_release_body	Message 18	high
+func	0bbec0	WM_ReleaseCapture	Jump to the function above	high
+func	0bbec4	WM_SetCapture	Pointer capture	high
+func	0bbf0a	GUI_SetPenShape	Pen shape	high
+func	0bbf1c	GUI_SetPenSize	Pen size	high
+func	0bbf2e	GUI_GetPenShape	Pen shape	high
+func	0bbf3c	GUI_GetPenSize	Pen size	high
+func	0bbf4a	GUI_SelectLCD	Drawing back to the display	high
+func	0bbf64	gui_reset_device	Device table and clip rectangle of the display	high
+func	0bbf88	lcd_refresh_colors	Colour indexes for the current device	high
+func	0bbfba	lcd_get_1_a	Returns 1	high
+func	0bbfbe	lcd_get_1_b	Returns 1	high
+func	0bbfc2	lcd_get_bpp	Returns 1, bits per pixel; inferred: from the place in the emWin source order	med
+func	0bbfc6	LCD_GetNumColors	Returns 2	high
+func	0bbfca	lcd_get_1_c	Returns 1	high
+func	0bbfce	LCD_GetYSize	Returns 128	high
+func	0bbfd4	LCD_GetXSize	Returns 208	high
+func	0bbfda	LCD_GetVYSize	Returns 128	high
+func	0bbfe0	LCD_GetVXSize	Returns 208	high
+func	0bbfe6	WM_GetFirstSibling	First child of the parent	high
+func	0bc012	wm_is_enabled	Window flag 0x10 clear	high
+func	0bc03c	wm_send_message_direct	Calls the callback or the default procedure	high
+func	0bc084	scan_getc	Reads one character and counts	high
+func	0bc09a	scan_getc_body	Body of the function above	high
+func	0bc0c8	scan_hex_digit	Digit value or FF	high
+func	0bc11e	scan_ungetc	Puts one character back	high
+func	0bc134	scan_ungetc_body	Body of the function above	high
+func	0bc166	doscan	Core of sscanf	high
+func	0bc8a0	sscanf_get	String input	high
+func	0bc8d2	sscanf_unget	String input back	high
+func	0bc8fc	vsscanf_entry	Entry of the next function	high
+func	0bc8fe	vsscanf	Reads formatted values from a string	high
+func	0bc91e	vsscanf_body	Body of the function above	high
+func	0bc960	sscanf	Reads formatted values from a string	high
+func	0bc9a6	printf	To the standard output	high
+func	0bc9e0	fprintf	To a stream	high
+func	0bca26	sprintf_putc	Character into a string	high
+func	0bca50	vsprintf_entry	Entry of the next function	high
+func	0bca52	vsprintf	Formatted text into a string	high
+func	0bca72	vsprintf_body	Body of the function above	high
+func	0bcaae	sprintf	Formatted text into a string	high
+func	0bcaf4	snprintf_putc	With length limit	high
+func	0bcb2e	vsnprintf_entry	Entry of the next function	high
+func	0bcb30	vsnprintf	Formatted text with length limit	high
+func	0bcb54	vsnprintf_body	Body of the function above	high
+func	0bcbb6	snprintf	Formatted text with length limit	high
+func	0bcbf8	fmt_decimal	Digits of a number	high
+func	0bcc42	fmt_pad_entry	Entry of the next function	high
+func	0bcc44	fmt_pad	Field width, sign, left or right	high
+func	0bcc68	fmt_pad_body	Body of the function above	high
+func	0bcdbe	fmt_signed	Decimal with sign	high
+func	0bce20	fmt_hex	Hexadecimal digits	high
+func	0bce60	fmt_hex_field	Hexadecimal with prefix and width	high
+func	0bceb6	doprnt_entry	Entry of the next function	high
+func	0bceb8	doprnt	Core of printf	high
+func	0bcee0	doprnt_body	Body of the function above	high
+func	0bd1c0	doprnt_next	Part of doprnt	high
+func	0bd20c	doprnt_int	Part of doprnt	high
+func	0bd230	doprnt_int_arg	Part of doprnt	high
+func	0bd28e	doprnt_decimal	Part of doprnt	high
+func	0bd2e4	doprnt_hex	Part of doprnt	high
+func	0bd352	doprnt_pointer	Part of doprnt	high
+func	0bd37e	doprnt_count	Part of doprnt, %n	high
+func	0bd3fc	doprnt_string	Part of doprnt	high
+func	0bd422	doprnt_char	Part of doprnt	high
+func	0bd45e	doprnt_literal	Part of doprnt	high
+func	0bd49c	vfprintf_entry	Entry of the next function	high
+func	0bd49e	vfprintf	Formatted text to a stream	high
+func	0bd4ca	vfprintf_body	Body of the function above	high
+func	0bd58a	strncpy	C library	high
+func	0bd5b8	strncmp	C library	high
+func	0bd5de	strlen	C library	high
+func	0bd5f2	strcpy	C library	high
+func	0bd606	strcmp	C library	high
+func	0bd622	strcat	C library	high
+func	0bd642	memmove	C library	high
+func	0bd684	memcmp	C library	high
+func	0bd6a6	fputc	C library	high
+func	0bd6d4	fputc_flush	Buffer full or closed stream	high
+func	0bd7bc	stream_unlock	Empty lock	high
+func	0bd7d4	stream_lock	Empty lock	high
+func	0bd80a	stream_lock_init	Empty lock	high
+func	0bd81e	fflush	C library	high
+func	0bd8fc	memset_words	Fills by 32 bytes and words	high
+func	0bd952	heap_free	C heap, merges neighbours	high
+func	0bda22	free	C library	high
+func	0bda58	heap_grow	More memory from sbrk, 2 kB steps	high
+func	0bdb58	heap_malloc	First fit, 8-byte blocks	high
+func	0bdc92	realloc	C library	high
+func	0bdd26	calloc	C library	high
+func	0bdd7a	malloc	C library	high
+func	0bddb0	exit	C library	high
+func	0bddcc	run_exit_table	Runs 36 stored exit functions	high
+func	0bde24	atexit	C library	high
+func	0bde82	abort	Signal 6	high
+func	0bdea0	atoi	strtol with base 10	high
+func	0bdea8	strtol	C library	high
+func	0bdfee	llmul	64-bit multiply	high
+func	0be11e	lldiv	64-bit signed divide	high
+func	0be22a	log10_double	C library; inferred: from the argument checks and constants, only caller formats scale numbers	med
+func	0be28e	log_double	C library; inferred: argument checks like a logarithm	med
+func	0be4de	exp_double	C library; inferred: used in first-order filters as e^(-dt/T)	med
+func	0be748	round_double	C library, used before the conversion to integer; unknown: rounding of halves not tested	med
+func	0be7f4	double_to_float	Soft float	high
+func	0be8c8	float_to_double	Soft float	high
+func	0be948	uint_to_double	Soft float	high
+func	0be94c	int_to_double	Soft float	high
+func	0be9d0	uint_to_float	Soft float	high
+func	0be9d4	int_to_float	Soft float	high
+func	0bea64	double_to_int_core	Soft float with rounding mode	high
+func	0beb1a	double_to_int_nearest_a	Halves to even	high
+func	0beb20	double_to_int_nearest_b	Halves to even	high
+func	0beb26	double_to_int_nearest_c	Halves away from zero	high
+func	0beb2c	double_to_int_nearest_d	Halves away from zero	high
+func	0beb32	double_to_int	Truncates	high
+func	0beb38	double_to_uint	Truncates	high
+func	0beb3e	float_to_int_core	Soft float with rounding mode	high
+func	0bebd0	float_to_int_nearest_a	Halves to even	high
+func	0bebd6	float_to_int_nearest_b	Halves to even	high
+func	0bebdc	float_to_int_nearest_c	Halves away from zero	high
+func	0bebe2	float_to_int_nearest_d	Halves away from zero	high
+func	0bebe8	float_to_int	Truncates	high
+func	0bebee	float_to_uint	Truncates	high
+func	0bebf4	double_div	Soft float	high
+func	0beec2	double_mul	Soft float	high
+func	0bf0b4	double_sub	Soft float	high
+func	0bf0b8	double_add	Soft float	high
+func	0bf444	float_div	Soft float	high
+func	0bf59e	float_mul	Soft float	high
+func	0bf684	float_sub	Soft float	high
+func	0bf688	float_add	Soft float	high
+func	0bf800	double_cmp	-1, 0, 1	high
+func	0bf862	float_cmp_core	Compare	high
+func	0bf890	float_cmp	-1, 0, 1	high
+func	0bf8a8	ulldiv	64-bit unsigned divide	high
+func	0bf9ec	llshl	64-bit shift left	high
+func	0bfa38	llshl_check	Same with a 64-bit count	high
+func	0bfa64	get_environ	Returns one library variable; unknown: which one	med
+func	0bfa7a	lib_empty_1	Empty	high
+func	0bfa7c	lib_empty_2	Empty	high
+func	0bfa7e	fputc_no_buffer	Returns -1	high
+func	0bfa82	lib_empty_3	Empty	high
+func	0bfa84	lib_empty_4	Empty	high
+func	0bfa86	lib_empty_5	Empty	high
+func	0bfa88	lib_return_0	Returns 0	high
+func	0bfa8c	lib_empty_6	Empty	high
+func	0bfa8e	lib_unlock	Empty lock	high
+func	0bfa90	lib_lock	Empty lock	high
+func	0bfa92	lib_signal_table	Address of the signal table	high
+func	0bfa9c	raise	Runs a signal handler or ends the program	high
+func	0bfabc	raise_body	Body of the function above	high
+func	0bfb20	signal	Sets a signal handler	high
+func	0bfb74	signal_init	Clears the table	high
+func	0bfbdc	stdio_init	Standard streams 0, 1, 2	high
+func	0bfc6c	stream_lock_ptr	Lock of stream n	high
+func	0bfca6	sbrk	C heap end, fixed 128 bytes at the end of RAM used by the C heap; inferred: from the two limits compared, error 0C outside	med
+func	0bfd32	exit_entry	Entry of the next function	high
+func	0bfd34	exit_run	Runs the exit list, then the host call	high
+func	0bfd58	exit_run_body	Body of the function above	high
+func	0bfd9a	exit_host_call	Host call 2, then loops	high
+func	0bfdd6	signal_default_exit	exit(1)	high
+func	0bfdf4	exit_list_add	Adds a record	high
+func	0bfe30	host_call_10	Host call at start	high
+func	0bfe52	errno_address	Address of errno	high
+func	0bfe68	errno_address_body	Body of the function above	high
+func	0bfe9a	errno_get	errno	high
+func	0bfec2	errno_set	errno	high
+func	0bfef2	host_call	Debugger host call through C0750, error to errno	high
+func	0bff12	host_call_13	Host call, three arguments	high
+func	0bff3e	host_call_12	Host call, three arguments	high
+func	0bff6a	host_call_8	Host call, one argument	high
+func	0bff8e	host_lseek	Host call 7	high
+func	0bffba	host_close	Host call 5	high
+func	0bffde	host_call_6	Host call 6	high
+func	0c0004	host_open	Host call 4	high
+func	0c0066	host_read	Host call 0	high
+func	0c0090	host_write	Host call 1	high
+func	0c00bc	crt_start_libraries	Initialises the C library, then main	high
+func	0c0112	crt_signal_init	Signal table	high
+func	0c013c	crt_env_init	Empty environment	high
+func	0c014c	crt_args_init	Empty arguments	high
+func	0c0196	crt_call_main	exit(main())	high
+func	0c01c0	count_leading_zeros	32 bit	high
+func	0c0216	mul_u16_s32	Compiler helper	high
+func	0c023e	mul_s16_s32	Compiler helper	high
+func	0c025c	mul_u16_u32	Compiler helper	high
+func	0c0296	mul_32	Compiler helper	high
+func	0c02d4	umod_32	Compiler helper	high
+func	0c0316	smod_32	Compiler helper	high
+func	0c0358	udiv_16	Compiler helper	high
+func	0c0372	udiv_32	Compiler helper	high
+func	0c04a4	sdiv_32	Compiler helper	high
+func	0c04ec	switch_jump	Compiler helper: jump table	high
+func	0c054c	reg_save_restore_1	Compiler helper: common function end	high
+func	0c0570	reg_save_restore_2	Compiler helper: common function end	high
+func	0c05bc	reg_save_restore_3	Compiler helper: common function end	high
+func	0c05dc	reg_save_restore_4	Compiler helper: common function end	high
+func	0c0644	reg_save_restore_5	Compiler helper: common function end	high
+func	0c0676	reg_save_restore_6	Compiler helper: common function end	high
+func	0c06e8	cmp_set_flags	Compiler helper: compare result to flags	high
+func	0c0714	crt_copy_bytes	Copies initial data	high
+func	0c0750	host_call_trap	Trap instruction for a debugger	high
+ram	1000298	g_force_daynight	FF automatic, 0/1 forced (message AF)	high
+ram	100029c	g_dctrl_slow_div	333 ms steps; 15 = heater step every 5 s	high
+ram	100029d	g_light_no_ramp	1 = next light update jumps without a ramp (after start)	high
+ram	10002b8	g_dim_chart_prev	Chart used in the previous step; a change skips the ramp	high
+ram	10002bc	g_dctrl_state	0 before A7, 1 ready, 2 A8 came before A7	high
+ram	10002be	g_dctrl_sensor_step	1..3	high
+ram	10002c0	g_inversion_sent	Last inversion state sent with the output bits	high
+ram	10002c4	g_lcd_supply_fault_count	Consecutive checks with ADC input 5 below 2; fault above 5	high
+ram	10002c5	g_contrast_fault_count	Consecutive checks with contrast voltage off by more than 0.5 V; fault above 5	high
+ram	10027f3	g_lcd_rotation	0 = rotated copy used, else normal copy (EEPROM 5 bit 2)	high
+ram	10089b4	g_day	1 day, 0 night	high
+ram	10089b8	g_inverse	0 normal, 1 inverse	high
+ram	10089bc	g_dim_chart	1 day chart, 2 night chart	high
+ram	10089c0	g_light_target	Light after each step of the calculation, 0..1000	high
+ram	10089c2	g_light_ramp_step	Ramp step 0..0x33 of 10 ms	high
+ram	10089c3	g_light_nominal	Light before temperature and production factors, 0..255	high
+ram	10089c4	g_light_current	Light after all factors, 0..255	high
+ram	10089c5	g_light_input	Bus dimming value 0..255	high
+ram	10089c6	g_light_input_valid	1 while the dimming frame is valid	high
+ram	1044eb4	g_output_bits	Byte 4 of CAN frame 0x696 (GID to MS-CAN; seen on the car as 91, 81, 00): 0x80 display on, 0x10 normal (clear = inverse), 0x04 radio-knob mode and 0x20 blank page only in the 39CEE variant	high
+ram	10451d8	g_heater_model	Heater model singleton (0x60 bytes)	high
+ram	104523c	g_display_ctrl	Display control singleton (0x234 bytes); fields in notes	high
+ram	1045474	g_heater	Heater control struct (0x2C bytes)	high
+ram	3ff8304	g_framebuffer	28 bytes per line x 128 lines, 1 bit per pixel, MSB left	high
+ram	3ff9104	g_lcd_locked	1 = no flush	high
+ram	3ff9105	g_lcd_dirty	Set by Lcd_Flush	high

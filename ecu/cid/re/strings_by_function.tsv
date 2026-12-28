@@ -1,0 +1,478 @@
+addr	name	strings
+009ab4	can_task_10240ms	Timestamp[%02d:%02d:%02d]
+009e6c	nm_request_bus	ApifRequestCan. bNrOfCanRequests = %d
+009eb8	nm_release_bus	ApifReleaseCan. bNrOfCanRequests = %d
+009ff8	nm_set_active	ApifSetActive.
+00a034	nm_set_sleep_ind	ApifSetSleepInd.
+00a0ac	nm_on_node_lost	Node disappeared. DisappearedList = %x
+00a0ee	nm_on_config_changed	NM Config changed. Actual config =  %x
+00a17e	nm_on_remote	ApplNmRemoteChanged. RemotedFlag = %x
+00a204	nm_on_bus_off	ApplNmBusOff.
+00a244	nm_on_bus_off_end	ApplNmBusOffEnd.
+00a26c	ms_transceiver_on	MS Transceiver On
+00a2d0	ms_transceiver_off	MS Transceiver Off
+021236	theft_02118e	TP reset to delivery condition via diag\n
+021296	theft_0211ee	NWM Wake-Up initiated...\n
+0212f8	theft_tp_frame_rx	TP Frame dropped (mode=%02x, dlc=%02x, buf=%d, len=%d)\n | Unknown mode in TP frame (mode=%02x)\n | TP Frame buffer low (buf=%d)\n | TP frame received (mode=%02x)\n | TP frame (mode=%02x) discarded, SIL_COMM not active\n
+0215ca	theft_021522	TP restored to delivery condition\n
+021618	theft_021570	ECU married (id=%04x, code=%08x)\n
+021684	theft_0215dc	TP frame queued (mode=%02x)\n
+021768	theft_0216c0	Init ID Check (id=%04x)\n
+0217d0	theft_021728	ID Check (id=%04x, valid=%d, self=%d, other=%d)\n
+021864	theft_0217bc	TP in disturb mode\n | TP disabled in EEPROM\n
+0218c4	theft_02181c	TP in theft protection mode\n | TP disabled in EEPROM\n
+021926	theft_02187e	TP in normal mode\n | TP disabled in EEPROM\n
+02199e	theft_0218f6	TP frame queued (mode=%02x)\n
+021a9a	theft_0219f2	TP frame queued (mode=%02x)\n
+021b98	theft_021af0	TP frame queued (mode=%02x)\n
+021c04	theft_tp_dispatch	Handle error frame (mode=%02x)\n | Another node ID response frame ignored (mode=%02x)\n | Do ID comparison (id=%04x)\n | Unknown mode in input buffer (mode=%02x)\n | Handle code query\n | Start ID comparison (id=%04x)\n | Start marriage (id=%04x, code=%08x)\n | Start return to delivery condition (id=%04x, code=%08x)\n
+021e9c	theft_021df4	TP code input is blocked (tries=%d, time=%d s)\n | TP code input is blocked (tries=%d, time=forever)\n
+021fc0	theft_021f18	TP code input is blocked (tries=%d, time=%d s)\n | TP code input block released (tries=%d)\n
+0220d6	theft_02202e	TP code input is blocked (tries=%d, time=%d s)\n | TP retries in EEPROM has illegal value (tries=%d)\n | TP code input is blocked (tries=%d, time=forever)\n
+02225e	theft_0221b6	TP code input block released (tries=%d)\n
+0222c4	theft_02221c	ID Comparison wait retry (attempt=%d, n_self=%d, n_other=%d)\n
+022308	theft_022260	NWM Wake-Up completed\n
+023cf2	can_periodic_task	Ecu restart performed!
+023e64	can_log_busoff	MS_CAN BusOff | LS_CAN BusOff
+023ebe	can_log_busoff_end	MS_CAN BusOff end | LS_CAN BusOff end
+023efa	ls_transceiver_normal	LS Transceiver Normal Mode
+023f42	ls_transceiver_sleep	LS Transceiver Sleep Mode
+023f8c	ls_transceiver_high_speed	LS Transceiver High Speed Mode
+023fc2	ls_transceiver_wakeup_mode	LS Transceiver HVWU Mode
+023ff8	vn_on_sleep	ApplNwmSleep channel %x
+02403a	can_wakeup_app	ApplNodeCanWakeUp called from ApplNwmWakeup\n
+024088	vn_on_deactivated	LS_CAN VN - currentlyActiveList[0,1,2]: [0x%X, 0x%X, 0x%X]\n | LS_CAN VN - sending VN_DEACTIVATED\n | MS_CAN VN %d deactivated | LS_CAN VN %d deactivated
+02420e	vn_on_activated	MS_CAN VN %d activated | LS_CAN VN %d activated
+0242e2	vn_sleep_confirm	ApplNwmSleepConfirmation. Channel %x
+024334	nm_on_remote_vn	RemoteChanged vbus bits =  %x
+02caa4	CGI_DmaRestart	CGI Resetting DMA for bmp transfer
+02cb48	CGI_HandleHeader	Transmit buffer not ready
+02ccf0	CGI_OnMessage	Buffer freed
+02cd86	CGI_ChecksumOk	Checksum error! expected = 0x%04x, calculated = 0x%04x
+02d52c	shell_dispatch	Unknown argument.\n | Command not found.\n
+02d91e	shell_cmd_section_dctrl	dctrl
+02d96a	shell_cmd_alias	Alias | alias | print | Example: alias h help\n | It's not allowed to use an existing command as alias!\n | 'aliasname' is the alias you want to use.\n | Alias: Alias (<print>|<aliasname>) [CommandSeq]\n | 'print' to see defined aliases.\n |          alias print\n | Defined aliases:\n | %s: %s\n | No storage space left for aliases.\n | 'CommandSeq' is the command you want it to be associated with.\n
+02dcb8	shell_cmd_help	- %s\n | alias: ?.\n | Unable to find help for %s\n | Type help <cmd> for help on a specific command.\n | Help: Help [command | section]\n
+02e340	log_critical	CRITICAL: 
+02e3fc	log_info	INFO: 
+02e656	log_level_text	ERROR,  | GEN,  | MSG,  | WARN,  | VERB,  | SPEC,  | FUNC,  | UnKnownType, 
+02e89c	shell_cmd_setscreen	pattern | default | dctrl | square | lines_green_inv |  lines_red:       red lines at even rows.\n |  lines_blue_inv:  blue lines at odd rows.\n |  pattern:         fill the screen with a pattern.\n | If no argument is used, the normal display will be drawn.\n | lines_green | SetScreen | setscreen |  lines_green:     green lines at even rows.\n | lines_red | lines_red_inv | SetScreen: SetScreen [arg]\n | arg can be any of the following:\n |  square:          draw some squares.\n |  lines_red_inv:   red lines at odd rows.\n |  lines_green_inv: green lines at odd rows.\n |  lines_blue:      blue lines at even rows.\n |  pic_in_pic:      chessboard with RGB input overlay.\n | lines_blue | lines_blue_inv | pic_in_pic | DCTRL: Exiting test mode\n |  default:         Draw the normal display, still in test mode.\n |  off:             Turn off testpictures and return to normal operation.\n
+02ebae	shell_cmd_testmodepage	dctrl | tmpage |  off:  turns the test mode pages off.\n | If no argument is used, test mode page is turned on if \n | Test mode pages are turned off.\n | TestModePage | testmodepage | TestModePage: TestModePage [arg]\n | alias: tmpage.\n | arg can be any of the following:\n |  on:   turns the test mode pages on.\n |  next: toggle between pages.\n | Send long press on SETTINGS to deactivate test mode page\n | Send long press on SETTINGS to activate test mode page\n | Send short push on BC button\n | current status is off, if current status is on it toggles page.\n
+02ee66	shell_cmd_eeprom	clear | write | EEPROM | eeprom | delphi | verify | shadow |       delphi(d) [clear], (set or clear Delphi byte in eeprom)\n |  addr: EEPROM address(0-959).\n | EEPROM Error Writing.\n | write_immediate |       dump [opt] \n | EEPROM Writing Value = %d\n | EEPROM: EEPROM cmd [addr|opt] [data|length]\n |  cmd: verify(v), (verify eeprom programmed and page status)\n | EEPROM command illegal.\n | EEPROM Address+Length out of range.\n |       clear(c), (reset eeprom to rom defaults)\n |       fill [value], (fill entire eeprom with same value)\n |       read(r), write(w) or write_immediate(wi)\n |  data: 0-255\n |  length: 0-255\n | EEPROM: Default values loaded.\n | It will take a while for dirty data to be written to EEPROM.\n | physical | (Status=%d)  | EEPROM Writing Value = %d at addr %d\n | EEPROM Address out of range.\n |             opt:  shadow, dumps eeprom shadow content to UART port \n |                   physical, dumps eeprom physical content to UART port \n
+02f332	shell_cmd_rtc	write | RTC: RTC cmd [addr] [data|length]\n | RTC Writing Value = %d at addr %d\n | RTC Address out of range.\n | RTC Address+length is out of range.\n |  cmd: read(r), write(w)  .\n |  addr: RTC address (0-%d).\n |  data: 0-255\n |  length: 0-%d.\n
+02f546	shell_cmd_hwindex	HWIndex | hwindex | HWIndex: Hardware index\n | Hardware index = %d \n
+02f5e4	shell_cmd_memory	write | Memory | memory | Memory: Memory cmd addr [length|byte]\n |  length: 1-255 (when reading)\n |  byte  : 0-255 (when writing)\n | 0x%02x written to address 0x%08x.\n |  cmd:    read(r), write(w).\n |  addr:   memory address\n | alias: mem\n
+02f794	shell_cmd_setdimming	dctrl | SetDimming | setdimming | SetDimming: SetDimming [arg]\n | arg is a number between 0 and 100.\n
+02f860	shell_cmd_setcontrast	dctrl | SetContrast | setcontrast | Sets the contrast on the display.\n | SetContrast: SetContrast [arg1]\n | arg is a number between 0 and 100.\n
+02f936	shell_cmd_displaychecksum	arg4 - bottom position of area to be used in calculation.\n | Calculates the checksum for the current picture\n | on the display.\n | arg1 - left position of area to be used in calculation.\n | CalculateDisplayChecksum | calculatedisplaychecksum | CalculateDisplayChecksum: \n | alias: cdc\n | arg2 - top position of area to be used in calculation.\n | arg3 - right position of area to be used in calculation.\n | Leave arguments empty to use the complete screen area.\n
+02fb12	shell_cmd_reset	Reset | reset | cause |  cmd: wd    , Force a watch dog reset\n | Slow watchdog\n | reset: reset cmd \n | Forcing watchdog reset...\n | Illegal operation\n | Exception\n |       cause , Read the reset cause.\n | Reset cause:  | Battery low\n | System trap\n | Sleep mode\n | Watchdog\n | unknown!\n
+02fca2	shell_cmd_debugpins	SetDebugPinMask | setdebugpinmask | arg1 - debug pin group (0-3).\n | Sets the mask for the debug pins.\n | DEBUG INSTRUCTION - GROUP INVALID\n | SetDebugPinMask: SetDebugPinMask arg1 arg2\n | arg2 - decimal mask value.\n | Mask 0x%X set for debug group 0x%X\n
+02fde8	shell_cmd_rawad	dctrl | arg is the channel id (0-%d).\n | GetRawADValue | getrawadvalue | GetRawADValue: GetRawADValue [arg] \n | AD value for channel %d: %d\n | Not a valid AD channel!\n
+02fed6	shell_cmd_modulelogging	  All\n | w= %s,  | g= %s,  | v= %s,  | s= %s,  | f= %s,  | m= %s\n | warning | general | verbose | special | message | start | print | %s:\n | error |   %s\n |   message | m\n | Info Logging disabled\n | SetModuleLogging:\n | module is any of the following:\n |   none | n,\n |   function | f,\n | SetModuleLogging | setmodulelogging |  SetModuleLogging ['info on' | 'info off']\n | alias: sml\n | level is any of the following:\n |   all | a,\n |   error | e,\n |   warning | w,\n |   general | g,\n |   verbose | v,\n |   special | s,\n | Except for 'none' and 'all' the level wil be or'ed\n | with the current log level of that module.\n | Debug logging started!\n | Debug logging stopped!\n | Info Logging enabled\n |  e= %s,  | function |  SetModuleLogging ['start' | 'stop' | module | 'print'] [level]\n
+0307ba	shell_cmd_stackinfo	alias: si\n | stoplogging | StackInfo | stackinfo | to set the percentage limit for warning message\n | Argument freq must be one of the following:\n | Argument varnLimit is 1 - 100 %\n | The starlogging cmd also uses the freq argument to set how\n |  64 | 128 | 256 \n | startlogging | Not a valid value for [freq] argument!\n | Not a valid argument for stack information function!\n | StackInfo: stackinfo ['startlogging' | 'stoplogging' | 'read'] [freq] [warnLimit]\n | frequent in milliseconds the logging shall be performed and the warnLimit\n
+030986	shell_cmd_version	 SW version nbr:  0x%x\n | 8.0.0/----- | 4.2/6.0/-.- |  SW freeze date:  %s\n |  SW content nbr:  %s\n | 3333333333333333333333333 | SW version information | SW version info: ver\n | SW information: \n | 10.11.2006 |  SW compatibility nbr: %s\n |  SW ver. label:  %s\n
+030a90	shell_cmd_crashlog	clear | Fatal errors PSW: %d \n | Slow watchdog\n | Crashlog written prior to reset?: %d \n | alias: cl\n | Num. of watchdogs since DIS reprog.:  %d \n | Num. of slow wd:s since DIS reprog.:  %d \n | Except. dbg trap PSW: %d \n | Illegal operation\n | Exception\n | \nCrashlog flags:\n | Num. of except. since DIS reprog.:  %d \n | Num. of trap resets since DIS reprog.:  %d \n | Num. of illeagl ops since DIS reprog.:  %d \n | Last crash log entry (y-m-d): %d - %d - %d \n | Callt PSW:  %d \n | Callt base pointer: %d \n | Stacks not OK:  %d \n | Battery low\n | System trap\n | Crashlog | crashlog | Crashlog info: crashlog ['read' | 'clear']\n |  'read' : Presents the Crashlog information.\n |  'clear': Clears the current Crashlog information.\n | Num. of wd:s during this driving cycle:  %d \n | Num. of slow wd:s during this driving cycle: %d \n | Num. of except. resets during this driving cycle:%d \n | Num. of trap resets during this driving cycle: %d \n | Num. of illegal ops during this driving cycle: %d \n | Id of the active task before crash: %d  \n | Num. of logged err. during this driving cycle: %d \n | Interrupt PC:  %d \n | Except. interrupt PSW: %d \n | Fatal errors PC: %d \n | Except. cause reg: %d \n | Prog. status word: %d \n | Callt PC:  %d \n | Except. dbg trap PC: %d \n | Reason for DTC Ecu Malfunction:  0x%x \n | Last type of crash:  %x  | Sleep mode\n | Watchdog\n | Is slow wd reason for wd reset?: %d \n | Not a valid argument for stack information function!\n
+030fb2	shell_cmd_adconverter	adconverter | adconverter help: adconverter [battvolt]\n | alias: adc\n | where battvolt is the battery supply voltage*10 : \n | battvolt | extern 30 volt: %d.%d volt\n | Not a valid argument for adconverter information function!\n
+0310d4	shell_cmd_dbgtext	DbgText | dbgtext | uncoded | DbgText: DbgText ['off' | 'toggle_frame' | 'size' | 'uncoded]\n |  ex: dbgtext size\n |      dbgtext toggle_frame\n | Text fields are now showing size.\n |          DbgText ['font' | 'alignment']\n |  'size'        : The size of the text area set.\n |  'toggle_frame': toggle frame around the text area.\n |  'uncoded'     : remove character decoding.\n |  'alignment'   : Write default alignment.\n\n | Frames toggled.\n | Text fields default font displayed.\n | alignment |  'off'         : Turn of text debugging.\n |  'font'        : Write default font.\n | Text debugging disabled.\n | toggle_frame | Text fields are not decoded.\n | Text fields default alignment displayed.\n
+0312e8	shell_cmd_dbginfo	DbgInfo | dbginfo | DbgInfo: DbgInfo text\n |  text - memory allocation for text\n | String usage info:\n | Max segments allocated    : %d\n | Current segments allocated: %d\n | Segment Limit             : %d\n
+03141c	shell_cmd_theft	disable | enable |   enable(e)  Enable Theft Protection.\n | Theft Protection: TheftCtrl [arg]\n | TheftCtrl | theftctrl | Theft Protection is now disabled (in development mode).\n | arg can be any of the following:\n |   disable(d) Disable Theft Protection.\n | Theft Protection is now enabled.\n
+031588	shell_cmd_dbgpopup	Shows a popup for debugging purposes.\n |  on  = show popup\n | DbgPopup: DbgPopup [on/off]\n | DbgPopup | dbgpopup |  off =  remove popup\n
+03176c	shell_cmd_dbgswc	DbgSwc | dbgswc |                 ru | rl | rwu | rwd ]\n |  rwu : Right Wheel Up\n |  ru  : Right Upper Button\n |  rl  : Right Lower Button\n | DbgSwc: DbgSwc [lu | ll | lwu | lwd | lwp |\n | Simulate steering wheel button control.\n |  rwd : Right Wheel Down\n |  lu  : Left Upper Button\n |  ll  : Left Lower Button\n |  lwu : Left Wheel Up\n |  lwd : Left Wheel Down\n |  lwp : Left Wheel Push\n
+031912	shell_cmd_tasktime	%s us   | %s ms   | %s s    | profile | %-32s   | %-12s | %6d   | %s ms | clear | %s%%   | TaskTime: TaskTime [clear|'taskname'|profile]\n |  clear      : Resets the timing info.\n |  'Task name': Specific info for task.\n | Name              Time   Calls  Task%%   App%% Max Time\n | All timing information cleared!\n | TaskTime | tasktime |  No argument: Overview of all tasks.\n |  profile    : Prints profiler output |   Valid tasknames are:\n | Total Time App  : %5d s %3d ms\n | Total Time Tasks: %5d s %3d ms\n\n | %-32s        Time  Perc.   Calls    Max Time\n
+0320f4	shell_cmd_checkctrl	CANsignal = CC_ID of CAN signal (CC_ID between 1 and 46) \n | CheckCtrl | checkctrl | CheckCtrl: CheckCtrl [CANsignal: cc_id] [value]\n | value = [0/1]: 0 indicates ok and 1 indicates error \n | Simulate a CAN signal to activate/deactivate a check control popup \n
+032220	shell_cmd_powermgr	status | PowerMgr: PowerMgr status (s)\n | Prints the status of the power manager \n | PowerMgr | powermgr
+032310	shell_print_hexdump	0x%02x  |       | 0x%08x: 
+032bee	ClockDate_HandleMessage	Event Received: MSG_DCTRL_START | MSG_CD_TIMER_NOTIFICATION_FRAME_SENT received ! | Event Received: MSG_ALARM_CD_SYNC_LABEL | Event Received: MSG_CD_EEPROM_CHANGED | Event Received: Illegal event | Event Received: MSG_DCTRL_STOP | Event Received: EVENT_5MIN_TIMER_EXPIRED | Event Received: MSG_CD_GPS_TIME_RESPONSE, code=%x retrying | Event Received: MSG_CD_GPS_TIME_RECEIVED | Event Received: MSG_CD_RDS_DATA_RECEIVED
+0331e6	ClockDate_InitObject	Failed to write RTC_CD_CLOCKDATE_START in RTC during init phase | Failed to read RTC_CD_CLOCKDATE_START in RTC | Failed to read RTC_CD_RDS_FIRST_FRAME_USAGE in RTC | Failed to write RTC_CD_RDS_FIRST_FRAME_USAGE in RTC during init phase
+0334ca	ClockDate_EngineOffTimer	Engine Off Time timer started | Engine Off Time timer stopped
+0335b2	clock_send_time	Failed to write RTC_CD_CLOCKDATE_START in RTC during init phase | Clock_date: Time seems to have been delayed. sec= 0x%x, previous sec= 0x%x | Clock_date: Update of time or Date is performed: source of change: 0x%x
+033aa0	clock_load_received_gps	RTC read m_ReceivedGPS failed
+033ae0	clock_engine_off_time	Engine Off Time updated. Actual time = %d seconds
+034152	ClockDate_StateMachine	SM: Change state to STATE_WERE_NOT_SYNCHRONIZED | SM: State = STATE_WERE_NOT_SYNCHRONIZED | SM: Guard only (Ill on and GPSEnabled) conditions true! | SM: Change state to STATE_USING_RDS_OR_GPS_TIME | SM: State = STATE_USING_RDS_OR_GPS_TIME | SM: Event = EVENT_USER_TIME_CHANGED | SM: Change state to STATE_WERE_SYNCHRONIZED | SM: Event = EVENT_USER_DATE_CHANGED | SM: Event is EVENT_OFFSET_IN_EEPROM_CHANGED | SM: Event = EVENT_GPS_TIME_RECEIVED | SM: Event = EVENT_RDS_TIME_RECEIVED | SM: Guard only condition (GPS sync is off) was true | SM: State = STATE_INITIAL | SM: Event is EVENT_USER_TIME_AND_DATE_CHANGED | SM: Guard only condition (Ill is off) | SM: Event = Power On | SM: Event = EVENT_OFFSET_IN_EEPROM_CHANGED | SM: Change state to STATE_WAIT_A_WHILE_FOR_GPS | SM: Event = EVENT_USER_TIME_AND_DATE_CHANGED | SM: State is STATE_WERE_SYNCHRONIZED | SM: Event is EVENT_USER_TIME_CHANGED | SM: Event is EVENT_USER_DATE_CHANGED | SM: Guard only condition (Ill is off) was true | SM: State = STATE_WAIT_A_WHILE_FOR_GPS | SM: Don't change state | SM: Event = EVENT_5MIN_TIMER_EXPIRED | SM: Guard only condition (GPS sync is off) | Illegal State=%d | SM: Last Event=%d State Now=%d, GPSSyncEnabled=%d, RDSSyncEnabled=%d)
+034ebc	clock_rds_valid	Failed to write RTC_CD_RDS_FIRST_FRAME_USAGE in RTC | CheckIfRDSValid: Plausability check ok = %d | SM: Checking if the RDS time is valid... | CheckIfRDSValid: PI codes agree = %d | CheckIfRDSValid: diffMinutes <= acceptableDiffMinutes = %d | CheckIfRDSValid: The RDS time is... = %d
+0350f2	clock_rds_plausible	Plausability check ok = %d
+0353c4	ClockDate_DoAction	ClockDate::DoAction: Illegal action
+035a66	clock_save_received_gps	RTC write m_ReceivedGPS failed
+03658a	timers_check	OAT timer wakeup\n | ParkHeater timer wakeup\n
+0366cc	timer_set	SET Timer [Day %d | Hour %d | Minute %d | ecuId %d | timerNr %d ]
+036894	timer_delete	Could not delete timer [EcuId %d | TimerNr %d] | DELETED Timer [Day %d | Hour %d | Minute %d | ecuId %d | timerNr %d ]
+0369c6	timers_set_alarm	Setting RTC alarm [Day %d | Hour %d | Min %d | Sec %d]
+036abc	timers_execute	Execute: Could not delete timer | CD: Sending MSG_CD_TIMER_NOTIFICATION [day | %d]!\n
+03718c	timers_load	CD ReadTimers: Faulty timerNumber in RTC
+038da4	LongText_copy_blocks	CPool: Unable to allocate pool element. (elementsize=%d, nrElements=%d)
+038f00	LongText_alloc	CPool: Unable to allocate pool element. (elementsize=%d, nrElements=%d)
+039632	alarm_register	Alarm %s already registered for task %d | No free alarm slots!\n
+0398d2	SubscribeMessage	No free entry! Unable to subscribe to message!\n | SubscribeMessage() failed!\n | Out of message entries for message %s in slot %d
+039a90	cs_call_subscribers	Sending msg: '%s'. | No subscribers for message %0x%x!\n
+039be2	cs_post_message	Task %d, Receiver Task %d | Posting msg: '%s'. | Message to long: %0x%x!\n | No free message buffers for message %s!\n | Failed to call OS_Send_Message() Msg = %s\n | No subscribers for message %0x%x!\n
+03a01e	alarm_set	No alarm for this task defined for alarmID %0x%x!\n | No free buffer position! | Failed to call OS_Send_Message()
+03a23e	alarm_cancel	No free buffer position!\n | Failed to call OS_Send_Message()\n | No alarm for this task defined for alarmID %0x%x!\n
+03b6a8	StackSup_Init	Starting Stack supervision\n | stackLog
+03b7b4	StackSup_Print	Stack usage in percent for all tasks.\n | all time high = %d%% ;  | \nTask: %d  :  | last read usage value = %d%%
+03b86c	StackSup_MeasureAll	Stack number %d uses %d%% of its stack and the limit of %d%%\n | Stack number %d is raised its all time high value to %d%%\n
+03bbe6	Dah_OnMessage	Unrecognised message 0x%x!\n | Display Priority Request\n
+03c5b4	CPriorityHandling_HandleRequest	Unknown RR-Type: %d, reject request | DAH_DISP_PRIO_REQ_RRTYPE_DELETE_MDRT: FU: %d Priority:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_DELETE_ALL_MDRT: FU: %d Priority:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_DELETE_PDRT: FU: %d Priority:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_DELETE_ALL_PDRT: FU: %d Priority:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_ADD_MDRT: FU: %d Priority:%d Src:0x%x Attrib:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_ADD_MDRT_AND_CLEAN: FU: %d Priority:%d Src:0x%x Attrib:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_CHANGE_MDRT: FU: %d Priority:%d Priority Old:%d Src:0x%x Attrib:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_CHANGE_MDRT_AND_CLEAN: FU: %d Priority:%d Priority Old:%d Src:0x%x Attrib:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_ADD_PDRT: FU: %d Priority:%d Src:0x%x Attrib:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_ADD_PDRT_AND_CLEAN: FU: %d Priority:%d Src:0x%x Attrib:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_CHANGE_PDRT: FU: %d Priority:%d Priority Old:%d Src:0x%x Attrib:%d\n | DAH_DISP_PRIO_REQ_RRTYPE_CHANGE_PDRT_AND_CLEAN: FU: %d Priority:%d Priority Old:%d Src:0x%x Attrib:%d\n
+03cb7e	CPriorityHandling_SendDisplayPriorityResponse	FU: %d\n | priorityInformationNew: %d\n | grantType:%d\n | refusalReason:%d\n | CPriorityHandling::SendDisplayPriorityResponse:\n | rrType:%d\n | priorityInformationOld:%d\n
+03ccb6	CPriorityHandling_SendDisplayPriorityState	CPriorityHandling::SendDisplayPriorityState+++\n | Time elapsed(ms)::::%d.%d\n | Prio state msg  (0x%02x,0x%02x,0x%02x,0x%02x,0x%02x,0x%02x)\n | CPriorityHandling::SendDisplayPriorityState----\n
+03d02e	CPriorityHandling_RemoveEcu	CPriorityHandling::RemoveEcu: 0x%x\n | CPriorityHandling::RemoveEcu: 0x%x!!!\n
+03d102	CPriorityHandling_MainTimeout	New M-CDO CM/CP timeout, remove M-CDO\n
+03d146	CPriorityHandling_PopupTimeout	New P-CDO CPS timeout, remove P-CDO\n
+03d276	KeyGroupCtrl_Calculate	CalculateState:Request KeyGroup_2 (RCT) | CalculateState:Release IDX_KEYGROUP_0 (ECC) | CalculateState:Request IDX_KEYGROUP_0 (ECC) | CalculateState:Transfer KeyGroup_2 (RCT)
+03d432	KeyGroupCtrl_OnGrant	false | Requesting IDX_KEYGROUP_0 (ECC) again (%d retries left) | HandleKeyGroupMessage:KeyGroup_0 GROUPSTATE_ACTIVE | HandleKeyGroupMessage:Got refusal for key group 0 transfer, going to inactive state | HandleKeyGroupMessage:Receiving grant for obsolete (old) transfer or got unexpected extra grant. Releasing key group | Failed requesting IDX_KEYGROUP_0 (ECC) (no tries left). Resetting state | HandleKeyGroupMessage:KeyGroup_2 GROUPSTATE_INACTIVE (Grant = %s) | HandleKeyGroupMessage:Key_Group_2: Receiving grant for obsolete (old) transfer or got unexpected extra grant.
+03d5f2	KeyGroupCtrl_OnTransferAnswer	CalculateState:Release IDX_KEYGROUP_0 (ECC) | HandleKeyGroupMessage:KeyGroup_2 GROUPSTATE_ACTIVE | HandleKeyGroupMessage:Got refusal for key group 2 transfer, going to inactive state | HandleKeyGroupMessage:Got refusal for obsolete (old) transfer (key group 2) or got unexpected extra grant. Staying in current state
+03d6ea	KeyGroupCtrl_OnTransfer	HandleKeyGroupMessage:Incoming key group transfer, KeyGroup_2 GROUPSTATE_INACTIVE
+03d738	ApplyEhuRotaryState	false | ApplyEhuRotaryState() : Ignore EHU key events = %s
+03e0fe	CPriorityTable_Age	The new scheduled priority=%d is not found
+03e340	CPriorityTable_Log	%d %d %d 0x%x | %s%d %d %d %d %d; | Time elapsed(ms)::::%d.%d\n | =======================%s======================= | Prio FU   Ecu Attributes | ==================================================
+0423a4	DisplayCtrl_Start	Initial Board temp: %d\n | Initial LCD temp: %d\n
+04264a	DisplayCtrl_OnMessage	GID user contrast offset changed | Dimming:Incoming;%d;NominalOut;%d;CurrentOut;%d; | Stopping execution of Display Control - resetting entire DCTRL module
+042aa0	DisplayCtrl_OnSensorUpdate	UNKNOWN Temperature sensor status flags | Short to plus indicated | Unknown update type | BOARD sensor status flags | Above range indicated | Below range indicated | Short to ground indicated | Flags update for unknown sensor; using LCD_MASTER as default | LCD_MASTER sensor status flags
+042eea	DisplayCtrl_Init	Reading Global Flags from EEPROM failed | Reading LCD Master temp from EEPROM failed - using default %d | CDisplayControl Init() is called | EEPROM read failed, using default offset for Temp_diff LED
+043df0	eeprom_consistency_check	ConsistencyCheck failed: %d < %d at EEPROM address 0x%x, parameter %d | ConsistencyCheck failed: %d > %d at EEPROM address 0x%x, parameter %d
+043f98	DisplayCtrl_LogTemps	Temperatures @;%d:%d:%d; LCD_TEMP;%d; Temp_Board;%d; TLCD_Average;%d; TLCD_Corrected;%d\n | Temperatures @;%d:%d:%d; Temp_Board;%d; TLCD_Average;%d; TLCD_Corrected;%d\n
+0442f2	CidDimming_Init	TDimLimit1[%d]: %d | CCidDimming: Error reading customer part of EEPROM, locking PWM signal to 75% | CCidDimming: FATAL ERROR!!! Could not load default EEPROM values! | CCidDimming: FATAL ERROR!!! Could not load default value for prod factor! | CCidDimming: Delphi EEPROM read error (eepromResult: %d, Consistency: %d), loading default values | CCidDimming: FATAL ERROR!!! Could not load low temp LUT default values!
+045c9c	CidDimming_Log	CidDimming: CtrlActivity:%d;BasePwm;%d;PwmWithBoost;%d;
+046086	TempSensor_Update	CTempSensor: Unknown sensor state %d (AD channel %d) | CTempSensor object not initialised | CTempSensor: AD value %d (channel %d) invalid at startup, entering INVALID state immediately | CTempSensor: AD value %d invalid, freezing old AD value %d (AD channel %d) for max 8 seconds | CTempSensor: AD value %d valid for 4 seconds (AD channel %d) - releasing frozen value | CTempSensor: Timeout for frozen AD value %d - entering INVALID state (AD channel %d) | CTempSensor: AD value %d valid for 4 seconds (AD channel %d) - leaving INVALID state
+046360	TempSensor_GetFlags	CTempSensor object not initialised
+046530	CidBrightness_Init	Cid Brightness: Using default values since EEPROM read failed
+046854	BoardTempSensor_Update	GidBoardTempCalc: Unknown state for AD value: %d | CGidBoardTempCalc not initialised!
+0469c8	CGidBoardTempCalc_GetTemp	CGidBoardTempCalc::GetTemp called with wrong sensor type %d | CGidBoardTempCalc not initialised!
+046a3e	BoardTempSensor_RatioToResistance	Can't calculate Board (LED) temperature since division by 0
+046ade	CGidBoardTempCalc_CalcNtcResistance	CGidBoardTempCalc::CalcNtcResistance: sensor value == 0; using default
+046b7c	CGidBoardTempCalc_CalcTemp	CGidBoardTempCalc::CalcTemp: Resistance outside table; using default temp
+046f84	BoardTempCalc_Update	GidBoardTempCalc: Unknown state for AD value: %d | CCidBoardTempCalc not initialised!
+0470bc	BoardTempCalc_RatioToResistance	Can't calculate Board (LED) temperature since division by 0
+0472a0	CidLcdTempCalc_Update	CidLcdTempCalc: Unknown state for AD value: %d | CCidLcdTempCalc object not initialised
+0473ba	CidLcdTempCalc_GetTemp	CCidLcdTempCalc object not initialised
+047402	CidLcdTempCalc_RatioToTemp	Error in LCD Temp calculation
+0474ec	CidLcdTempCalc_Lookup	Quotient is outside valid interval
+047794	CidHeaterControl_Step	Unknown CID Heater Controller state | CidHeaterControl: Entering BOOST_ACTIVE phase | CidHeaterControl: Entering INACTIVE phase | CidHeaterControl: Entering MAX_DIMMING phase | CidHeaterControl: Entering BOOST_DECLINE phase | CidHeaterControl: Entering END phase | CidHeaterControl: DimmingLevel < 100%, entering BOOST_DECLINE phase
+047b64	CidHeaterControl_Init	CidHeaterControl: Initializing, entering INACTIVE phase
+047bac	CidHeaterControl_Log	CidHeaterControl: @%d;State;%d;CurrentDimmingLvl;%d;tDimLimit1;%d;BoostFactor;%d;Gradient(x100);%d;m_endBoostFactor;%d;Timestamp;%d;TLCDCorrected;%d;
+04a7e6	CCtrl_Select	Trying to select a non selectable control
+04bbbe	CCtrlPanel_WriteItems	CCtrlPanel::WriteItems - Control %d dropped since not enough WOD data
+04c052	CCtrlPanel_OnKey	Unknown KeyCode = 0x%x
+04c2f0	CCtrlPanel_SetCursor	WOD frame Change Page or Change Menu is not allowed to use cursor position 'Leave cursor were it is' | WOD frame with Cursorpositon 0x%X is not ok when control panel has been configured with 'RETURN' switched off | WOD frame with Cursorpositon 0x%X is not ok when page control panel has been configured with 'MAIN' switched off
+04c42c	CCtrlPanel_BuildItemsFromTemplate	CCtrlPanel::BuildItemsFromTemplate - Control %d could not be created, item type: %d.
+04d624	CMainMenu_ShowPageOfItem	No Menu item is selectable!
+04d8bc	Key_ToCode	Unknown key %d
+04e268	CDisplayManager_CopyPicturesToRam	Copy %d bytes from 0x%x to 0x%x | About to copy to RAM
+04e7d2	CDisplayManager_SetVariant	Siemens EHU4 present: Changing REG_EXT_CVC_PH_SHFT to 0x%x | Error reading EEPROM_FPGA_EXT_CSYNC_PHASE_SHIFT_SIEMENS_EHU4 from EEPROM - setting default value
+04e85e	CDisplayManager_Init	Template database is not compatible with application.
+04ed4c	CDisplayManager_DeletePopupInfoString	CDisplayManager::DeletePopupInfoString: Unknown popup infostring type %d
+04efa2	CDisplayManager_NewPopupInfoString	CDisplayManager::NewPopupInfoString: Unknown popup infostring type %d
+04f33a	DispMgr_MessageHandler	Copy post processing completed. | PostMessage MSG_CGI_BUFFER_CONSUMED failed! | MSG_DISP_MGR_TEST_PICTURE_REMOVE! | Paint screen black !\n | Copy completed | Checksum: 0x%X\n | DispMgr_MessageHandler: MSG_PM_HMI_ACTIVE_CHANGED received hmi_active=%d ecuId: 0x%x | DispMgr_MessageHandler: MSG_ECU_MISSING or MSG_ECU_REINIT_REQUEST_RCVD received ecuId: 0x%x
+04fc3e	NaviPict_OnTimeout	OnNaviPictTimerTimeout
+04fd54	WOD_HandleStatic	WOD message SINFOSTR was incorrect formatted | WOD message DINFOSTR was incorrect formatted | WOD message with WOD Sub type (0x%x) is not recognised | Dropped WOD message (0x%x) due to incorrect size NrOfCmdSpecificBytes: %d (>=4), Size: %d, Required size: %d | Dropped WOD message (0x%x) due to incorrect size, Size: %d, At least %d bytes is needed
+050538	InfoText_IsFixedUnit	DeleteFUInfostring: Deleting m_pool40[%d] | DeleteFUInfostring: Deleting m_pool80[%d] | DeleteFUInfostring: ecuid=0x%x  fuInEcuMask=0x%x | DeleteFUInfostring: Deleting m_poolPopup40[%d]
+0507b6	InfoTexts_CheckAge	Timeout: Deleting static infostring. FU = %d, TYPE = %d | Timeout: Deleting static infostring. FU = %d, TYPE = %d, ActiveFUs = 0x%x, TimeDiff = %d
+050d3e	WOD_DeleteInfoTexts	Infostring type (0x%x) not valid for this FU (0x%x) | Illegal infostring type: 0x%x
+050e7e	WOD_SetInfoTexts	Infostring type (0x%x) not valid for this FU (0x%x) | Infostring length field is beyond WODData end | Infostring exceeds WODData length | Illegal infostring type: 0x%x | Illegal length (%d) for infostring type: 0x%x length truncated to (%d)
+051fe6	ListRange_Extend	List cache alloc lower: nrItems=%d, lowerBound=%d\n | List cache alloc upper: nrItems=%d, upperBound=%d\n
+052c5c	CScrollBar_SetPos	Warning lastPos = 0 \n
+053368	CList_RequestEntries	SendListEntriesRequired() startpos=%d, nrItems=%d\n
+053418	CList_RequestAgain	ResendListEntriesRequired()\n
+053502	CList_OnRequestTimeout	OnDatasetTimeout()\n
+05364c	CList_OnRestTimer	OnRestoverTimeout()\n
+053a74	CList_Refresh	List item not in cache: pos: %d\n
+053ce4	CList_HandleTemplate	HandleTemplate()\n
+053ff2	CList_HandleWod	HandleWod()\n | HandleWod() - attribute update only\n
+0545f6	CList_HandleData	%s: startpos=%d, nrItems=%d\n | LIST_DELTA_UPDATE | InitCache()\n | DATASET/DELTA_UPDATE | LIST_DATASET | Skipping erroneus list data (wrong start index %d) | Drop frame\n | DAH_WODTYPE_LIST_PREVIEW_DATASET\n | DAH_WODTYPE_LIST_FULL_UPDATE\n
+0549ca	List_HandleUpdateWod	HandleListUpdateWOD() controlID=%x\n
+054b26	CList_Create	LIST Create()\n
+054e9c	CList_Release	List Delete()\n
+055d1e	CMenuCtrlPanel_Select	CMenuCtrlPanel::Select - Active Ctrl Panel: %d, Cursor at %d
+055e08	CMenuCtrlPanel_HandleWOD	CMenuCtrlPanel::HandleWOD - Menu Template id 0x04%x | CMenuCtrlPanel::HandleWOD - Cursor at %d | CMenuCtrlPanel::HandleWOD - Menu Layout 0x04%x, menuLevelVisibility: %d
+056938	CNaviPictogram_Draw	CNaviPictogram::DrawNaviPict bitmap or position not found
+056b0a	CNaviPictogram_HandleSTA	CNaviPictogram::HandleSTA STA bitmap Not found ID(%d) | CNaviPictogram::HandleSTA: STA not applicable in Main Page | CNaviPictogram::HandleSTA: STA not applicable in With Current FTA | CNaviPictogram::HandleSTA STA bitmap Cordinates Not found StaId(%d)
+056c06	CNaviPictogram_DynamicBar	CNaviPictogram::HandleDynamicBargraph: RU Display will display an empty bargraph
+056d38	CNaviPictogram_HandleBargraph	CNaviPictogram::HandleBargraph: BGF not applicable in Main Page | CNaviPictogram::HandleBargraph FTA bitmap could not be printed with a Bargraph | CNaviPictogram::HandleBargraph: RU Display will not display a bargraph: SPARE value
+056e0e	CNaviPictogram_SideStreets	CNaviPictogram::HandleSideStreet: Side Roads not applicable in Main Page | CNaviPictogram::HandleSideStreet FTA bitmap could not be printed Side Roads
+056f12	CNaviPictogram_OrientationBars	CNaviPictogram::HandleOrientationBars: Orientation Bars not applicable in Main Page | CNaviPictogram::HandleOrientationBars FTA bitmap could not be printed Orientation bars
+0571b6	CNaviPictogram_OnPaint	CNaviPictogram::OnPaint FTA bitmap Cordinates Not found FtaId(%d)
+057abc	CPageCtrlPanel_HandleWOD	CPageCtrlPanel::HandleWOD - Template 0x%x requested | Template %x not found | CPageCtrlPanel::HandleWOD - Cursor at %d | Dropped WOD message (0x%x) due to too small (%d), Required size at least: %d
+0584d8	CPopupCtrlPanel_HandleWOD	Template %x not found | CPopupCtrlPanel::HandleWOD - Cursor at %d | CPopupCtrlPanel::HandleWOD - Template 0x%x requested | Dropped WOD message (0x%x) due to too small (%d), Required size at least: %d
+058ba6	CPopupInfoStringPanel_HandleWOD	CPopupInfoStringPanel::HandleWOD - Control %d not identified. | CPageCtrlPanel::HandleWOD - Control %d could not be created.
+05a8b6	CScale_SendDisplayResponse	CScale::SendDisplayResponse (rrType=0x%x, currentValue=0x%x)
+05b170	CScale_HandleWOD	CScale::HandleWOD(wodDataSize=0x%x, wodType=0x%x) | CScale::HandleWOD frame contained invalid data length when UpdateCurrentValue bit is set: %d
+05b34e	CGraphicalScale_HandleWOD	CGraphicalScale::HandleWOD frame contained invalid text data lengths. %d, %d, %d
+05ddb0	CTestScreen_OnPaint	CTestScreen::SetScreen was called with parameter screen %x, out of bounds. Screentype: %x | CTestScreen::SetScreen was called with parameter screenType %x, out of bounds.
+05e764	CTestScreen_SetScreen	CTestScreen::SetScreen called with parameter screen out of bounds. Screentype: %x
+05f5b0	CItem_HandleWod	Copied %d unicode characters for Text Item | WOD frame for Text Item with %d unicode characters was to small, %d remaining
+06162a	CCGIStore_StoreBuffer	StoreBuffer() idx: %d
+0616da	CListWindow_HandlePictures	New CGI Object: idx = %d
+0617ee	CListWindow_Configure	Nr Partitions %d
+061968	CListWindow_HandleWod	Size of graphic objects: %d | Gfx obj: [idx=%d, obj=%d, x=%d, y=%d, w=%d, h=%d]
+062ace	CCursorPosition_SetFocus	CTypewriter::CCursorPosition::SetFocus(%d) (LENS_CONTROL, char(0x%x))
+062d88	CTypewriter_SendDisplayResponse	CTypewriter::SendDisplayResponse (rrType=0x%x, unicodeValue=0x%x, fieldType=0x%x)
+0636d6	CTypewriter_HandleTemplate	CTypewriter::HandleTemplate - Control %d could not be created.
+0638ac	CTypewriter_HandleWOD	CTypewriter::HandleWOD(wodDataSize=0x%x, wodType=0x%x) | CTypewriter::HandleWOD message WP contained invalid control id (0x%X) | CTypewriter::HandleWOD message CP contained invalid value (0x%X) for Control Part Selection | CTypewriter::HandleWOD frame for Typewriter contained invalid data length (%d-minimum %d) or string length %d - %d bytes remaining in WOD frame | CTypewriter::HandleWOD Using default Function Control text for Typewriter | CTypewriter::HandleWOD TIA bit 'Function Control' indicates default string but string length = %d
+063b12	CTypewriter_ScrollLeft	CTypewriter::ScrollLeft (m_cursorPosValid=%d, m_cursorPos=%d)
+063b98	CTypewriter_ScrollRight	CTypewriter::ScrollRight (m_cursorPosValid=%d, m_cursorPos=%d)
+063c08	CTypewriter_HandleSetToken	CTypewriter::HandleSetTypewriterTokenWODLocal message SetTypewriterToken had invalid data size (%d) | CTypewriter::HandleSetTypewriterTokenWODLocal(wodDataSize=0x%x, wodType=0x%x) | CTypewriter::HandleSetTypewriterTokenWODLocal message SetTypewriterToken had incorrect data size (%d) | CTypewriter::HandleSetTypewriterTokenWODLocal message SetTypewriterToken had incorrect validity length (%d) | CTypewriter::HandleSetTypewriterTokenWODLocal message SetTypewriterToken had invalid length of validity bit field (%d)
+064114	CTypewriter_OnKillFocus	CTypewriter::OnKillFocus()
+06415c	CTypewriter_OnSetFocus	CTypewriter::OnSetFocus()
+0646ba	CTypewriter_Find	CTypewriter::GetTypewriter(0x%x)==null.   s_singleton.ControlId 0x%x,s_singleton.m_nOfControls %x
+064c1c	Wod_PageRequestTimeout	Page corresponding to menu item 0x%x skipped | Page corresponding to menu item 0x%x required for %d times but not received from FU 0x%x
+064d82	Wod_Dispatch	WOD message CM was dropped, Src FU (%d) is not CDO (%d) | WOD message CPS was incorrect formatted | WOD message WPS was incorrect formatted | WOD message DAH_WODTYPE_LIST* was incorrectly formatted | WOD message CM was dropped, CP following CM was incorrect | Building a page that is already built | CP contains invalid [Corresponding item in menu] value (0x%x) | WP contains invalid [Corresponding item in menu] value (0x%x) | DAH_WODTYPE_CPS parsed OK | DAH_WODTYPE_WPS parsed OK | SET_TYPEWRITER_TOKEN popup focus restored | DAH_WODTYPE_CM parsed OK | WOD message CM was incorrect formatted | DAH_WODTYPE_WM parsed OK | WOD message WM was incorrect formatted | DAH_WODTYPE_CP parsed OK | WOD message CP was incorrect formatted | DAH_WODTYPE_WP parsed OK | WOD message WP was incorrect formatted | WP: Page has not been built. | WOD message CPS was dropped, Src FU (%d) is not PCDO (%d). | WPS: Popup has not been built. | DAH_WODTYPE_CONFIGURATOR parsed OK | WOD message CONFIGURATOR was incorrect formatted | WOD_CONFIGURATOR: Page has not been built. | WOD_CONFIGURATOR: Couldn't find active page. | WOD message with WOD Sub type (0x%x) is not recognised | Dropped WOD message (0x%x) due to incorrect NrOfCmdSpecificBytes: %d (>=%d) | WOD message WM was dropped, Src FU (%d) is not CDO (%d) or menu ID incorrect (menu ID = %u). | WOD message CP was dropped, Src FU (%d) is not CDO (%d) or menu ID incorrect (menu ID = %u). | WOD message WP was dropped, Src FU (%d) is not CDO (%d) or menu ID incorrect (menu ID = %u). | WOD message DAH_WODTYPE_LIST* not sent from display owner. Dropped! | WOD message DAH_WODTYPE_SET_TYPEWRITER_TOKEN was incorrectly formatted | Dropped WOD message (0x%x) due to incorrect size NrOfCmdSpecificBytes: %d (>=4), Size: %d, Required size: %d | Dropped WOD message (0x%x) due to incorrect size, Size: %d, At least %d bytes is needed
+0659ec	Wod_HandleTransfer	DAH_WOD_IND with no data (len = %d)!\n | Uncorrect formatted WOD frame with Sub type 0x%x at position %d in WOD-frame!\n
+068ba4	eeprom_on_message	Error saving page=%d. try again..\n | Saved ok! page=%d (not dirty now)\n | MSG_EEPROM_FLUSH is performed..! \n | Write DelphiArea byte failed! Try again..\n | MSG_PM_LOW_BATTERY received, set timer MSG_ALARM_0 for 95 ms! | Error saving page=%d. Give up! (defect page)\n | MSG_ALARM_0 received, 95 ms timed out!
+06931a	eeprom_write_defaults	WriteDefaultValues: Writing default values to EEPROM
+0694c4	eeprom_reload	IRAM checksum=%x \n
+069b98	eeprom_report_checksum	EEPROM : Defect or checksum error (page=%d)\n | Delphi area not programmed\n
+069c60	eeprom_report_areas	Opel and/or Delphi area is Not programmed\n
+06a048	eeprom_write_next	EEPROM : eepromCheckDirtyAndWrite() Writing values to physical EEPROM because page %d is dirty\n | EEPROM : eepromCheckDirtyAndWrite() finished no dirty pages left. Time = %d ms and %d us\n
+06a414	eeprom_fill_defaults	IRAM checksum=%x \n
+06ac12	eeprom_dump	sml all off | sml info on | sml info off | sml error on | EEPROM does not go to idle before timeout is reached. Aborting the attempt\n
+06ad62	eeprom_print_state	Opel Area Programmed OK %#.02x[%#.02x] | sml all off | %.02d       %d          %d      %d | sml info on | Delphi Area Programmed OK %#.02x[%#.02x] | Eeprom mem map version OK %#.02x[%#.02x] | IRAM checksum OK %#.02x[%#.02x]\n | sml info off | Delphi Area Programmed NOK %#.02x[%#.02x] | Opel Area Programmed NOK %#.02x[%#.02x] | Eeprom mem map version NOK %#.02x[%#.02x] | IRAM checksum NOK %#.02x[%#.02x]\n | \nPage dirty chksum_nok defect | sml error on
+06afb6	eeprom_print_line	%02x  | 0x%03x: 
+06b0b4	eeprom_fill_chip	EEPROM does not go to idle before timeout is reached. Aborting the attempt\n
+06b178	ft_on_message	Postmessage MSG_FT_EEPROM_WRITE_NOT_FINISHED failed | WRITE_DATA write:  %d %d 0x%x 0x%x 0x%x 0x%x\n
+06b618	ft_read_chip	REQUEST_DATA read: %d %d 0x%x 0x%x 0x%x 0x%x\n | REQUEST_DATA: 0x%x 0x%x\n | REQUEST_DATA: %d %d\n | REQUEST_DATA read FAILED : 0x%x %d %d 0x%x 0x%x 0x%x 0x%x\n
+06b9f0	ft_write_chip	Postmessage MSG_FT_EEPROM_WRITE_NOT_FINISHED failed | REQUEST_DATA write FAILED : 0x%x %d %d 0x%x 0x%x 0x%x 0x%x\n | WRITE_DATA: 0x%x 0x%x\n | WRITE_DATA: %d %d\n
+06caf4	furucomm_direct	ProcessFuDataExchange returns: %d | Furucomm MsgHandler. Buffer released. bufferHandle: %x | ProcessFuDataExchangeExternalEcu returns: %d
+06cf9a	FuRuCom_ResetBuffer	ResetBufferHandle. bufferHandle: %x
+06d014	FuRuCom_LogOutOfBuffers	***************************\n | Out of vacant buffers!!!!!!\n | Buffer%x owned by %d allocated at %ld\n
+06d0e0	FuRuCom_GetBuffer	FURUCOM_GetBuffer. No buffers available! | FURUCOM_GetBuffer. Returned bufferHandle: %x
+06d158	FuRuCom_ReleaseBuffer	FURUCOM_ReleaseBuffer. Released bufferHandle: %x
+06d1d6	FuRuCom_AllocBuffer	Number of allocated buffers (high score!): %d
+06d40c	FuRuCom_OnNodeFrame	Unknown src address %x
+06d5e0	FuRuCom_ForwardWod	ProcessWodInd: CS_PostMessage returns false\n
+06d646	FuRuCom_SendDisplayResponse	Dropped display response. Timeout on confirmation.\n | Local FU id 0x%x not known by COMMSERVICE (no CS_ID)\n | Node id not found in FURUCOM_Fu2Node mapping\n | FU was not found in the addresstable\n | Dropped display response. Out of buffers.\n
+06d9f0	FuRuCom_OnTpWod	FURUCOM_WodIndicationHandler: CS_PostMessage returns false\n
+06daf8	FuRuCom_SendQueuedResponse	Unknown node ID\n
+06eccc	CAverageSpeed_DpidRequest	AS: Unknown DPID id!\n
+06ef44	CAverageSpeed_ReadSnapshotValues	RTC read trip time failed | RTC read trip dist. failed
+06efcc	CAverageSpeed_WriteSnapshotValues	RTC write trip dist. failed | RTC write trip time failed
+06f154	CBcFunction_UpdateErrorDisplayable	Unknown 'ErrorDisplayable' state
+06f20a	CBcFunction_Execute	Unknown execution state | BC function not initialised | Unknown EEPROM status code
+06f572	CBcFunction_GetIgnition	Power mode change: %d -> %d | Error receiving SysPowerMode
+06f738	CBcFunction_GetValue	Unknown state
+06f81e	CBcFunction_SetState	Changing state: %d -> %d
+06f870	CBcFunction_Log	Time: %d:%d:%d BCFunc: %d BCId: %d Msg: %s\n | Log level unknown. Msg: %s\n
+06fa2e	CBoardComputer_GetValue	Unknown BC Function!
+06fea4	CRollingCounter_OnFrame	Unknown reset occurred state!
+071a5c	FuBC_on_message	FUBC:Unknown message ID!\n | FUBC:FU_BC_MessageHandler (REQ_FU_FUNCTIONALITY): RequestDataExchange failed\n | FUBC:FU_BC_MessageHandler (REQ_FOR_DATA_STOP_CONT): RequestDataExchange failed\n | FUBC:FU_BC_MessageHandler (REQ_FOR_DATA_CHECK): RequestDataExchange failed\n
+072454	FuBC_OnMainDisplayState	MainCDO | Display Priority State received: is %s\n | NOT MainCDO
+072540	FuBC_OnPopupDisplayState	Display Priority State received: is %s, PDRTprio = %d.\n | PopupCDO | NOT PopupCDO
+0725d0	FuBC_ShowScreen	Could not build screen\n
+072690	FuBC_ShowPopup	Could not build popup\n
+0726f8	FuBC_on_bc_button	Activate FU BC - Test mode %s\n | Normal view | Heater | Dimming | CLOCK
+072878	FuBC_OnKey	BC Button press, request display if not already CDO\n
+0729b6	FuBC_OnDataExchange	Could not RequestDataExchange\n | FUBC:OnDataExchange (REQ_FOR_DATA_START_CONT): RequestDataExchange failed\n
+072e74	FuBC_request_main_page	Could not RequestDataExchange(FURUCOM_FU_AUDIO,...)\n
+072f04	FuBC_GetValue	Invalid BoardComputer pointer\n
+072f76	FuBC_GetFunction	Invalid BoardComputer Id\n
+072ff4	FuBC_IsBcEnabled	EEPROM read failed\n
+073050	dpid_0B	EEPROM read failed for DPID 0C\n
+07337c	FuBC_execute	BC:Can't execute instantaneous consumption, pointer is null | %d:%d:%d Range status %s:%d | BC:Can't execute BC1, pointer is null | BC:Can't execute BC2, pointer is null | BC:Can't execute outside air temperature, pointer is null
+073634	FuBC_update_screen	BC:No buffer available from FURUCOM!
+073a0e	CTripDistance_StartAccumulate	%d.%d
+073a8a	CTripDistance_CalculateFunction	%d.%d
+073b68	CTripDistance_ReadSnapshotValues	RTC read tripDist_500 failed | RTC read tripDist_reset failed
+073bf0	CTripDistance_WriteSnapshotValues	RTC write tripDist_reset failed | RTC write tripDist_500 failed
+073dd2	CTripDistance_DpidRequest	TD: Unknown DPID id!\n
+074170	CParkHeaterCounter_GetDelta	Unknown ParkHeater state!
+0742f8	IC_RestartCalculation	IC::RestartCalculation()+++\n | IC::RestartCalculation()---\n
+07436e	IC_CalculateFunctionValue	IC::CalculateFunctionValue()+++\n | IC::CalculateFunctionValue()---\n
+074554	IC_GetDistAvgConsumption	IC::GetDistAvgConsumption consumption = %d distance = %d
+074612	IC_GetConfigData	IC::GetConfigData()+++---\n
+07463c	IC_DpidRequest	IC::DpidRequest()+++\n | IC: Unknown DPID id!\n | IC::DpidRequest()---\n
+0747fc	IC_PrintValueString	FALSE | %d.%d | IC:%d.%d  %s\n | IC:FuelCutOff:%s\n | IC::PrintValueString()+++\n
+074932	IC_CalculateFunction	IC::CalculateFunction()+++\n | IC::CalculateFunction()---\n
+0749bc	IC_Store	IC::Store()+++\n | IC::Store()---\n
+074ad4	IC_SetMyState	IC::TIME_CONSUMPTION->DIST_CONSUMPTION\n | IC::DIST_CONSUMPTION->TIME_CONSUMPTION\n | IC::SetMyState()+++\n | IC::SetMyState()---\n
+074b84	IC_IsDieselParticleActiveOrNot	FALSE | IC::IsDieselParticleActiveOrNot()+++\n | IC::IsDieselParticleActiveOrNot()---\n | IC::IsDieselParticleActiveOrNot() returned %s\n
+074bfe	IC_GetInputSignalsOk	IC::GetInputSignalsOk()+++\n | IC::GetInputSignalsOk()---\n
+074cc0	IC_LimitValue	Consumption truncated for maximum display value | Consumption truncated for minimum display value | Consumption truncated for FuelCutOff or EngineOff
+074e88	OAT_StartAccumulate	OAT: cold or off sensing isCold:%i nPassiveCalc:%i chkSumR:%x chkSumC:%x\n | OAT: warm startup isCold:%i nPassiveCalc:%i iflag:%i oat8:%i chksum:%x\n
+074fca	OAT_HandleSetSnoozeResponse	OAT: HandleSetSnoozeResponse: alarmId %i\n
+07502a	COutsideAirTemperature_HandleTimerNotification	OAT: HandleTimerNotification nPassiveCalc: %i alarmActive: %i\n | COutsideAirTemperature::HandleTimerNotification CS_PostMessage failed
+075104	COutsideAirTemperature_MSG_CD_DELETE_TIMER	OAT: SetIllumination: %i | COutsideAirTemperature::MSG_CD_DELETE_TIMER CS_PostMessage failed
+0751a2	OAT_SetVnClimate	OAT: SetVnClimate: %i
+0751e8	OAT_Execute	Unknown execution state | BC function not initialised | Unknown EEPROM status code
+0755be	OAT_RestartCalculation	OAT::RestartCalculation()+++\n | OAT::RestartCalculation()---\n
+07562e	OAT_CalculateFunctionValue	OAT::CalculateFunctionValue()+++\n | OAT::CalculateFunctionValue()---\n | OAT calc fcn val: in %i\n
+07589c	OAT_DpidRequest	OAT::DpidRequest()+++\n | OAT::DpidRequest()---\n
+075a52	OAT_PrintValueString	OAT::PrintValueString()+++\n | OAT::PrintValueString()---\n | Unknown OAT value state.
+075b36	OAT_FormatTemperature	-%1d.%01d%c | %2d.%01d%c
+075cd0	OAT_CalculateFunction	OAT::CalculateFunction()+++\n | OAT::CalculateFunction()---\n
+075d2e	OAT_ReadSnapshotValues	RTC read m_oatNumPassiveCalc failed | OAT::ReadSnapshotValues()+++\n | RTC read m_oatDisplayedOutsideTemp failed | RTC read m_alarmId failed | OAT::ReadSnapshotValues()---\n | RTC read m_oatEngineTempState failed | RTC read m_oatInvalidFlag failed | RTC read m_checkSum failed | acdefg | cdefg
+075e5e	OAT_WriteSnapshotValues	RTC write m_oatEngineTempState failed | RTC write m_oatInvalidFlag failed | RTC write checksum failed | OAT::WriteSnapshotValues()+++\n | RTC write m_oatDisplayedOutsideTemp failed | RTC write m_oatNumPassiveCalc failed | RTC write m_alarmId failed | OAT: %i, state: %i, flag: %x, tcidx: %i, chkSum: %x\n | OAT::WriteSnapshotValues()---\n | acdefg | cdefg
+075fde	OAT_GetInputSignalsOk	OAT::GetInputSignalsOk()+++\n | OAT::GetInputSignalsOk()---\n
+076030	OAT_GetInputSignalsAvailable	OAT::GetInputSignalsAvailable()+++\n | OAT::GetInputSignalsAvailable()---\n
+076142	OAT_Filter	Unknown OAT time constant state | OAT first passive calc: in %i,  tcidx: %i\n
+076484	COutsideAirTemperature_SetSnoozeAlarm	COutsideAirTemperature::SetSnoozeAlarm CS_PostMessage failed | OAT: MSG_CD_SET_SNOOZE_TIMER | OAT: No snooze
+076504	OAT_LimitValue	outside temp limited to maximum display value | outside temp limited to minimum display value
+076e34	CAbsConsumption_ReadCounter	RTC reading Absolute_Consumption counter failed
+076eea	CAbsConsumption_WriteCounter	RTC write Absolute_Consumption muliplier failed | RTC write Absolute_Consumption counter failed
+076f72	CAbsConsumption_PrintValueString	%d.%d
+07742c	CAvgConsumption_DpidRequest	AC: Unknown DPID id!\n
+0776ce	CAvgConsumption_PrintValueString	%d.%d
+078d52	CBCFunctionItem_Execute	CBCFunctionItem::Execute, m_pBCFunction is NULL\n
+07ad6a	CTestPage_GetTitle	 Heater | Dimming |  Clock | OA Temp | No title
+07adc2	CTestPage_PrintTime	%2d!%02d | %2d:%02d
+07ae50	CTestPage_PrintTitle	Testmode:%s
+07b5b8	CTestPageHeater_Line1	%s.%02X
+07b7b2	CTestPageHeater_Line2	8.0.0/-----
+07b860	CTestPageHeater_Line3	Code: | %c%c%c
+07b9ce	CTestPageHeater_Line4	SCL-LS: | ZZZZ%3d%cC | ZZZ%3d%cC | ZZ%3d%cC | Z%3d%cC | %3d%cC | LCD-Temp: |          | %02X%02X%02X%02X
+07bb10	CTestPageHeater_Line5	SCL-MS: | Heat-St: | %02X%02X
+07bcc2	CTestPageDimming_Line1	Mode: | PWM+I | U-Term30: | %2d.%1dV
+07bdcc	CTestPageDimming_Line2	Input: | %2d.%01d%% | U-Reference:
+07be60	CTestPageDimming_Line3	Chart: | %3d%cC | LED/LCD-Temp: | %2d.%01d%%
+07bf4c	CTestPageDimming_Line4	LEDs:   | LEDs: | Brightness: | %2d.%01d%%
+07c04a	CTestPageDimming_Line5	DelayA: | DelayB:
+07c184	CTestPageOat_Line1	%2d.%03d%s | Dist-RC:
+07c214	CTestPageOat_Line2	%3d%s | Speed:
+07c292	CTestPageOat_Line3	%3d%cC | Ice-Enable: | Coolant:
+07c372	CTestPageOat_Line4	Sensor: | Ice-Active: | -0.%1d%cC | %2d.%1d%cC
+07c4a6	CTestPageOat_Line5	%s%cC | Display: | Ice-Ack:
+07c910	CTestPageBc_Line1	Inj-RC: | Range: | %2d.%03d%s
+07ca3e	CTestPageBc_Line2	TC-Inst: | %2d.%01d%s | RC-Inst: | %2d.%01d
+07cb28	CTestPageBc_Line3	%2d.%1d | %2d.%1d%.4s | TC-Time: | RC-Time:
+07cc12	CTestPageBc_Line4	%2d.%1d | %2d.%1d%s | TC-Dist: | RC-Dist:
+07cf2e	CTestPageClock_Line1	Corr: | %.2d:%.2d
+07d048	CTestPageClock_Line2	%.2d:%.2d | CorrRDS:
+07d152	CTestPageClock_Line3	Local-Offset: | %.2d:%.2d | PI-Radio: | -%.2d:%.2d
+07d26e	CTestPageClock_Line4	%.2dmin | RDS-Max-Diff: | PI-Prog:
+07d416	CTestPageCc_PrintLine	%d.%1ds | %02x%02x%02x%02x%02x%02x%02x
+07d5dc	CTestPageCc_Line2	Warn:
+07d634	CTestPageCc_Line4	Store:
+07d660	CTestPageCc_Line5	%d.%1ds
+07d984	CBcTimer_Execute	Timer mode 1: %d | Timer mode 2: %d | Timer mode 3: %d
+07db64	CBcTimer_ReadSnapshotValues	RTC read timestamp failed | RTC read timer mode 1 failed | RTC read timer mode 2 failed | RTC read timer mode 3 failed | RTC write stored run status failed
+07dc56	CBcTimer_WriteSnapshotValues	RTC write timer mode 1 failed | RTC write timer mode 2 failed | RTC write timer mode 3 failed | RTC write timestamp failed | RTC write stored run status failed
+07e734	CTimerPage_SetMode	Unable to store timermode in RTC!
+07e7f6	CRange_get_config	false | CRange::RTC_ColdStart() == %s \n | RTC read RTC_FUBC_TYPICAL_CONSUMPTION failed | Unknown EEPROM status code
+07ecb0	CRange_GetConfigData	CRange::GetConfigData()+++---\n
+07ecda	CRange_build_dpid	CRange::DpidRequest()+++\n | CRange: Unknown DPID id!\n | CRange::DpidRequest()---\n
+07f0a4	CRange_PrintValue	miles | Range: %d %s\n
+07f352	CRange_CalculateFunction	CRange::CalculateFunction()+++\n | CRange::CalculateFunction()---\n
+07f4b2	CRange_GetInputSignalsOk	CRange::GetInputSignalsOk = %s
+07f524	CRange_ReadSnapshotValues	RTC read RTC_FUBC_DIST_AVG_CONST failed | RTC read RTC_FUBC_TIME_AVG_TANKCONTENT failed | RTC read RTC_FUBC_TIME_AVG_CONSUMPTION failed | CRange::ReadSnapshotValues()+++\n | RTC read RTC_FUBC_RANGE failed | RTC read RTC_FUBC_DIST_TIME_AVG_TANKCONTENT failed | RTC read RTC_FUBC_DIST_TIME_AVG_CONSUMPTION failed | CRange::ReadSnapshotValues()---\n
+07f656	CRange_WriteSnapshotValues	RTC write RTC_FUBC_RANGE failed | RTC write RTC_FUBC_DIST_TIME_AVG_TANKCONTENT failed | RTC write RTC_FUBC_DIST_TIME_AVG_CONSUMPTION failed | CRange::WriteSnapshotValues()+++\n | CRange::WriteSnapshotValues()---\n | RTC write RTC_FUBC_TIME_AVG_TANKCONTENT failed | RTC write RTC_FUBC_DIST_AVG_CONST failed
+07f786	CRange_LimitValue	Range value truncated for maximum display value!
+07f7b8	CRange_calc_range	Range float = %d | DivByZero in CRange::CalcRange
+07fa24	CRange_Execute	ENABLED | RESET | Unknown execution state | CRange: m_distTimeAveragedRangeConsumption = %d | VALUE_ERROR_NOT_CALCULATING | VALUE_ERROR_AND_CALCULATING | CRange: m_timeAveragedRangeConsumption = %d | BC function not initialised | VALUE_FREEZED | DEFECT_EEPROM | NOT_PROGRAMMED_EEPROM | CRange: m_rangeValue = %d | Range state = %s | DISABLED | RANGE_INIT | UNKOWN STATE | CRange: m_timeAveragedTankContent = %d | CRange: m_distTimeAveragedTankContent = %d | CRange: Time in Execute = %d ticks
+0801ac	CRange_IsColdStart	false | Cold start = %s
+080210	CRange_RFC	false | CRange::RFC = %s  | Entering RFC. | CRange::ConsumptionSince500ms = %d | Exit from RFC. | CRange::CalcDistTimeAveragedTankContent: CS_PostMessage failed
+0804b6	CRange_calc_tank_content	CRange::CalcTankContent fuel sensor = %d | DivByZero in CRange::CalcTankContent | CRange::CalcTankContent = %d
+080686	CRange_MaximumTankContentChangeCheck	CRange::MaximumTankContentChangeCheck: Pos change truncated. TankC = %d | CRange::MaximumTankContentChangeCheck: Neg change truncated. TankC = %d
+080810	CRange_AutoRefillRecognition	NO_INIT | Unknown AutoRefillState: %d | DEAD_TIME_EXPIRED | REFILL_RECOGNITION_FAILED | Auto Refill state = %s | CALCULATING_DEBOUNCED_TANK_CONTENT_X | CALCULATING_DEBOUNCED_TANK_CONTENT_Y | UNKOWN STATE
+080b0a	CRange_HandleIPCRefillRecognition	IPCRefillRecognition detected | CRange::HandleIPCRefillRecognition: CS_PostMessage failed | Range warning deactivated due to IPCRefillRecognition.
+080c94	CRange_CalcDistTimeAveragedRangeConsumption	CRange::CalcDistTimeAveragedRangeConsumption Speed = %d | CRange:: Cold Start Distance activated! | CRange::m_currentDistance[RANGE_CONSUMP] = %d | CRange::Inst Cons = %d
+080ece	CRange_SetColdStartDistanceState	CRange::SetColdStartDistanceState Increased distance = %d | CRange:: Cold Start Distance deactivated!
+080f58	CRange_DistAvgConst	CRange:: DistAvgConst = 3 | CRange:: DistAvgConst = 1 | CRange:: DistAvgConst = 2 | CRange:: distTimeAveragedRangeConsumption stored, value = %d
+08110e	CRange_RangeWarningDeactivateCheck	CRange::RangeWarningDeactivateCheck: CS_PostMessage failed
+0811ec	CRange_SetRangeWarningState	CRange::SetRangeWarningState: CS_PostMessage failed | CRange::SetRangeWarningState CS_PostMessage failed
+0812ba	CRange_SetRangeCriticalWarningState	CRange::SetRangeCriticalWarningState CS_PostMessage failed
+0813b6	CRange_RestartAverages	RTC write RTC_FUBC_TYPICAL_CONSUMPTION failed
+08143a	CRange_StoreFlag	RTC write RTC_FUBC_RANGE_FLAGS failed | RTC read RTC_FUBC_RANGE_FLAGS failed
+0831da	CCcMonitor_LoadDebounceTimes	EEPROM read failed\n 
+083430	CCcMonitor_GetTestBit	assert failed line %d 
+0837a2	CCcMon_RemoteBattery_Init	RTC read m_receivedValue failed | RTC write m_receivedValue failed
+08384c	CCcMon_RemoteBattery_Update	RTC write m_receivedValue failed
+083a24	CCcBitMonitor_GetSignal	assert failed line %d \n 
+08407a	CTyreData_GetPressure	assert failed line %d \n 
+084116	CTyreData_IsPressureValid	assert failed line %d \n 
+084962	CCcMessage_PressureText	%d.%d
+0849dc	CCcMessage_PreparePopup	assert failed line %d 
+084b1a	CCcMessageTyre_PreparePopup	assert failed line %d 
+084c5e	CCcMessageAxle_PreparePopup	assert failed line %d 
+085658	CCcPopupTyre_SetPressure	assert failed line %d 
+0857f8	CCcPopupAxle_SetPressures	assert failed line %d 
+085956	CCcMessage_ReadEepromMasked	EEPROM read FAILED! | EEPROM returned EEPROM_READ_NOK! | EEPROM returned EEPROM_NOT_PROGRAMMED!
+085a40	CCheckControlMessage_SetErrorOccurred	CCheckControlMessage::SetErrorOccurred() failed EEPROM write!
+087ae0	CFuCC_Init	EEPROM read failed\n 
+088218	CFuCC_OnDisplayState	assert failed line %d 
+088294	CFuCC_DrawPopup	Could not build popup\n  | assert failed line %d 
+088570	CFuCC_SetOverride	CAN signal not enabled \n 
+088820	CFuCC_ClearStoredErrors	Forced clearing of StorageBits in EEPROM failed
+0888a2	CFuCC_OnPowerState	Calling ProcessSelfRestoring(false) | Leaving ProcessSelfRestoring(false) | Power manager sent NULL pointer!
+088df0	CFuCC_WheelText	%d.%d
+089122	CFuCC_UpdateEntry	Unknown message state! | assert failed line %d 
+08939e	CFuCC_SelectNext	Wrong message state
+089594	CFuCC_UpdateDisplay	assert failed line %d  | Unknown message display state!
+08e30a	CFuBase_RequestDataExchange	RequestDataExchange: Requested buffer size %d too large | RequestDataExchange: OnPreSendDataExchange failed | RequestDataExchange: Dropped request FU data exchange due to pending message
+08f010	CFuBase_ProcessDataExchange	ProcessDataExchange: Received refusal for pending dex request. Retries left: %d | ProcessDataExchange: Received refusal for pending dex request. No retries left, giving up.
+08f31e	CFuBase_OnMenuEntryOpened	Invalid corresponding item in menu, %d.
+08f514	CFuBase_HandleBaseMessage	HandleBaseMessage: Timeout alarm for pending dex request. Retries left: %d
+090754	CFuMain_OnMessage	Display not programmed  | DISPLAY DISTURB | DISPLAY DISTURB MSG_ALARM_0 | DISPLAY DISTURB MSG_ALARM_1 | MSG_FUMAIN_STARTUP_ANIMATION (removing black screen)\n | MSG_FUMAIN_SHUTDOWN_ANIMATION\n | EHU Type: %x | EhuHmiBit: %d\n | DISPLAY SAFE
+090ec0	CFuMain_HandlePMStateChanges	CFuMain::HandlePMStateChanges - Leaving startup context\n | CFuMain::HandlePMStateChanges - New state: %d (HMI_ACTIVE = 5, HMI_INACTIVE = 4, PM_HMI_OFF_BUS_ACTIVE = 3)\n | CFuMain::HandlePMStateChanges - PM_HMI_ACTIVE -> PM_HMI_INACTIVE\n | CFuMain::HandlePMStateChanges - PM_HMI_OFF_BUS_ACTIVE -> PM_HMI_INACTIVE\n
+0910e8	CFuMain_HandleInternalReset	CFuMain::HandleInternalReset() - Failed to write default EEPROM_LANGUAGE_SET
+091470	CFuMain_Init	Could not read EEPROM \n | FU Main initialising\n | CFuMain::Init - EEPROM_LANGUAGE_SET read failed\n
+091798	CFuMain_OnScreenGiven	MainCDO | Display Priority State received: is %s\n | NOT MainCDO
+0917f6	CFuMain_OnPopupGiven	Display Priority State received: is %s\n | PopupCDO | NOT PopupCDO
+091868	CFuMain_SendTestMode	SendHmiSystemSettings - test mode: %s\n | ACTIVATE | DEACTIVATE
+0918bc	CFuMain_DrawScreen	Could not build screen\n
+09194c	CFuMain_DrawPopup	Could not build popup\n
+091a26	CFuMain_UpdateNow	Could not update screen\n
+091aba	CFuMain_OnRefreshTimer	Could not update screen\n
+091b60	CFuMain_OnStartupTimeout	CFuMain::OnStartupTimeout:
+091b98	CFuMain_OnShutdownTimeout	CFuMain::OnShutdownTimeout:
+091bd0	FuMain_on_data_exchange	FuMain SEND_LANG_SET %x | CFuMain::OnDataExchange:REQ_MAIN_PAGE: srcFuId = %d | FuMain REQ_LANG_SET_COMPARE | Could not RequestDataExchange\n | CFuMain::OnDataExchange - Failed to write EEPROM_LANGUAGE_SET\n | FU Main CHANGE_SETTINGS_RESP Not granted | FU Main CHANGE_SETTINGS_RESP No NodeId | CFuMain::OnDataExchange:REQ_MAIN_PAGE_OF_REQ_FU: srcFuId = %d, menuPosition = %d
+092000	CFuMain_OnItemSelected	Could not RequestDataExchange(fuId = FURUCOM_NO_FU) | CFuMain::OnItemSelected - Could not request FU BC! | CFuMain::OnItemSelected - Could not RequestDataExchange(fuId != FURUCOM_NO_FU)
+0921d4	CFuMain_HandleActiveAudio	HandleActiveAudioRecv: calling HandleStateChanges\n | HandleActiveAudioRecv: activeAudioState: %d, m_activeAudioRecv: %d\n
+092278	CFuMain_HandleEhuHmiActive	HandleEhuHmiActiveBitRecv: calling HandleStateChanges\n | Deactivate blank page\n
+092c6a	CMainScreen_UpdateClock	%02d.%02d.2%03d | %2d!%02d | %2d:%02d | %02d.%02d.20%02d
+092f0e	CMainScreen_SetActiveFus	fuCdc = %d. | fuDab = %d. | fuEcc = %d. | fuAudio = %d. | fuPhone = %d. | fuSound = %d. | fuAmFm = %d. | fuBc = %d. | fuCc = %d. | fuCd = %d. | fuMain = %d. | fuNavi = %d. | fuSettings = %d. | fuTape = %d. | noFu = %d. | unused = %d.
+0958ae	CFuSettings_OnMessage	FUSETTINGS:Unknown message ID!\n
+098412	CFuSettings_OnScreenGiven	Could not build screen\n
+0984ce	CFuSettings_DrawScreen	Could not build screen\n
+098510	CFuSettings_OpenScreen	Could not build screen\n
+09876a	CFuSettings_OnItemSelected	CFuSettings::OnItemSelected(): System Settings screen activated | CFuSettings::OnItemSelected(): REQUEST FU SETTINGS OF FU AUDIO
+09892e	CFuSettings_OnDataExchange	Could not RequestDataExchange\n
+098a74	CFuSettings_GoToMain	Could not RequestDataExchange(FURUCOM_FU_MAIN,...)\n
+09b6c6	CAudioSettingsPage_SetTexts	Sound | On Volume | Fader, Balance | TA, SDVC | External In Volume
+09bfac	CSettingsRootScreen_UpdateClock	%2d!%02d | %2d:%02d
+09ca7e	CSettingsScreen_UpdateClock	%2d!%02d | %2d:%02d
+09cc3e	SetLanguage	SettingsDB: SetLanguage()
+09ccf8	SetUnits	SettingsDB: SetUnits()
+09cdb0	SetIgnitionLogic	SettingsDB: SetIgnitionLogic()
+09ce3e	SetDayNightMode	SettingsDB: SetDayNightMode()
+09ceae	SettingsDB_Init	SettingsDB: Last known key: 0x%x
+09cf40	SettingsDB_OnPersonalisation	SettingsDB: Incoming personalization frame [Cmd 0x%x, Key 0x%x] | SettingsDB: Set command | SettingsDB: Dropped incoming frame | SettingsDB: Recall command
+09d0d0	SettingsDB_StorePacked	SettingsDB: Storing packed data 0x%x to position %d
+09d136	SettingsDB_LoadPacked	SettingsDB: Retrieving key 0x%x | SettingsDB: Loaded packed data 0x%x from position %d | SettingsDB: Packed data 0x%x from position %d not valid - loading default values!
+09d222	RetrieveDefaultValues	SettingsDB: RetrieveDefaultValues(): Day/night mode = AUTOMATIC | SettingsDB: RetrieveDefaultValues(): Setting default values | SettingsDB: RetrieveDefaultValues(): Ignition logic = ON | SettingsDB: RetrieveDefaultValues(): Language       = 0x%x | SettingsDB: RetrieveDefaultValues(): Units          = 0x%x | SettingsDB: RetrieveDefaultValues(): Contrast       = 0 (center position) | SettingsDB: RetrieveDefaultValues(): Could not get default language from EEPROM! | SettingsDB: RetrieveDefaultValues(): Could not get default units from EEPROM!
+09d4b0	SettingsDB_Unpack	SettingsDB: SetFromPackedData [Contrast 0x%x, Lang 0x%x, Unit 0x%x, IgnLog 0x%x, DayNight 0x%x]
+09d5ce	SetLastKnownKey	SettingsDB: SetLastKnownKey()
+09d7cc	Gateway_Task	Handler function not set. RxMsgNr = %d
+09d8aa	Gateway_OnCanIndication	Indication function not set. RxMsgNr = %d
+09f688	Isf_SetAlarm	ISF: Unsupported EcuID, 0x%x, in SetAlarm
+09f6f0	Isf_CancelAlarm	ISF: Unsupported EcuID, 0x%x, in CancelAlarm
+09f752	Isf_ExecuteTimeout	ISF: Unsupported EcuID, 0x%x, in ExecuteTimeout
+09fb3e	Isf_PartnerIndex	ISF: Unsupported EcuID, 0x%x, in EcuId2IsfNode
+09fc6c	Key_Init	Unknown key type when initializing key array | Unknown key type when initializing swc-buttons array
+0a0080	Key_OnFrame201	KH_KeyEventPreCpy: Unable to post message MSG_KH_KEYEVENT
+0a00da	Key_ProcessGroupRequest	ProcessKeyGroupRequest: Could not determine if FU 0x%x is local | ProcessKeyGroupRequest: Unknown key group: 0x%x
+0a0262	Key_ProcessGroupRelease	ProcessKeyGroupRelease: Unknown key group 0x%x from FU 0x%x | ProcessKeyGroupRelease: Key group 0x%x is not idle
+0a0346	Key_ProcessGroupTransfer	ProcessKeyGroupTransfer: Key group 0x%x is not idle | ProcessKeyGroupTransfer: Unknown key group 0x%x from FU 0x%x | ProcessKeyGroupTransfer: Display is not key owner for key group 0x%x, explicit transfer not possible.
+0a0442	Key_ProcessGroupAllow	ProcessKeyGroupAllow: Unknown key group 0x%x from FU 0x%x | ProcessKeyGroupAllow: Internal FU 0x%x tried to set allow mask for internal key group 0x%x, not allowed
+0a0524	Key_ProcessGroupLock	ProcessKeyGroupLock: Unknown key group 0x%x from FU 0x%x | ProcessKeyGroupLock: Internal FU 0x%x that is NOT key user tried to lock key group 0x%x, not allowed | ProcessKeyGroupLock: Internal FU 0x%x tried to lock external key group 0x%x, not allowed
+0a061e	Key_ProcessPriorityState	ProcessPriorityState: Could not map FU 0x%x to ECU node id | ProcessPriorityState: Could not determine if FU 0x%x is internal or external
+0a0718	Key_HandleKeyEventFrame	HandleKeyEventFrame: Incoming key event frame: [%x, %x, %x] | HandleKeyEventFrame: Incoming key event frame [%x, %x, %x] dropped - internal state is already 'RELEASED' even if key modifier is 'NOT PUSHED' | HandleKeyEventFrame: Incoming key event frame [%x, %x, %x] dropped - unknown key modifier | HandleKeyEventFrame: Incoming key event frame [%x, %x, %x] dropped - no support for absolute rotary buttons | HandleKeyEventFrame: Incoming key event frame [%x, %x, %x] dropped - unknown key type 0x%x | HandleKeyEventFrame: Incoming key event frame [%x, %x, %x] dropped - unknown key index 0x%x
+0a0b44	Key_HandleFudeFrame	HandleFudeFrame: Could not check if FU 0x%x was local | HandleFudeFrame: Unexpected incoming keyGroupRequestRefused for internal group 0x%x from FU 0x%x - we will take back group anyway | HandleFudeFrame: Unexpected incoming keyGroupTransferGrant for internal group 0x%x from FU 0x%x - we will do nothing | HandleKeyGroupAlarm: Retrying sending key group transfer for key group 0x%x. State: 0x%x, %d retries left. | HandleFudeFrame: Unexpected incoming keyGroupTransferRefused for internal group 0x%x from FU 0x%x - we will do nothing | HandleFudeFrame: Unhandled DE type 0x%x from FU 0x%x for internal key group 0x%x - we will do nothing | HandleKeyGroupAlarm: Retrying sending key group request for key group 0x%x. State: 0x%x, %d retries left. | HandleKeyGroupAlarm: Retrying sending key group transfer (return) for key group 0x%x. State: 0x%x, %d retries left. | HandleFudeFrame: Unexpected incoming keyGroupTransferRefused for external group 0x%x from ECU 0x%x - we have already let go of group | HandleFudeFrame: Unhandled DE type 0x%x from ECU 0x%x for external key group 0x%x - we will do nothing | HandleFudeFrame: Incoming FUDE frame for group 0x%x from ECU 0x%x - srcFu was 0x%x, should be NO_FU | HandleFudeFrame: Unexpected incoming key group response FUDE for group 0x%x from ECU 0x%x - no pending message | HandleFudeFrame: Unknown DE type 0x%x in FUDE frame from ECU 0x%x | HandleFudeFrame: Sent keyGroupRequestRefused due to unknown group 0x%x in frame from ECU 0x%x | HandleFudeFrame: Sent keyGroupTransferRefused due to unknown group 0x%x in frame from ECU 0x%x | HandleFudeFrame: Unknown DE type 0x%x and unknown group 0x%x in frame from ECU 0x%x
+0a1270	Key_HandleGroupAlarm	HandleKeyGroupAlarm: Key group 0x%x was idle after alarm | HandleKeyGroupAlarm: Alarm triggered for key group 0x%x. State: 0x%x. | HandleKeyGroupAlarm: No response within 250 ms for pending request in key group 0x%x | HandleKeyGroupAlarm: No response within 250 ms for pending release in key group 0x%x | HandleKeyGroupAlarm: No response within 250 ms for pending transfer in key group 0x%x | HandleKeyGroupAlarm: Unknown state 0x%x for key group 0x%x after maximum number of retries
+0a13ca	Key_HandleEcuLost	HandleECULost: ECU id 0x%x disappeared and resetting keygroup 0x%x\n
+0a15ae	Key_SendPushButton	SendPushButtonIndication: KeyCode 0x%x, state 0x%x, destFU 0x%x is supressed | SendPushButtonIndication: KeyCode 0x%x, state 0x%x sent to FU 0x%x | SendPushButtonIndication: Unable to post message MSG_KH_PUSHBUTTON_IND
+0a1698	Key_SendRotary	SendRelRotaryButtonIndication: KeyCode 0x%x, nbrOfClicks 0x%x, detsFu 0x%x is supressed | SendRelRotaryButtonIndication: KeyCode 0x%x, nbrOfClicks 0x%x sent to FU 0x%x | SendRelRotaryButtonIndication: Unable to post message MSG_KH_PUSHBUTTON_IND
+0a189a	Key_SendGroupFude	SendKeyGroupFude: Could not map FU 0x%x to ECU node id | SendKeyGroupFude: KeyGroup FUDE [%x, %x, %x, %x, %x, %x] sent to node 0x%x
+0a19a6	Key_NotifyGroupUser	SendChangeNotification: Keygroup 0x%x changed from FU 0x%x to 0x%x
+0a1a12	Key_SendRequestResponse	SendKeyGroupRequestResponse: Keygroup 0x%x response sent to FU 0x%x. Granted: 0x%x, isLocked: 0x%x
+0a1a98	Key_SendTransferResponse	SendKeyGroupTransferResponse: Keygroup 0x%x response sent to FU 0x%x. Granted: 0x%x
+0a279c	Swc_ReadButton	HandleCanMessageInd: Unknown SWC-button 0x%x on right side (2). | HandleCanMessageInd: Unknown SWC-button 0x%x on left side (1).
+0a3670	pm_696_sent	power_manager (disGeneralStatusConfirmation): CS_PostMessage(MSG_PM_INTERNAL_RESET) failed\n
+0a379e	pm_vn_on	Virtual Network activation on GMLAN failed with return code %d\n
+0a380a	pm_vn_off	Virtual Network deactivation on GMLAN failed with retrun code %d\n
+0a38fc	pm_set_app_mode	APP_MODE = %d | Logistic mode: APP_MODE set to 0
+0a3996	pm_set_power_state	Logisitc mode %x written to RTC | s_displayPowerState = %d, previousPowerState = %d | FU Main completed set to false | power_manager (SetPowerState): RTC_RamWrite logisticModeActivated failed\n | power_manager (SetPowerState): CS_PostMessage(MSG_DCTRL_START) failed\n | power_manager (SetPowerState): CS_PostMessage(MSG_FUMAIN_STARTUP_ANIMATION) failed\n | power_manager (SetPowerState): CS_PostMessage(MSG_DCTRL_STOP) failed\n | power_manager (SetPowerState): CS_PostMessage(MSG_FUMAIN_SHUTDOWN_ANIMATION) failed\n | power_manager (SetPowerState): CS_PostMessage(MSG_PM_STATE) failed\n
+0a3e1e	pm_on_message	PM : Voltage above 18 volt Turn screen off AD value is %d.%d !\n | PowerMgr: SHUTTING DOWN DISPLAY CONTROL | Logisitc mode set to %x | SysPowerMode changed = %d (status=%d) | SysPowerMode written = %d (status=%d) | FU Main completed | PM : Voltage above 17.5 volt but less than 18 V!\n | PM: STARTING DISPLAY CONTROL < 16.5 V | Sending MSG_CD_RTC_STARTUP from power mgr | HMI active changed. hmiActiveBitField = %x | PM : alarm first time: %d.%d volt\n | PM : Set App. Mode 5 : %d.%d volt\n | PM : AD value is : %d.%d volt\n | PM : supervise as long as voltage not> 11V !\n | PM: Exit from suppressed display control | PM : Display on with AD: %d.%d volt\n | PM : In PM_OFF checks if App_mode == 0 before goes up\n | PM : app_mode is not 0.\n | power_manager (PM_MessageHandler): CS_PostMessage(MSG_CD_RTC_PREPARE_SHUTDOWN) failed\n | PM : shutdown flag set after RTC timers and EEPROM flush done. \n | power_manager (PM_MessageHandler): CS_PostMessage(MSG_PM_HMI_ACTIVE_TOGGLED) failed\n | PM : Got a low voltage interrupt! That means voltage below 11V \n | PM : Entring low power with AD: %d.%d volt turning off the display \n | PM : Turn on the display with AD: %d.%d volt turning on the display\n | PM : No low power situation anymore after over 2 sec of low power !\n | PM : Voltage above warning limit of 16,5 volt but less than 17,5 V!\n | PM : Voltage above 26.5 volt! Turn off the whole Disp if no traffic on CAN | power_manager (PM_MessageHandler): CS_PostMessage(MSG_CD_RTC_STARTUP) failed\n
+0a4f78	pm_print_state	%d %d\n | IlNwmStateSleepModeEntered on LS = %d\n | ********** Status of the Power manager **********\n | NET_SLEEP_MODE_ENTERED on MS = %d\n | MS Transceiver off = %d\n | s_HighVoltForceInSleep = %d\n | s_displayPowerState = %d\n | Active VN in ActivatorTable:\n | Activator VN\n | hmiActiveBitField = %d\n | s_appMode = %d\n | shutdownReady = %d\n | lsInhibitTimerExpired = %d\n
+0a7b0e	loader_check	Jump Flash | ump Flash
+0aa5a0	GUI_X_Init	Segger | Initializing\n
+0aa608	Lcd_CalcScreenChecksum	Checksum: 0x%X
+0aa7ca	fpga_init	Error reading EEPROM_FPGA_EXT_CSYNC_PHASE_SHIFT_DELPHI_EHU4 from EEPROM - setting default value | Error reading HS_FEEDBACK_SETVALUE from EEPROM - setting default value | EXT_CSYNC_PHASE_SHIFT out-of-range (0x%x) - setting default value | HS_FEEDBACK_SETVALUE out-of-range (0x%x) - setting default value | Setting FPGA registers; EXT_CSYNC_PHASE_SHIFT=0x%x  HS_FEEDBACK_SETVALUE=0x%x | Display type 5.8" (0x%x) | Display type 6.5" (0x%x)
+0aef62	theft_eeprom_setup	TheftProtection: EEPROM read failed
+0aefa0	theft_post_mode	TheftProtection: MSG_TP_MODE_NORMAL | TheftProtection: MSG_TP_MODE_SAFE | TheftProtection: MSG_TP_MODE_DISTURB | TheftProtection: Unknown message id 0x%x

@@ -1,0 +1,189 @@
+kind	addr	name	comment	confidence
+sfr	00000	PORTA	port A	high
+sfr	00001	PORTB	port B	high
+sfr	00002	DDRA	direction of port A	high
+sfr	00003	DDRB	direction of port B	high
+sfr	00009	DDRE	direction of port E	high
+sfr	0000a	PEAR	chip setup	high
+sfr	0000b	MODE	chip setup	high
+sfr	0000c	PUCR	chip setup	high
+sfr	0000d	RDRIV	drive strength of port IV	high
+sfr	0000e	EBICTL	EEPROM control	high
+sfr	00010	INITRM	chip setup	high
+sfr	00011	INITRG	chip setup	high
+sfr	00012	INITEE	chip setup	high
+sfr	00013	MISC	chip setup	high
+sfr	00015	ITCR	chip setup	high
+sfr	00017	MTST1	chip setup	high
+sfr	0001a	PARTIDH	chip type	high
+sfr	0001e	INTCR	chip setup	high
+sfr	0001f	HPRIO	chip setup	high
+sfr	00030	PPAGE	flash page	high
+sfr	00032	PORTK	port K	high
+sfr	00033	DDRK	direction of port K	high
+sfr	00034	SYNR	clock generator	high
+sfr	00035	REFDV	clock generator	high
+sfr	00037	CRGFLG	clock generator	high
+sfr	00038	CRGINT	clock generator	high
+sfr	00039	CLKSEL	clock generator	high
+sfr	0003a	PLLCTL	clock generator	high
+sfr	0003b	RTICTL	clock generator	high
+sfr	0003c	COPCTL	watchdog	high
+sfr	0003f	ARMCOP	watchdog	high
+sfr	00040	TIOS	timer	high
+sfr	00042	OC7M	timer	high
+sfr	00043	OC7D	timer	high
+sfr	00044	TCNT	timer	high
+sfr	00046	TSCR1	timer	high
+sfr	0004b	TCTL4	timer	high
+sfr	0004c	TIE	timer	high
+sfr	0004d	TSCR2	timer	high
+sfr	0004e	TFLG1	timer	high
+sfr	00050	TC0	timer	high
+sfr	00052	TC1	timer	high
+sfr	00054	TC2	timer	high
+sfr	00056	TC3	timer	high
+sfr	0005c	TC6	timer	high
+sfr	0005e	TC7	timer	high
+sfr	00060	PACTL	timer	high
+sfr	00066	MCCTL	timer	high
+sfr	00067	MCFLG	timer	high
+sfr	00068	ICPAR	timer	high
+sfr	0006a	ICOVW	timer	high
+sfr	0006b	ICSYS	timer	high
+sfr	00070	PBCTL	timer	high
+sfr	00076	MCCNT	timer	high
+sfr	00082	ATD0CTL2	A/D converter 0	high
+sfr	00083	ATD0CTL3	A/D converter 0	high
+sfr	00084	ATD0CTL4	A/D converter 0	high
+sfr	00085	ATD0CTL5	A/D converter 0	high
+sfr	000a9	PWMSCLB	PWM	high
+sfr	000c4	PWMSDN	PWM	high
+sfr	000c8	SCI0BDH	serial port	high
+sfr	000c9	SCI0BDL	serial port	high
+sfr	000cb	SCI0CR2	serial port	high
+sfr	000d0	SCI1BDH	serial port	high
+sfr	000d1	SCI1BDL	serial port	high
+sfr	000d3	SCI1CR2	serial port	high
+sfr	000d8	SPI0CR1	SPI0 = settings EEPROM and steering angle sensor	high
+sfr	000d9	SPI0CR2	SPI0 = settings EEPROM and steering angle sensor	high
+sfr	000da	SPI0BR	SPI0 = settings EEPROM and steering angle sensor	high
+sfr	000db	SPI0SR	SPI0 = settings EEPROM and steering angle sensor	high
+sfr	000dd	SPI0DR	SPI0 = settings EEPROM and steering angle sensor	high
+sfr	000e2	IBCR	I2C (not used)	high
+sfr	000ee	DLCSCR	J1850 (not used)	high
+sfr	000f0	SPI1CR1	SPI1 = key reader	high
+sfr	000f1	SPI1CR2	SPI1 = key reader	high
+sfr	000f2	SPI1BR	SPI1 = key reader	high
+sfr	000f3	SPI1SR	SPI1 = key reader	high
+sfr	000f5	SPI1DR	SPI1 = key reader	high
+sfr	000f8	SPI2CR1	not fitted in this chip	high
+sfr	00101	FSEC	flash or RTI/clock control	high
+sfr	00110	ECLKDIV	EEPROM control	high
+sfr	00122	ATD1CTL2	A/D converter 1	high
+sfr	00123	ATD1CTL3	A/D converter 1	high
+sfr	00124	ATD1CTL4	A/D converter 1	high
+sfr	00125	ATD1CTL5	A/D converter 1	high
+sfr	00140	CAN0CTL0	CAN0 = LS-CAN	high
+sfr	00141	CAN0CTL1	CAN0 = LS-CAN	high
+sfr	00142	CAN0BTR0	CAN0 = LS-CAN	high
+sfr	00143	CAN0BTR1	CAN0 = LS-CAN	high
+sfr	00144	CAN0RFLG	CAN0 = LS-CAN	high
+sfr	00145	CAN0RIER	CAN0 = LS-CAN	high
+sfr	00146	CAN0TFLG	CAN0 = LS-CAN	high
+sfr	00147	CAN0TIER	CAN0 = LS-CAN	high
+sfr	0014a	CAN0TBSEL	CAN0 = LS-CAN	high
+sfr	0014b	CAN0IDAC	CAN0 = LS-CAN	high
+sfr	00160	CAN0RX_IDR0	CAN0 (LS-CAN) receive buffer	high
+sfr	00164	CAN0RX_DSR0	CAN0 (LS-CAN) receive buffer	high
+sfr	00165	CAN0RX_DSR1	CAN0 (LS-CAN) receive buffer	high
+sfr	00166	CAN0RX_DSR2	CAN0 (LS-CAN) receive buffer	high
+sfr	00167	CAN0RX_DSR3	CAN0 (LS-CAN) receive buffer	high
+sfr	00168	CAN0RX_DSR4	CAN0 (LS-CAN) receive buffer	high
+sfr	00169	CAN0RX_DSR5	CAN0 (LS-CAN) receive buffer	high
+sfr	0016a	CAN0RX_DSR6	CAN0 (LS-CAN) receive buffer	high
+sfr	0016b	CAN0RX_DSR7	CAN0 (LS-CAN) receive buffer	high
+sfr	0016c	CAN0RX_DLR	CAN0 (LS-CAN) receive buffer	high
+sfr	00170	CAN0TX_IDR0	CAN0 (LS-CAN) transmit buffer	high
+sfr	0017c	CAN0TX_DLR	CAN0 (LS-CAN) transmit buffer	high
+sfr	0017d	CAN0TX_TBPR	CAN0 (LS-CAN) transmit buffer	high
+sfr	00241	PTIT	input of port T	high
+sfr	00243	RDRT	drive strength of port T	high
+sfr	00244	PERT	pull-up/down on port T	high
+sfr	00245	PPST	polarity of port T	high
+sfr	00248	PTS	port S	high
+sfr	0024a	DDRS	direction of port S	high
+sfr	0024b	RDRS	drive strength of port S	high
+sfr	0024c	PERS	pull-up/down on port S	high
+sfr	0024d	PPSS	polarity of port S	high
+sfr	0024e	WOMS	open drain of port S	high
+sfr	00250	PTM	port M	high
+sfr	00252	DDRM	direction of port M	high
+sfr	00253	RDRM	drive strength of port M	high
+sfr	00254	PERM	pull-up/down on port M	high
+sfr	00255	PPSM	polarity of port M	high
+sfr	00256	WOMM	open drain of port M	high
+sfr	00257	MODRR	chip setup	high
+sfr	0025b	RDRP	drive strength of port P	high
+sfr	0025c	PERP	pull-up/down on port P	high
+sfr	0025d	PPSP	polarity of port P	high
+sfr	0025e	PIEP	interrupt enable of port P	high
+sfr	00260	PTH	port H	high
+sfr	00261	PTIH	input of port H	high
+sfr	00262	DDRH	direction of port H	high
+sfr	00263	RDRH	drive strength of port H	high
+sfr	00264	PERH	pull-up/down on port H	high
+sfr	00265	PPSH	polarity of port H	high
+sfr	00266	PIEH	interrupt enable of port H	high
+sfr	00267	PIFH	interrupt flags of port H	high
+sfr	00268	PTJ	port J	high
+sfr	0026a	DDRJ	direction of port J	high
+sfr	0026b	RDRJ	drive strength of port J	high
+sfr	0026c	PERJ	pull-up/down on port J	high
+sfr	0026d	PPSJ	polarity of port J	high
+sfr	0026e	PIEJ	interrupt enable of port J	high
+sfr	0026f	PIFJ	interrupt flags of port J	high
+sfr	00280	CAN4CTL0	CAN4 = HS-CAN	high
+sfr	00281	CAN4CTL1	CAN4 = HS-CAN	high
+sfr	00282	CAN4BTR0	CAN4 = HS-CAN	high
+sfr	00283	CAN4BTR1	CAN4 = HS-CAN	high
+sfr	00284	CAN4RFLG	CAN4 = HS-CAN	high
+sfr	00285	CAN4RIER	CAN4 = HS-CAN	high
+sfr	00286	CAN4TFLG	CAN4 = HS-CAN	high
+sfr	00287	CAN4TIER	CAN4 = HS-CAN	high
+sfr	0028a	CAN4TBSEL	CAN4 = HS-CAN	high
+sfr	0028b	CAN4IDAC	CAN4 = HS-CAN	high
+sfr	00290	CAN4IDAR0	CAN4 = HS-CAN	high
+sfr	00292	CAN4IDAR2	CAN4 = HS-CAN	high
+sfr	00293	CAN4IDAR3	CAN4 = HS-CAN	high
+sfr	00294	CAN4IDMR0	CAN4 = HS-CAN	high
+sfr	00295	CAN4IDMR1	CAN4 = HS-CAN	high
+sfr	00296	CAN4IDMR2	CAN4 = HS-CAN	high
+sfr	00297	CAN4IDMR3	CAN4 = HS-CAN	high
+sfr	00298	CAN4IDAR4	CAN4 = HS-CAN	high
+sfr	00299	CAN4IDAR5	CAN4 = HS-CAN	high
+sfr	0029a	CAN4IDAR6	CAN4 = HS-CAN	high
+sfr	0029b	CAN4IDAR7	CAN4 = HS-CAN	high
+sfr	0029c	CAN4IDMR4	CAN4 = HS-CAN	high
+sfr	0029d	CAN4IDMR5	CAN4 = HS-CAN	high
+sfr	0029e	CAN4IDMR6	CAN4 = HS-CAN	high
+sfr	0029f	CAN4IDMR7	CAN4 = HS-CAN	high
+sfr	002a0	CAN4RX_IDR0	CAN4 (HS-CAN) receive buffer	high
+sfr	002a1	CAN4RX_IDR1	CAN4 (HS-CAN) receive buffer	high
+sfr	002a4	CAN4RX_DSR0	CAN4 (HS-CAN) receive buffer	high
+sfr	002a5	CAN4RX_DSR1	CAN4 (HS-CAN) receive buffer	high
+sfr	002a6	CAN4RX_DSR2	CAN4 (HS-CAN) receive buffer	high
+sfr	002a7	CAN4RX_DSR3	CAN4 (HS-CAN) receive buffer	high
+sfr	002a8	CAN4RX_DSR4	CAN4 (HS-CAN) receive buffer	high
+sfr	002a9	CAN4RX_DSR5	CAN4 (HS-CAN) receive buffer	high
+sfr	002aa	CAN4RX_DSR6	CAN4 (HS-CAN) receive buffer	high
+sfr	002ab	CAN4RX_DSR7	CAN4 (HS-CAN) receive buffer	high
+sfr	002ac	CAN4RX_DLR	CAN4 (HS-CAN) receive buffer	high
+sfr	002b0	CAN4TX_IDR0	CAN4 (HS-CAN) transmit buffer	high
+sfr	002bc	CAN4TX_DLR	CAN4 (HS-CAN) transmit buffer	high
+sfr	002bd	CAN4TX_TBPR	CAN4 (HS-CAN) transmit buffer	high
+table	f91b9	tbl_dispatch_91a6_i0	interior byte of tbl_dispatch_91a6 (mis-walked start, not a function)	low
+table	f91c1	tbl_dispatch_91a6_i1	interior byte of tbl_dispatch_91a6 (mis-walked start, not a function)	low
+table	f91c2	tbl_dispatch_91a6_i2	interior byte of tbl_dispatch_91a6 (mis-walked start, not a function)	low
+table	f91c4	tbl_dispatch_91a6_i3	interior byte of tbl_dispatch_91a6 (mis-walked start, not a function)	low
+table	f91a6	tbl_dispatch_91a6	[30] unreferenced byte index/dispatch table after the 0f91a3 jmp thunk; its interior bytes (tbl_dispatch_91a6_i*) are mis-flagged as function starts	low

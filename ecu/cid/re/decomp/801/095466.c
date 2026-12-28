@@ -1,0 +1,1070 @@
+// CMainPageCombo_Setup @ ram:00095466  (2330 bytes)
+
+/* Page 0x90 (board computer values), 0x91 (date) or 0x92 (phone and board computer type radio);
+   inferred: read in the code, not tried in the emulator */
+
+void CMainPageCombo_Setup(int param_1)
+
+{
+  int iVar1;
+  uint uVar2;
+  uint uVar3;
+  
+  *(undefined1 *)(param_1 + 0xf0) = 7;
+  CWodItem_SetAttribute(param_1 + 0xec,0);
+  CWodItem_SetTwoBytesA(param_1 + 0xec,3,0x10);
+  *(undefined1 *)(param_1 + 0x100) = 8;
+  CWodItem_SetAttribute(param_1 + 0xfc,0);
+  CWodItem_SetIcon(param_1 + 0xfc,1,2);
+  *(undefined1 *)(param_1 + 0x110) = 9;
+  CWodItem_SetAttribute(param_1 + 0x10c,0);
+  CWodItem_SetIcon(param_1 + 0x10c,2,0);
+  *(undefined1 *)(param_1 + 0x120) = 10;
+  CWodItem_SetAttribute(param_1 + 0x11c,0);
+  CWodItem_SetIcon(param_1 + 0x11c,1,0);
+  *(undefined1 *)(param_1 + 0x130) = 0xb;
+  CWodItem_SetAttribute(param_1 + 300,0);
+  CWodItem_SetIcon(param_1 + 300,3,0);
+  *(undefined1 *)(param_1 + 0x140) = 0xc;
+  CWodItem_SetAttribute(param_1 + 0x13c,0);
+  CWodItem_SetIcon(param_1 + 0x13c,1,1);
+  *(undefined1 *)(param_1 + 0x150) = 0xd;
+  CWodItem_SetAttribute(param_1 + 0x14c,0);
+  CWodItem_SetIconCode(param_1 + 0x14c,0x83);
+  *(undefined1 *)(param_1 + 0x160) = 0xe;
+  CWodItem_SetAttribute(param_1 + 0x15c,0);
+  CWodItem_SetIconCode(param_1 + 0x15c,0x80);
+  *(undefined1 *)(param_1 + 0x170) = 0xf;
+  CWodItem_SetAttribute(param_1 + 0x16c,0);
+  uVar3 = 9;
+  CWodItem_SetIconCode(param_1 + 0x16c,0x81);
+  iVar1 = radio_type_bit3();
+  if ((iVar1 == 0) || (iVar1 = radio_type_bit1(), iVar1 == 0)) {
+    iVar1 = radio_type_bit3();
+    if (((iVar1 == 0) || (iVar1 = radio_cfg3_bit0(), iVar1 == 0)) ||
+       ((((iVar1 = radio_cfg3_bit2(), iVar1 == 0 && (iVar1 = radio_cfg3_bit7(), iVar1 == 0)) &&
+         (iVar1 = radio_cfg3_bit3(), iVar1 == 0)) && (iVar1 = cfg_bc_speed_enabled(), iVar1 == 0))))
+    {
+      *(undefined1 *)(param_1 + 0x180) = 0x10;
+      CWodItem_SetAttribute(param_1 + 0x17c,0);
+      uVar3 = 10;
+      CWodItem_SetTwoBytesA(param_1 + 0x17c,0xc,0x21);
+      *(undefined1 *)(param_1 + 0xc) = 0x91;
+    }
+    else {
+      iVar1 = cfg_bc_speed_enabled();
+      if (iVar1 == 0) {
+        *(undefined1 *)(param_1 + 0x180) = 0x10;
+        CWodItem_SetAttribute(param_1 + 0x17c,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x17c,4,1);
+        *(undefined1 *)(param_1 + 400) = 0x11;
+        CWodItem_SetAttribute(param_1 + 0x18c,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x18c,4,2);
+        *(undefined1 *)(param_1 + 0x1a0) = 0x12;
+        CWodItem_SetAttribute(param_1 + 0x19c,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x19c,4,3);
+        *(undefined1 *)(param_1 + 0x1b0) = 0x13;
+        CWodItem_SetAttribute(param_1 + 0x1ac,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1ac,4,4);
+        *(undefined1 *)(param_1 + 0x1c0) = 0x14;
+        CWodItem_SetAttribute(param_1 + 0x1bc,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1bc,4,5);
+        *(undefined1 *)(param_1 + 0x1d0) = 0x15;
+        CWodItem_SetAttribute(param_1 + 0x1cc,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1cc,4,6);
+        *(undefined1 *)(param_1 + 0x1e0) = 0x16;
+        CWodItem_SetAttribute(param_1 + 0x1dc,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1dc,4,8);
+        *(undefined1 *)(param_1 + 0x1f0) = 0x17;
+        CWodItem_SetAttribute(param_1 + 0x1ec,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1ec,4,9);
+        *(undefined1 *)(param_1 + 0x200) = 0x18;
+        CWodItem_SetAttribute(param_1 + 0x1fc,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1fc,4,10);
+      }
+      else {
+        *(undefined1 *)(param_1 + 0x180) = 0x10;
+        CWodItem_SetAttribute(param_1 + 0x17c,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x17c,4,0xb);
+        *(undefined1 *)(param_1 + 400) = 0x11;
+        CWodItem_SetAttribute(param_1 + 0x18c,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x18c,4,0xc);
+        *(undefined1 *)(param_1 + 0x1a0) = 0x12;
+        CWodItem_SetAttribute(param_1 + 0x19c,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x19c,4,0xd);
+        *(undefined1 *)(param_1 + 0x1b0) = 0x13;
+        CWodItem_SetAttribute(param_1 + 0x1ac,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1ac,4,4);
+        *(undefined1 *)(param_1 + 0x1c0) = 0x14;
+        CWodItem_SetAttribute(param_1 + 0x1bc,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1bc,4,5);
+        *(undefined1 *)(param_1 + 0x1d0) = 0x15;
+        CWodItem_SetAttribute(param_1 + 0x1cc,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1cc,4,6);
+        *(undefined1 *)(param_1 + 0x1e0) = 0x16;
+        CWodItem_SetAttribute(param_1 + 0x1dc,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1dc,4,1);
+        *(undefined1 *)(param_1 + 0x1f0) = 0x17;
+        CWodItem_SetAttribute(param_1 + 0x1ec,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1ec,4,2);
+        *(undefined1 *)(param_1 + 0x200) = 0x18;
+        CWodItem_SetAttribute(param_1 + 0x1fc,0);
+        CWodItem_SetTwoBytesA(param_1 + 0x1fc,4,3);
+      }
+      uVar3 = 0x12;
+      *(undefined1 *)(param_1 + 0xc) = 0x90;
+    }
+  }
+  else {
+    *(undefined1 *)(param_1 + 0xc) = 0x92;
+  }
+  CWodPage_SetCursor(param_1,1);
+  CWodPage_SetSize(param_1,0);
+  for (uVar2 = 0; uVar2 < uVar3; uVar2 = uVar2 + 1 & 0xffff) {
+    CWodPage_AddItem(param_1,uVar2 * 0x10 + param_1 + 0xec);
+  }
+  CWodPage_SetAttribute(param_1,7);
+  return;
+}
+
+
+/* ---- disassembly ----
+ram:00095466  add -0x10,sp
+ram:00095468  st.w lp,0xc[sp]
+ram:0009546c  st.w r27,0x8[sp]
+ram:00095470  st.w r28,0x4[sp]
+ram:00095474  st.w r29,0x0[sp]
+ram:00095478  mov r6,r28
+ram:0009547a  mov 0x0,r29
+ram:0009547c  mov r29,r16
+ram:0009547e  shl 0x4,r16
+ram:00095480  mov r16,r17
+ram:00095482  movea 0xec,r28,r14
+ram:00095486  mov r17,r15
+ram:00095488  add r14,r15
+ram:0009548a  mov r15,r10
+ram:0009548c  mov 0x7,r13
+ram:0009548e  st.b r13,0x4[r10]
+ram:00095492  mov r29,r11
+ram:00095494  shl 0x4,r11
+ram:00095496  mov r11,r12
+ram:00095498  movea 0xec,r28,r17
+ram:0009549c  mov r12,r10
+ram:0009549e  add r17,r10
+ram:000954a0  mov r10,r6
+ram:000954a2  mov 0x0,r7
+ram:000954a4  jarl 0x0008a598,lp
+ram:000954a8  mov r29,r10
+ram:000954aa  add 0x1,r29
+ram:000954ac  zxh r29
+ram:000954ae  mov r10,r15
+ram:000954b0  shl 0x4,r15
+ram:000954b2  mov r15,r16
+ram:000954b4  movea 0xec,r28,r13
+ram:000954b8  mov r16,r14
+ram:000954ba  add r13,r14
+ram:000954bc  mov r14,r6
+ram:000954be  mov 0x3,r7
+ram:000954c0  movea 0x10,r0,r8
+ram:000954c4  jarl 0x0008a6f0,lp
+ram:000954c8  mov r29,r11
+ram:000954ca  shl 0x4,r11
+ram:000954cc  mov r11,r12
+ram:000954ce  movea 0xec,r28,r17
+ram:000954d2  mov r12,r10
+ram:000954d4  add r17,r10
+ram:000954d6  mov 0x8,r16
+ram:000954d8  st.b r16,0x4[r10]
+ram:000954dc  mov r29,r14
+ram:000954de  shl 0x4,r14
+ram:000954e0  mov r14,r15
+ram:000954e2  movea 0xec,r28,r12
+ram:000954e6  mov r15,r13
+ram:000954e8  add r12,r13
+ram:000954ea  mov r13,r6
+ram:000954ec  mov 0x0,r7
+ram:000954ee  jarl 0x0008a598,lp
+ram:000954f2  mov r29,r10
+ram:000954f4  add 0x1,r29
+ram:000954f6  zxh r29
+ram:000954f8  shl 0x4,r10
+ram:000954fa  mov r10,r11
+ram:000954fc  movea 0xec,r28,r16
+ram:00095500  mov r11,r17
+ram:00095502  add r16,r17
+ram:00095504  mov r17,r6
+ram:00095506  mov 0x1,r7
+ram:00095508  mov 0x2,r8
+ram:0009550a  jarl 0x0008a712,lp
+ram:0009550e  mov r29,r14
+ram:00095510  shl 0x4,r14
+ram:00095512  mov r14,r15
+ram:00095514  movea 0xec,r28,r12
+ram:00095518  mov r15,r13
+ram:0009551a  add r12,r13
+ram:0009551c  mov r13,r10
+ram:0009551e  mov 0x9,r11
+ram:00095520  st.b r11,0x4[r10]
+ram:00095524  mov r29,r17
+ram:00095526  shl 0x4,r17
+ram:00095528  mov r17,r10
+ram:0009552a  movea 0xec,r28,r15
+ram:0009552e  mov r10,r16
+ram:00095530  add r15,r16
+ram:00095532  mov r16,r6
+ram:00095534  mov 0x0,r7
+ram:00095536  jarl 0x0008a598,lp
+ram:0009553a  mov r29,r10
+ram:0009553c  add 0x1,r29
+ram:0009553e  zxh r29
+ram:00095540  mov r10,r13
+ram:00095542  shl 0x4,r13
+ram:00095544  mov r13,r14
+ram:00095546  movea 0xec,r28,r11
+ram:0009554a  mov r14,r12
+ram:0009554c  add r11,r12
+ram:0009554e  mov r12,r6
+ram:00095550  mov 0x2,r7
+ram:00095552  mov 0x0,r8
+ram:00095554  jarl 0x0008a712,lp
+ram:00095558  mov r29,r17
+ram:0009555a  shl 0x4,r17
+ram:0009555c  mov r17,r10
+ram:0009555e  movea 0xec,r28,r15
+ram:00095562  mov r10,r16
+ram:00095564  add r15,r16
+ram:00095566  mov r16,r10
+ram:00095568  mov 0xa,r14
+ram:0009556a  st.b r14,0x4[r10]
+ram:0009556e  mov r29,r12
+ram:00095570  shl 0x4,r12
+ram:00095572  mov r12,r13
+ram:00095574  movea 0xec,r28,r10
+ram:00095578  mov r13,r11
+ram:0009557a  add r10,r11
+ram:0009557c  mov r11,r6
+ram:0009557e  mov 0x0,r7
+ram:00095580  jarl 0x0008a598,lp
+ram:00095584  mov r29,r10
+ram:00095586  add 0x1,r29
+ram:00095588  zxh r29
+ram:0009558a  mov r10,r16
+ram:0009558c  shl 0x4,r16
+ram:0009558e  mov r16,r17
+ram:00095590  movea 0xec,r28,r14
+ram:00095594  mov r17,r15
+ram:00095596  add r14,r15
+ram:00095598  mov r15,r6
+ram:0009559a  mov 0x1,r7
+ram:0009559c  mov 0x0,r8
+ram:0009559e  jarl 0x0008a712,lp
+ram:000955a2  mov r29,r12
+ram:000955a4  shl 0x4,r12
+ram:000955a6  mov r12,r13
+ram:000955a8  movea 0xec,r28,r10
+ram:000955ac  mov r13,r11
+ram:000955ae  add r10,r11
+ram:000955b0  mov r11,r10
+ram:000955b2  mov 0xb,r17
+ram:000955b4  st.b r17,0x4[r10]
+ram:000955b8  mov r29,r15
+ram:000955ba  shl 0x4,r15
+ram:000955bc  mov r15,r16
+ram:000955be  movea 0xec,r28,r13
+ram:000955c2  mov r16,r14
+ram:000955c4  add r13,r14
+ram:000955c6  mov r14,r6
+ram:000955c8  mov 0x0,r7
+ram:000955ca  jarl 0x0008a598,lp
+ram:000955ce  mov r29,r10
+ram:000955d0  add 0x1,r29
+ram:000955d2  zxh r29
+ram:000955d4  mov r10,r11
+ram:000955d6  shl 0x4,r11
+ram:000955d8  mov r11,r12
+ram:000955da  movea 0xec,r28,r17
+ram:000955de  mov r12,r10
+ram:000955e0  add r17,r10
+ram:000955e2  mov r10,r6
+ram:000955e4  mov 0x3,r7
+ram:000955e6  mov 0x0,r8
+ram:000955e8  jarl 0x0008a712,lp
+ram:000955ec  mov r29,r15
+ram:000955ee  shl 0x4,r15
+ram:000955f0  mov r15,r16
+ram:000955f2  movea 0xec,r28,r13
+ram:000955f6  mov r16,r14
+ram:000955f8  add r13,r14
+ram:000955fa  mov r14,r10
+ram:000955fc  mov 0xc,r12
+ram:000955fe  st.b r12,0x4[r10]
+ram:00095602  mov r29,r10
+ram:00095604  shl 0x4,r10
+ram:00095606  mov r10,r11
+ram:00095608  movea 0xec,r28,r16
+ram:0009560c  mov r11,r17
+ram:0009560e  add r16,r17
+ram:00095610  mov r17,r6
+ram:00095612  mov 0x0,r7
+ram:00095614  jarl 0x0008a598,lp
+ram:00095618  mov r29,r10
+ram:0009561a  add 0x1,r29
+ram:0009561c  zxh r29
+ram:0009561e  mov r10,r14
+ram:00095620  shl 0x4,r14
+ram:00095622  mov r14,r15
+ram:00095624  movea 0xec,r28,r12
+ram:00095628  mov r15,r13
+ram:0009562a  add r12,r13
+ram:0009562c  mov r13,r6
+ram:0009562e  mov 0x1,r7
+ram:00095630  mov 0x1,r8
+ram:00095632  jarl 0x0008a712,lp
+ram:00095636  mov r29,r10
+ram:00095638  shl 0x4,r10
+ram:0009563a  mov r10,r11
+ram:0009563c  movea 0xec,r28,r16
+ram:00095640  mov r11,r17
+ram:00095642  add r16,r17
+ram:00095644  mov r17,r10
+ram:00095646  mov 0xd,r15
+ram:00095648  st.b r15,0x4[r10]
+ram:0009564c  mov r29,r13
+ram:0009564e  shl 0x4,r13
+ram:00095650  mov r13,r14
+ram:00095652  movea 0xec,r28,r11
+ram:00095656  mov r14,r12
+ram:00095658  add r11,r12
+ram:0009565a  mov r12,r6
+ram:0009565c  mov 0x0,r7
+ram:0009565e  jarl 0x0008a598,lp
+ram:00095662  mov r29,r10
+ram:00095664  add 0x1,r29
+ram:00095666  zxh r29
+ram:00095668  mov r10,r17
+ram:0009566a  shl 0x4,r17
+ram:0009566c  mov r17,r10
+ram:0009566e  movea 0xec,r28,r15
+ram:00095672  mov r10,r16
+ram:00095674  add r15,r16
+ram:00095676  mov r16,r6
+ram:00095678  movea 0x83,r0,r7
+ram:0009567c  jarl 0x0008a734,lp
+ram:00095680  mov r29,r13
+ram:00095682  shl 0x4,r13
+ram:00095684  mov r13,r14
+ram:00095686  movea 0xec,r28,r11
+ram:0009568a  mov r14,r12
+ram:0009568c  add r11,r12
+ram:0009568e  mov r12,r11
+ram:00095690  mov 0xe,r10
+ram:00095692  st.b r10,0x4[r11]
+ram:00095696  mov r29,r16
+ram:00095698  shl 0x4,r16
+ram:0009569a  mov r16,r17
+ram:0009569c  movea 0xec,r28,r14
+ram:000956a0  mov r17,r15
+ram:000956a2  add r14,r15
+ram:000956a4  mov r15,r6
+ram:000956a6  mov 0x0,r7
+ram:000956a8  jarl 0x0008a598,lp
+ram:000956ac  mov r29,r10
+ram:000956ae  add 0x1,r29
+ram:000956b0  zxh r29
+ram:000956b2  mov r10,r12
+ram:000956b4  shl 0x4,r12
+ram:000956b6  mov r12,r13
+ram:000956b8  movea 0xec,r28,r10
+ram:000956bc  mov r13,r11
+ram:000956be  add r10,r11
+ram:000956c0  mov r11,r6
+ram:000956c2  movea 0x80,r0,r7
+ram:000956c6  jarl 0x0008a734,lp
+ram:000956ca  mov r29,r16
+ram:000956cc  shl 0x4,r16
+ram:000956ce  mov r16,r17
+ram:000956d0  movea 0xec,r28,r14
+ram:000956d4  mov r17,r15
+ram:000956d6  add r14,r15
+ram:000956d8  mov r15,r10
+ram:000956da  mov 0xf,r13
+ram:000956dc  st.b r13,0x4[r10]
+ram:000956e0  mov r29,r11
+ram:000956e2  shl 0x4,r11
+ram:000956e4  mov r11,r12
+ram:000956e6  movea 0xec,r28,r17
+ram:000956ea  mov r12,r10
+ram:000956ec  add r17,r10
+ram:000956ee  mov r10,r6
+ram:000956f0  mov 0x0,r7
+ram:000956f2  jarl 0x0008a598,lp
+ram:000956f6  mov r29,r10
+ram:000956f8  add 0x1,r29
+ram:000956fa  zxh r29
+ram:000956fc  mov r10,r15
+ram:000956fe  shl 0x4,r15
+ram:00095700  mov r15,r16
+ram:00095702  movea 0xec,r28,r13
+ram:00095706  mov r16,r14
+ram:00095708  add r13,r14
+ram:0009570a  mov r14,r6
+ram:0009570c  movea 0x81,r0,r7
+ram:00095710  jarl 0x0008a734,lp
+ram:00095714  jarl 0x00039236,lp
+ram:00095718  cmp r0,r10
+ram:0009571a  be 0x00095730
+ram:0009571c  jarl 0x00039202,lp
+ram:00095720  cmp r0,r10
+ram:00095722  be 0x00095730
+ram:00095724  movea 0x92,r0,r12
+ram:00095728  st.b r12,0xc[r28]
+ram:0009572c  jr 0x00095d2c
+ram:00095730  LAB_ram_00095730: jarl 0x00039236,lp
+ram:00095734  cmp r0,r10
+ram:00095736  bne 0x0009573c
+ram:00095738  jr 0x00095cd6
+ram:0009573c  LAB_ram_0009573c: jarl 0x000392c4,lp
+ram:00095740  cmp r0,r10
+ram:00095742  bne 0x00095748
+ram:00095744  jr 0x00095cd6
+ram:00095748  LAB_ram_00095748: jarl 0x000392de,lp
+ram:0009574c  cmp r0,r10
+ram:0009574e  bne 0x0009576c
+ram:00095750  jarl 0x000392f8,lp
+ram:00095754  cmp r0,r10
+ram:00095756  bne 0x0009576c
+ram:00095758  jarl 0x00039312,lp
+ram:0009575c  cmp r0,r10
+ram:0009575e  bne 0x0009576c
+ram:00095760  jarl 0x0003938c,lp
+ram:00095764  cmp r0,r10
+ram:00095766  bne 0x0009576c
+ram:00095768  jr 0x00095cd6
+ram:0009576c  LAB_ram_0009576c: jarl 0x0003938c,lp
+ram:00095770  cmp r0,r10
+ram:00095772  be 0x00095778
+ram:00095774  jr 0x00095a24
+ram:00095778  LAB_ram_00095778: mov r29,r10
+ram:0009577a  shl 0x4,r10
+ram:0009577c  mov r10,r11
+ram:0009577e  movea 0xec,r28,r16
+ram:00095782  mov r11,r17
+ram:00095784  add r16,r17
+ram:00095786  mov r17,r10
+ram:00095788  movea 0x10,r0,r15
+ram:0009578c  st.b r15,0x4[r10]
+ram:00095790  mov r29,r13
+ram:00095792  shl 0x4,r13
+ram:00095794  mov r13,r14
+ram:00095796  movea 0xec,r28,r11
+ram:0009579a  mov r14,r12
+ram:0009579c  add r11,r12
+ram:0009579e  mov r12,r6
+ram:000957a0  mov 0x0,r7
+ram:000957a2  jarl 0x0008a598,lp
+ram:000957a6  mov r29,r10
+ram:000957a8  add 0x1,r29
+ram:000957aa  zxh r29
+ram:000957ac  mov r10,r17
+ram:000957ae  shl 0x4,r17
+ram:000957b0  mov r17,r10
+ram:000957b2  movea 0xec,r28,r15
+ram:000957b6  mov r10,r16
+ram:000957b8  add r15,r16
+ram:000957ba  mov r16,r6
+ram:000957bc  mov 0x4,r7
+ram:000957be  mov 0x1,r8
+ram:000957c0  jarl 0x0008a6f0,lp
+ram:000957c4  mov r29,r13
+ram:000957c6  shl 0x4,r13
+ram:000957c8  mov r13,r14
+ram:000957ca  movea 0xec,r28,r11
+ram:000957ce  mov r14,r12
+ram:000957d0  add r11,r12
+ram:000957d2  mov r12,r11
+ram:000957d4  movea 0x11,r0,r10
+ram:000957d8  st.b r10,0x4[r11]
+ram:000957dc  mov r29,r16
+ram:000957de  shl 0x4,r16
+ram:000957e0  mov r16,r17
+ram:000957e2  movea 0xec,r28,r14
+ram:000957e6  mov r17,r15
+ram:000957e8  add r14,r15
+ram:000957ea  mov r15,r6
+ram:000957ec  mov 0x0,r7
+ram:000957ee  jarl 0x0008a598,lp
+ram:000957f2  mov r29,r10
+ram:000957f4  add 0x1,r29
+ram:000957f6  zxh r29
+ram:000957f8  mov r10,r12
+ram:000957fa  shl 0x4,r12
+ram:000957fc  mov r12,r13
+ram:000957fe  movea 0xec,r28,r10
+ram:00095802  mov r13,r11
+ram:00095804  add r10,r11
+ram:00095806  mov r11,r6
+ram:00095808  mov 0x4,r7
+ram:0009580a  mov 0x2,r8
+ram:0009580c  jarl 0x0008a6f0,lp
+ram:00095810  mov r29,r16
+ram:00095812  shl 0x4,r16
+ram:00095814  mov r16,r17
+ram:00095816  movea 0xec,r28,r14
+ram:0009581a  mov r17,r15
+ram:0009581c  add r14,r15
+ram:0009581e  mov r15,r10
+ram:00095820  movea 0x12,r0,r13
+ram:00095824  st.b r13,0x4[r10]
+ram:00095828  mov r29,r11
+ram:0009582a  shl 0x4,r11
+ram:0009582c  mov r11,r12
+ram:0009582e  movea 0xec,r28,r17
+ram:00095832  mov r12,r10
+ram:00095834  add r17,r10
+ram:00095836  mov r10,r6
+ram:00095838  mov 0x0,r7
+ram:0009583a  jarl 0x0008a598,lp
+ram:0009583e  mov r29,r10
+ram:00095840  add 0x1,r29
+ram:00095842  zxh r29
+ram:00095844  mov r10,r15
+ram:00095846  shl 0x4,r15
+ram:00095848  mov r15,r16
+ram:0009584a  movea 0xec,r28,r13
+ram:0009584e  mov r16,r14
+ram:00095850  add r13,r14
+ram:00095852  mov r14,r6
+ram:00095854  mov 0x4,r7
+ram:00095856  mov 0x3,r8
+ram:00095858  jarl 0x0008a6f0,lp
+ram:0009585c  mov r29,r11
+ram:0009585e  shl 0x4,r11
+ram:00095860  mov r11,r12
+ram:00095862  movea 0xec,r28,r17
+ram:00095866  mov r12,r10
+ram:00095868  add r17,r10
+ram:0009586a  movea 0x13,r0,r16
+ram:0009586e  st.b r16,0x4[r10]
+ram:00095872  mov r29,r14
+ram:00095874  shl 0x4,r14
+ram:00095876  mov r14,r15
+ram:00095878  movea 0xec,r28,r12
+ram:0009587c  mov r15,r13
+ram:0009587e  add r12,r13
+ram:00095880  mov r13,r6
+ram:00095882  mov 0x0,r7
+ram:00095884  jarl 0x0008a598,lp
+ram:00095888  mov r29,r10
+ram:0009588a  add 0x1,r29
+ram:0009588c  zxh r29
+ram:0009588e  shl 0x4,r10
+ram:00095890  mov r10,r11
+ram:00095892  movea 0xec,r28,r16
+ram:00095896  mov r11,r17
+ram:00095898  add r16,r17
+ram:0009589a  mov r17,r6
+ram:0009589c  mov 0x4,r7
+ram:0009589e  mov 0x4,r8
+ram:000958a0  jarl 0x0008a6f0,lp
+ram:000958a4  mov r29,r14
+ram:000958a6  shl 0x4,r14
+ram:000958a8  mov r14,r15
+ram:000958aa  movea 0xec,r28,r12
+ram:000958ae  mov r15,r13
+ram:000958b0  add r12,r13
+ram:000958b2  mov r13,r10
+ram:000958b4  movea 0x14,r0,r11
+ram:000958b8  st.b r11,0x4[r10]
+ram:000958bc  mov r29,r17
+ram:000958be  shl 0x4,r17
+ram:000958c0  mov r17,r10
+ram:000958c2  movea 0xec,r28,r15
+ram:000958c6  mov r10,r16
+ram:000958c8  add r15,r16
+ram:000958ca  mov r16,r6
+ram:000958cc  mov 0x0,r7
+ram:000958ce  jarl 0x0008a598,lp
+ram:000958d2  mov r29,r10
+ram:000958d4  add 0x1,r29
+ram:000958d6  zxh r29
+ram:000958d8  mov r10,r13
+ram:000958da  shl 0x4,r13
+ram:000958dc  mov r13,r14
+ram:000958de  movea 0xec,r28,r11
+ram:000958e2  mov r14,r12
+ram:000958e4  add r11,r12
+ram:000958e6  mov r12,r6
+ram:000958e8  mov 0x4,r7
+ram:000958ea  mov 0x5,r8
+ram:000958ec  jarl 0x0008a6f0,lp
+ram:000958f0  mov r29,r17
+ram:000958f2  shl 0x4,r17
+ram:000958f4  mov r17,r10
+ram:000958f6  movea 0xec,r28,r15
+ram:000958fa  mov r10,r16
+ram:000958fc  add r15,r16
+ram:000958fe  mov r16,r10
+ram:00095900  movea 0x15,r0,r14
+ram:00095904  st.b r14,0x4[r10]
+ram:00095908  mov r29,r12
+ram:0009590a  shl 0x4,r12
+ram:0009590c  mov r12,r13
+ram:0009590e  movea 0xec,r28,r10
+ram:00095912  mov r13,r11
+ram:00095914  add r10,r11
+ram:00095916  mov r11,r6
+ram:00095918  mov 0x0,r7
+ram:0009591a  jarl 0x0008a598,lp
+ram:0009591e  mov r29,r10
+ram:00095920  add 0x1,r29
+ram:00095922  zxh r29
+ram:00095924  mov r10,r16
+ram:00095926  shl 0x4,r16
+ram:00095928  mov r16,r17
+ram:0009592a  movea 0xec,r28,r14
+ram:0009592e  mov r17,r15
+ram:00095930  add r14,r15
+ram:00095932  mov r15,r6
+ram:00095934  mov 0x4,r7
+ram:00095936  mov 0x6,r8
+ram:00095938  jarl 0x0008a6f0,lp
+ram:0009593c  mov r29,r12
+ram:0009593e  shl 0x4,r12
+ram:00095940  mov r12,r13
+ram:00095942  movea 0xec,r28,r10
+ram:00095946  mov r13,r11
+ram:00095948  add r10,r11
+ram:0009594a  mov r11,r10
+ram:0009594c  movea 0x16,r0,r17
+ram:00095950  st.b r17,0x4[r10]
+ram:00095954  mov r29,r15
+ram:00095956  shl 0x4,r15
+ram:00095958  mov r15,r16
+ram:0009595a  movea 0xec,r28,r13
+ram:0009595e  mov r16,r14
+ram:00095960  add r13,r14
+ram:00095962  mov r14,r6
+ram:00095964  mov 0x0,r7
+ram:00095966  jarl 0x0008a598,lp
+ram:0009596a  mov r29,r10
+ram:0009596c  add 0x1,r29
+ram:0009596e  zxh r29
+ram:00095970  mov r10,r11
+ram:00095972  shl 0x4,r11
+ram:00095974  mov r11,r12
+ram:00095976  movea 0xec,r28,r17
+ram:0009597a  mov r12,r10
+ram:0009597c  add r17,r10
+ram:0009597e  mov r10,r6
+ram:00095980  mov 0x4,r7
+ram:00095982  mov 0x8,r8
+ram:00095984  jarl 0x0008a6f0,lp
+ram:00095988  mov r29,r15
+ram:0009598a  shl 0x4,r15
+ram:0009598c  mov r15,r16
+ram:0009598e  movea 0xec,r28,r13
+ram:00095992  mov r16,r14
+ram:00095994  add r13,r14
+ram:00095996  mov r14,r10
+ram:00095998  movea 0x17,r0,r12
+ram:0009599c  st.b r12,0x4[r10]
+ram:000959a0  mov r29,r10
+ram:000959a2  shl 0x4,r10
+ram:000959a4  mov r10,r11
+ram:000959a6  movea 0xec,r28,r16
+ram:000959aa  mov r11,r17
+ram:000959ac  add r16,r17
+ram:000959ae  mov r17,r6
+ram:000959b0  mov 0x0,r7
+ram:000959b2  jarl 0x0008a598,lp
+ram:000959b6  mov r29,r10
+ram:000959b8  add 0x1,r29
+ram:000959ba  zxh r29
+ram:000959bc  mov r10,r14
+ram:000959be  shl 0x4,r14
+ram:000959c0  mov r14,r15
+ram:000959c2  movea 0xec,r28,r12
+ram:000959c6  mov r15,r13
+ram:000959c8  add r12,r13
+ram:000959ca  mov r13,r6
+ram:000959cc  mov 0x4,r7
+ram:000959ce  mov 0x9,r8
+ram:000959d0  jarl 0x0008a6f0,lp
+ram:000959d4  mov r29,r10
+ram:000959d6  shl 0x4,r10
+ram:000959d8  mov r10,r11
+ram:000959da  movea 0xec,r28,r16
+ram:000959de  mov r11,r17
+ram:000959e0  add r16,r17
+ram:000959e2  mov r17,r10
+ram:000959e4  movea 0x18,r0,r15
+ram:000959e8  st.b r15,0x4[r10]
+ram:000959ec  mov r29,r13
+ram:000959ee  shl 0x4,r13
+ram:000959f0  mov r13,r14
+ram:000959f2  movea 0xec,r28,r11
+ram:000959f6  mov r14,r12
+ram:000959f8  add r11,r12
+ram:000959fa  mov r12,r6
+ram:000959fc  mov 0x0,r7
+ram:000959fe  jarl 0x0008a598,lp
+ram:00095a02  mov r29,r10
+ram:00095a04  add 0x1,r29
+ram:00095a06  zxh r29
+ram:00095a08  mov r10,r17
+ram:00095a0a  shl 0x4,r17
+ram:00095a0c  mov r17,r10
+ram:00095a0e  movea 0xec,r28,r15
+ram:00095a12  mov r10,r16
+ram:00095a14  add r15,r16
+ram:00095a16  mov r16,r6
+ram:00095a18  mov 0x4,r7
+ram:00095a1a  mov 0xa,r8
+ram:00095a1c  jarl 0x0008a6f0,lp
+ram:00095a20  jr 0x00095ccc
+ram:00095a24  LAB_ram_00095a24: mov r29,r13
+ram:00095a26  shl 0x4,r13
+ram:00095a28  mov r13,r14
+ram:00095a2a  movea 0xec,r28,r11
+ram:00095a2e  mov r14,r12
+ram:00095a30  add r11,r12
+ram:00095a32  mov r12,r11
+ram:00095a34  movea 0x10,r0,r10
+ram:00095a38  st.b r10,0x4[r11]
+ram:00095a3c  mov r29,r16
+ram:00095a3e  shl 0x4,r16
+ram:00095a40  mov r16,r17
+ram:00095a42  movea 0xec,r28,r14
+ram:00095a46  mov r17,r15
+ram:00095a48  add r14,r15
+ram:00095a4a  mov r15,r6
+ram:00095a4c  mov 0x0,r7
+ram:00095a4e  jarl 0x0008a598,lp
+ram:00095a52  mov r29,r10
+ram:00095a54  add 0x1,r29
+ram:00095a56  zxh r29
+ram:00095a58  mov r10,r12
+ram:00095a5a  shl 0x4,r12
+ram:00095a5c  mov r12,r13
+ram:00095a5e  movea 0xec,r28,r10
+ram:00095a62  mov r13,r11
+ram:00095a64  add r10,r11
+ram:00095a66  mov r11,r6
+ram:00095a68  mov 0x4,r7
+ram:00095a6a  mov 0xb,r8
+ram:00095a6c  jarl 0x0008a6f0,lp
+ram:00095a70  mov r29,r16
+ram:00095a72  shl 0x4,r16
+ram:00095a74  mov r16,r17
+ram:00095a76  movea 0xec,r28,r14
+ram:00095a7a  mov r17,r15
+ram:00095a7c  add r14,r15
+ram:00095a7e  mov r15,r10
+ram:00095a80  movea 0x11,r0,r13
+ram:00095a84  st.b r13,0x4[r10]
+ram:00095a88  mov r29,r11
+ram:00095a8a  shl 0x4,r11
+ram:00095a8c  mov r11,r12
+ram:00095a8e  movea 0xec,r28,r17
+ram:00095a92  mov r12,r10
+ram:00095a94  add r17,r10
+ram:00095a96  mov r10,r6
+ram:00095a98  mov 0x0,r7
+ram:00095a9a  jarl 0x0008a598,lp
+ram:00095a9e  mov r29,r10
+ram:00095aa0  add 0x1,r29
+ram:00095aa2  zxh r29
+ram:00095aa4  mov r10,r15
+ram:00095aa6  shl 0x4,r15
+ram:00095aa8  mov r15,r16
+ram:00095aaa  movea 0xec,r28,r13
+ram:00095aae  mov r16,r14
+ram:00095ab0  add r13,r14
+ram:00095ab2  mov r14,r6
+ram:00095ab4  mov 0x4,r7
+ram:00095ab6  mov 0xc,r8
+ram:00095ab8  jarl 0x0008a6f0,lp
+ram:00095abc  mov r29,r11
+ram:00095abe  shl 0x4,r11
+ram:00095ac0  mov r11,r12
+ram:00095ac2  movea 0xec,r28,r17
+ram:00095ac6  mov r12,r10
+ram:00095ac8  add r17,r10
+ram:00095aca  movea 0x12,r0,r16
+ram:00095ace  st.b r16,0x4[r10]
+ram:00095ad2  mov r29,r14
+ram:00095ad4  shl 0x4,r14
+ram:00095ad6  mov r14,r15
+ram:00095ad8  movea 0xec,r28,r12
+ram:00095adc  mov r15,r13
+ram:00095ade  add r12,r13
+ram:00095ae0  mov r13,r6
+ram:00095ae2  mov 0x0,r7
+ram:00095ae4  jarl 0x0008a598,lp
+ram:00095ae8  mov r29,r10
+ram:00095aea  add 0x1,r29
+ram:00095aec  zxh r29
+ram:00095aee  shl 0x4,r10
+ram:00095af0  mov r10,r11
+ram:00095af2  movea 0xec,r28,r16
+ram:00095af6  mov r11,r17
+ram:00095af8  add r16,r17
+ram:00095afa  mov r17,r6
+ram:00095afc  mov 0x4,r7
+ram:00095afe  mov 0xd,r8
+ram:00095b00  jarl 0x0008a6f0,lp
+ram:00095b04  mov r29,r14
+ram:00095b06  shl 0x4,r14
+ram:00095b08  mov r14,r15
+ram:00095b0a  movea 0xec,r28,r12
+ram:00095b0e  mov r15,r13
+ram:00095b10  add r12,r13
+ram:00095b12  mov r13,r10
+ram:00095b14  movea 0x13,r0,r11
+ram:00095b18  st.b r11,0x4[r10]
+ram:00095b1c  mov r29,r17
+ram:00095b1e  shl 0x4,r17
+ram:00095b20  mov r17,r10
+ram:00095b22  movea 0xec,r28,r15
+ram:00095b26  mov r10,r16
+ram:00095b28  add r15,r16
+ram:00095b2a  mov r16,r6
+ram:00095b2c  mov 0x0,r7
+ram:00095b2e  jarl 0x0008a598,lp
+ram:00095b32  mov r29,r10
+ram:00095b34  add 0x1,r29
+ram:00095b36  zxh r29
+ram:00095b38  mov r10,r13
+ram:00095b3a  shl 0x4,r13
+ram:00095b3c  mov r13,r14
+ram:00095b3e  movea 0xec,r28,r11
+ram:00095b42  mov r14,r12
+ram:00095b44  add r11,r12
+ram:00095b46  mov r12,r6
+ram:00095b48  mov 0x4,r7
+ram:00095b4a  mov 0x4,r8
+ram:00095b4c  jarl 0x0008a6f0,lp
+ram:00095b50  mov r29,r17
+ram:00095b52  shl 0x4,r17
+ram:00095b54  mov r17,r10
+ram:00095b56  movea 0xec,r28,r15
+ram:00095b5a  mov r10,r16
+ram:00095b5c  add r15,r16
+ram:00095b5e  mov r16,r10
+ram:00095b60  movea 0x14,r0,r14
+ram:00095b64  st.b r14,0x4[r10]
+ram:00095b68  mov r29,r12
+ram:00095b6a  shl 0x4,r12
+ram:00095b6c  mov r12,r13
+ram:00095b6e  movea 0xec,r28,r10
+ram:00095b72  mov r13,r11
+ram:00095b74  add r10,r11
+ram:00095b76  mov r11,r6
+ram:00095b78  mov 0x0,r7
+ram:00095b7a  jarl 0x0008a598,lp
+ram:00095b7e  mov r29,r10
+ram:00095b80  add 0x1,r29
+ram:00095b82  zxh r29
+ram:00095b84  mov r10,r16
+ram:00095b86  shl 0x4,r16
+ram:00095b88  mov r16,r17
+ram:00095b8a  movea 0xec,r28,r14
+ram:00095b8e  mov r17,r15
+ram:00095b90  add r14,r15
+ram:00095b92  mov r15,r6
+ram:00095b94  mov 0x4,r7
+ram:00095b96  mov 0x5,r8
+ram:00095b98  jarl 0x0008a6f0,lp
+ram:00095b9c  mov r29,r12
+ram:00095b9e  shl 0x4,r12
+ram:00095ba0  mov r12,r13
+ram:00095ba2  movea 0xec,r28,r10
+ram:00095ba6  mov r13,r11
+ram:00095ba8  add r10,r11
+ram:00095baa  mov r11,r10
+ram:00095bac  movea 0x15,r0,r17
+ram:00095bb0  st.b r17,0x4[r10]
+ram:00095bb4  mov r29,r15
+ram:00095bb6  shl 0x4,r15
+ram:00095bb8  mov r15,r16
+ram:00095bba  movea 0xec,r28,r13
+ram:00095bbe  mov r16,r14
+ram:00095bc0  add r13,r14
+ram:00095bc2  mov r14,r6
+ram:00095bc4  mov 0x0,r7
+ram:00095bc6  jarl 0x0008a598,lp
+ram:00095bca  mov r29,r10
+ram:00095bcc  add 0x1,r29
+ram:00095bce  zxh r29
+ram:00095bd0  mov r10,r11
+ram:00095bd2  shl 0x4,r11
+ram:00095bd4  mov r11,r12
+ram:00095bd6  movea 0xec,r28,r17
+ram:00095bda  mov r12,r10
+ram:00095bdc  add r17,r10
+ram:00095bde  mov r10,r6
+ram:00095be0  mov 0x4,r7
+ram:00095be2  mov 0x6,r8
+ram:00095be4  jarl 0x0008a6f0,lp
+ram:00095be8  mov r29,r15
+ram:00095bea  shl 0x4,r15
+ram:00095bec  mov r15,r16
+ram:00095bee  movea 0xec,r28,r13
+ram:00095bf2  mov r16,r14
+ram:00095bf4  add r13,r14
+ram:00095bf6  mov r14,r10
+ram:00095bf8  movea 0x16,r0,r12
+ram:00095bfc  st.b r12,0x4[r10]
+ram:00095c00  mov r29,r10
+ram:00095c02  shl 0x4,r10
+ram:00095c04  mov r10,r11
+ram:00095c06  movea 0xec,r28,r16
+ram:00095c0a  mov r11,r17
+ram:00095c0c  add r16,r17
+ram:00095c0e  mov r17,r6
+ram:00095c10  mov 0x0,r7
+ram:00095c12  jarl 0x0008a598,lp
+ram:00095c16  mov r29,r10
+ram:00095c18  add 0x1,r29
+ram:00095c1a  zxh r29
+ram:00095c1c  mov r10,r14
+ram:00095c1e  shl 0x4,r14
+ram:00095c20  mov r14,r15
+ram:00095c22  movea 0xec,r28,r12
+ram:00095c26  mov r15,r13
+ram:00095c28  add r12,r13
+ram:00095c2a  mov r13,r6
+ram:00095c2c  mov 0x4,r7
+ram:00095c2e  mov 0x1,r8
+ram:00095c30  jarl 0x0008a6f0,lp
+ram:00095c34  mov r29,r10
+ram:00095c36  shl 0x4,r10
+ram:00095c38  mov r10,r11
+ram:00095c3a  movea 0xec,r28,r16
+ram:00095c3e  mov r11,r17
+ram:00095c40  add r16,r17
+ram:00095c42  mov r17,r10
+ram:00095c44  movea 0x17,r0,r15
+ram:00095c48  st.b r15,0x4[r10]
+ram:00095c4c  mov r29,r13
+ram:00095c4e  shl 0x4,r13
+ram:00095c50  mov r13,r14
+ram:00095c52  movea 0xec,r28,r11
+ram:00095c56  mov r14,r12
+ram:00095c58  add r11,r12
+ram:00095c5a  mov r12,r6
+ram:00095c5c  mov 0x0,r7
+ram:00095c5e  jarl 0x0008a598,lp
+ram:00095c62  mov r29,r10
+ram:00095c64  add 0x1,r29
+ram:00095c66  zxh r29
+ram:00095c68  mov r10,r17
+ram:00095c6a  shl 0x4,r17
+ram:00095c6c  mov r17,r10
+ram:00095c6e  movea 0xec,r28,r15
+ram:00095c72  mov r10,r16
+ram:00095c74  add r15,r16
+ram:00095c76  mov r16,r6
+ram:00095c78  mov 0x4,r7
+ram:00095c7a  mov 0x2,r8
+ram:00095c7c  jarl 0x0008a6f0,lp
+ram:00095c80  mov r29,r13
+ram:00095c82  shl 0x4,r13
+ram:00095c84  mov r13,r14
+ram:00095c86  movea 0xec,r28,r11
+ram:00095c8a  mov r14,r12
+ram:00095c8c  add r11,r12
+ram:00095c8e  mov r12,r11
+ram:00095c90  movea 0x18,r0,r10
+ram:00095c94  st.b r10,0x4[r11]
+ram:00095c98  mov r29,r16
+ram:00095c9a  shl 0x4,r16
+ram:00095c9c  mov r16,r17
+ram:00095c9e  movea 0xec,r28,r14
+ram:00095ca2  mov r17,r15
+ram:00095ca4  add r14,r15
+ram:00095ca6  mov r15,r6
+ram:00095ca8  mov 0x0,r7
+ram:00095caa  jarl 0x0008a598,lp
+ram:00095cae  mov r29,r10
+ram:00095cb0  add 0x1,r29
+ram:00095cb2  zxh r29
+ram:00095cb4  mov r10,r12
+ram:00095cb6  shl 0x4,r12
+ram:00095cb8  mov r12,r13
+ram:00095cba  movea 0xec,r28,r10
+ram:00095cbe  mov r13,r11
+ram:00095cc0  add r10,r11
+ram:00095cc2  mov r11,r6
+ram:00095cc4  mov 0x4,r7
+ram:00095cc6  mov 0x3,r8
+ram:00095cc8  jarl 0x0008a6f0,lp
+ram:00095ccc  LAB_ram_00095ccc: movea 0x90,r0,r17
+ram:00095cd0  st.b r17,0xc[r28]
+ram:00095cd4  br 0x00095d2c
+ram:00095cd6  LAB_ram_00095cd6: mov r29,r15
+ram:00095cd8  shl 0x4,r15
+ram:00095cda  mov r15,r16
+ram:00095cdc  movea 0xec,r28,r13
+ram:00095ce0  mov r16,r14
+ram:00095ce2  add r13,r14
+ram:00095ce4  mov r14,r10
+ram:00095ce6  movea 0x10,r0,r12
+ram:00095cea  st.b r12,0x4[r10]
+ram:00095cee  mov r29,r10
+ram:00095cf0  shl 0x4,r10
+ram:00095cf2  mov r10,r11
+ram:00095cf4  movea 0xec,r28,r16
+ram:00095cf8  mov r11,r17
+ram:00095cfa  add r16,r17
+ram:00095cfc  mov r17,r6
+ram:00095cfe  mov 0x0,r7
+ram:00095d00  jarl 0x0008a598,lp
+ram:00095d04  mov r29,r10
+ram:00095d06  add 0x1,r29
+ram:00095d08  zxh r29
+ram:00095d0a  mov r10,r14
+ram:00095d0c  shl 0x4,r14
+ram:00095d0e  mov r14,r15
+ram:00095d10  movea 0xec,r28,r12
+ram:00095d14  mov r15,r13
+ram:00095d16  add r12,r13
+ram:00095d18  mov r13,r6
+ram:00095d1a  mov 0xc,r7
+ram:00095d1c  movea 0x21,r0,r8
+ram:00095d20  jarl 0x0008a6f0,lp
+ram:00095d24  movea 0x91,r0,r11
+ram:00095d28  st.b r11,0xc[r28]
+ram:00095d2c  LAB_ram_00095d2c: mov r28,r6
+ram:00095d2e  mov 0x1,r7
+ram:00095d30  jarl 0x0008daae,lp
+ram:00095d34  mov r28,r6
+ram:00095d36  mov 0x0,r7
+ram:00095d38  jarl 0x0008da96,lp
+ram:00095d3c  mov 0x0,r27
+ram:00095d3e  br 0x00095d5a
+ram:00095d40  LAB_ram_00095d40: mov r28,r6
+ram:00095d42  mov r27,r17
+ram:00095d44  shl 0x4,r17
+ram:00095d46  mov r17,r10
+ram:00095d48  movea 0xec,r28,r15
+ram:00095d4c  mov r10,r16
+ram:00095d4e  add r15,r16
+ram:00095d50  mov r16,r7
+ram:00095d52  jarl 0x0008d89a,lp
+ram:00095d56  add 0x1,r27
+ram:00095d58  zxh r27
+ram:00095d5a  LAB_ram_00095d5a: mov r27,r14
+ram:00095d5c  mov r29,r13
+ram:00095d5e  cmp r13,r14
+ram:00095d60  bc 0x00095d40
+ram:00095d62  mov r28,r6
+ram:00095d64  mov 0x7,r7
+ram:00095d66  jarl 0x0008dace,lp
+ram:00095d6a  ld.w 0xc[sp],lp
+ram:00095d6e  ld.w 0x0[sp],r29
+ram:00095d72  ld.w 0x4[sp],r28
+ram:00095d76  ld.w 0x8[sp],r27
+ram:00095d7a  addi 0x10,sp,sp
+ram:00095d7e  jmp [lp]
+*/

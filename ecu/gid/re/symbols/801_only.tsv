@@ -1,0 +1,27 @@
+kind	addr	name	comment	confidence
+func	039b2e	cfg_bc_speed_enabled	Always 0: switches the BC "Speed" item off	high
+func	03f27a	did_04_release_name	DID 04 (MS-CAN list, entry CBBA4): 25 characters "8.0.1_DS-2.0.3_w736.3"; not in 8.0.0	high
+func	041a0c	diag2_did_04_release_name	Same as 03F27A for the LS-CAN list (entry CC02C)	high
+func	042cce	DisplayCtrl_LogStartTemps	Start-up: resets the sensors, writes the first board, LED and LCD temperatures to the log, first contrast setting	high
+func	083b06	CSpeed_Empty	Empty virtual method of a base class	med
+func	083b08	CSpeed_V8_Empty	Empty; same slot as CAverageSpeed_V8_Empty	high
+func	083b0a	CSpeed_SetErrorDisplayable	Same slot as CAverageSpeed_SetErrorDisplayable	high
+func	083b10	CSpeed_dtor	Frees the object when bit 0 is set	high
+func	083b32	CSpeed_V15_Return1	Returns 1; same slot as CAverageSpeed_V15_Return1	high
+func	083b38	CSpeed_ctor	Object of A0h bytes, vtable D7E28	high
+func	083c16	CSpeed_StartAccumulate	Not frozen any more, empty ring of the last speeds	high
+func	083c60	CSpeed_RestartCalculation	Clears the ring and starts again	high
+func	083ca4	CSpeed_PrintValue	Slot of CalculateFunctionValue: average as text, plus a log line	high
+func	083cf8	CSpeed_GetUnitText	Unit text, fetched when it is not there yet	high
+func	083d40	CSpeed_LoadUnitText	Unit text 1 (km/h or mph)	med
+func	083d68	CSpeed_Calc	Mean of the last 3 speeds in the ring, divided by 1000 (km/h) or 1609 (mph)	high
+func	083ea4	CSpeed_Reset	Start state 6, next calculation B86h = 2950 ticks later	high
+func	083f1a	CSpeed_DpidRequest	Answers DPID 0E with the input speed	high
+func	083f58	CSpeed_GetConfigData	Slot of GetRtcAddresses: settings at D7ED0	high
+func	083f82	CSpeed_CalculateFunction	Speed valid and ignition state 0: puts the speed into the ring	high
+func	083fe6	CSpeed_ReadSnapshotValues	Empty: nothing is kept	high
+func	083fe8	CSpeed_WriteSnapshotValues	Empty: nothing is kept	high
+func	083fea	CSpeed_GetInputSignalsOk	Is the input speed valid?	high
+func	084008	CSpeedInput_dtor	Destructor of the small class at D7ED4	med
+func	0ac572	crt_entry_0	Two bytes before crt_entry; the start code runs through	med
+func	0c1610	crt_empty_hook	Does nothing, called twice during start-up	high

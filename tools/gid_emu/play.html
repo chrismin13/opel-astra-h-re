@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes>
+<title>GID emulator</title>
+<style>
+/* The centre console of the Astra-H in satin stone. Every length is in --u, a hundredth of its width. */
+:root{--u:min(.97vw,4.6px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#1b1a18}
+body{margin:0 auto;padding:calc(1.5*var(--u)) 0 calc(4*var(--u));width:calc(100*var(--u));font:600 calc(3.1*var(--u))/1.1 system-ui,sans-serif;color:#ffb52e;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:pan-y}
+#hood{background:linear-gradient(#0f0f10,#2a2a2b 60%,#1a1a1b);border-radius:calc(5*var(--u)) calc(5*var(--u)) 0 0;padding:calc(3.5*var(--u)) calc(6*var(--u)) calc(3*var(--u))}
+#screen{display:block;width:100%;image-rendering:pixelated;background:#2d1905;border-radius:calc(.8*var(--u));box-shadow:0 0 calc(5*var(--u)) #ff9d1c44}
+#console{position:relative;background:linear-gradient(100deg,#8b857a,#a8a297 22%,#9a9489 50%,#aaa499 78%,#8a8479);box-shadow:inset 0 1px 0 #cfc9bd,inset 0 -2px 4px #0005}
+#switches{height:calc(13*var(--u));display:flex;justify-content:center;align-items:center;gap:calc(5*var(--u))}
+#radio{height:calc(58*var(--u));border-top:1px solid #6b665d;border-bottom:1px solid #6b665d}
+#climate{height:calc(41*var(--u));border-radius:0 0 calc(8*var(--u)) calc(8*var(--u))}
+.panel{position:relative}
+.panel>*{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u))}
+button{font:inherit;color:inherit;border:0;margin:0;padding:0;touch-action:none;background:linear-gradient(#55534f,#35332f 45%,#2b2926);border-radius:calc(.9*var(--u));
+ box-shadow:0 1px 2px #0009,inset 0 1px 0 #7d7a73}
+button.on,.cap.on{background:#ffb52e;color:#2b2926}
+.round{border-radius:50%}
+.arrow{background:none;box-shadow:none;color:#38352f;font-size:calc(6.5*var(--u))}
+.arrow.on{background:#ffb52e;border-radius:50%}
+.knob{border-radius:50%;background:#262421;touch-action:none;box-shadow:0 0 0 calc(.7*var(--u)) #ffb52e,0 calc(1*var(--u)) calc(2.5*var(--u)) #000a}
+.cap{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#6a6761,#3a3834 60%,#2a2825);box-shadow:inset 0 0 0 calc(.7*var(--u)) #45423d}
+.cap::before{content:"";position:absolute;top:5%;left:46%;width:8%;height:16%;border-radius:9px;background:#d8d2c6}
+.l{padding-right:calc(3.5*var(--u))}.r{padding-left:calc(4*var(--u))}
+svg{width:1.9em;height:1.4em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
+.name{color:#2f2c27;text-align:center;font-size:calc(2.6*var(--u));pointer-events:none}
+#hazard{width:calc(13*var(--u));height:calc(11*var(--u));clip-path:polygon(50% 0,100% 100%,0 100%);background:#b5121f;display:grid;place-items:end center;padding-bottom:calc(1.6*var(--u));color:#fff;font-size:calc(4.5*var(--u))}
+#hazard.lit{animation:blink .75s steps(1) infinite}@keyframes blink{50%{background:#ff4b45}}
+#lock{width:calc(17*var(--u));height:calc(7*var(--u));font-size:calc(4*var(--u))}
+.lit:not(#hazard)::after{content:"";position:absolute;right:8%;bottom:12%;width:calc(2.4*var(--u));height:calc(.7*var(--u));background:#ffb52e}
+#lock,.panel button{position:absolute}#lock{position:relative}
+#hint{height:calc(6*var(--u));display:grid;place-items:center;color:#cfc8ba;font-weight:400;text-align:center}
+#car{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(2.6*var(--u));color:#cfc8ba;font-size:max(13px,calc(3.2*var(--u)));background:#262421;border-radius:calc(3*var(--u));padding:calc(3*var(--u))}
+.row{display:flex;align-items:center;gap:calc(2*var(--u))}.row>*{min-height:40px}
+.row button{flex:1;min-width:0;padding:0 6px}.row label{flex:1;display:flex;align-items:center;gap:8px}
+.row button.pick{background:#ffb52e;color:#2b2926}
+input[type=range]{flex:1;min-width:0;accent-color:#ffb52e}
+select{flex:1.6;min-width:0;font:inherit;color:#ffb52e;background:#35332f;border:1px solid #55524b;border-radius:6px;padding:0 6px}
+#keys{display:none;font-weight:400;line-height:1.7;color:#a79f90}kbd{background:#3a3733;padding:0 5px;border-radius:4px;color:#e8dfcf}
+@media (hover:hover) and (pointer:fine){#keys{display:block}}
+@media (orientation:landscape){
+ :root{--u:min(.86dvh,.5vw)}
+ body{width:auto;max-width:calc(200*var(--u));display:grid;grid-template-columns:minmax(0,1fr) calc(100*var(--u));column-gap:calc(2*var(--u));padding:calc(1*var(--u)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));align-items:start}
+ #hood,#hint,#car{grid-column:1}#console{grid-column:2;grid-row:1/5;border-radius:calc(4*var(--u)) calc(4*var(--u)) calc(8*var(--u)) calc(8*var(--u))}
+ #hood{padding:calc(2*var(--u)) calc(3*var(--u))}#hood{border-radius:calc(3*var(--u))}
+}
+</style>
+<div id=hood><canvas id=screen width=208 height=128></canvas></div>
+<div id=console>
+ <div id=switches><button id=hazard aria-label="Hazard lights">&#9651;&#xFE0E;</button><button id=lock data-own aria-label="Door lock"><svg viewBox="0 0 32 24"><rect x="8" y="11" width="16" height="11" rx="2"/><path d="M11 11V7a5 5 0 0 1 10 0v4"/></svg></button></div>
+ <div id=radio class=panel>
+  <button style="--x:23;--y:3;--w:15;--h:6.5" data-code=224>MAIN</button><button style="--x:62;--y:3;--w:15;--h:6.5" data-radio>INFO</button>
+  <button class=arrow style="--x:39.5;--y:1.5;--w:10;--h:10" data-turn=knob data-n=-1 aria-label="Turn left">&#8634;&#xFE0E;</button>
+  <button class=arrow style="--x:50.5;--y:1.5;--w:10;--h:10" data-turn=knob data-n=1 aria-label="Turn right">&#8635;&#xFE0E;</button>
+  <div class=knob id=power style="--x:5;--y:15;--w:13;--h:13"><div class=cap></div></div><div class=name style="--x:3;--y:30;--w:17;--h:4">ON / OFF</div>
+  <button class=l style="--x:21;--y:13;--w:20;--h:9.5" data-radio>CDC</button><button class=l style="--x:21;--y:23.5;--w:20;--h:9.5" data-radio>TUNER</button>
+  <button class=r style="--x:59;--y:13;--w:20;--h:9.5" data-radio>SOUND</button><button class=r style="--x:59;--y:23.5;--w:20;--h:9.5" data-code=1>BC</button>
+  <div class=knob id=knob style="--x:37.5;--y:11.5;--w:25;--h:25"><div class=cap></div></div>
+  <button class=round style="--x:7.5;--y:36;--w:8;--h:8" data-radio aria-label="Eject"><svg viewBox="0 0 32 24"><path d="M16 5 8 14h16zM8 19h16"/></svg></button>
+  <button style="--x:22;--y:44;--w:16;--h:8" data-radio>TP</button><button style="--x:62;--y:44;--w:19;--h:8;font-size:calc(2.9*var(--u))" data-code=255>SETTINGS</button>
+  <div class="round" id=cross style="--x:42.5;--y:40.5;--w:15;--h:15"></div>
+ </div>
+ <div id=climate class=panel>
+  <button style="--x:16;--y:3;--w:11;--h:6.5" data-climate=2>AUTO</button><button style="--x:27.6;--y:3;--w:11;--h:6.5" data-own aria-label="Recirculation"><svg viewBox="0 0 32 24"><path d="M3 18h3M12 18h8M26 18h3v-5l-6-2-4-6H9l-3 6-3 2v5"/><circle cx="9" cy="18" r="3"/><circle cx="23" cy="18" r="3"/></svg></button>
+  <button class=arrow style="--x:39.5;--y:1;--w:10;--h:10" data-turn=air data-n=-1 aria-label="Turn left">&#8634;&#xFE0E;</button>
+  <button class=arrow style="--x:50.5;--y:1;--w:10;--h:10" data-turn=air data-n=1 aria-label="Turn right">&#8635;&#xFE0E;</button>
+  <button style="--x:61.4;--y:3;--w:11;--h:6.5" data-climate=3 aria-label="Windscreen"><svg viewBox="0 0 32 24"><path d="M7 17 3 6q13-6 26 0l-4 11"/><path d="M11 21c-3-3 3-5 0-9M16 21c-3-3 3-5 0-9M21 21c-3-3 3-5 0-9"/></svg></button><button style="--x:73;--y:3;--w:11;--h:6.5" data-own aria-label="Rear window"><svg viewBox="0 0 32 24"><path d="M8 17H3V4h26v13h-5"/><path d="M11 21c-3-3 3-5 0-9M16 21c-3-3 3-5 0-9M21 21c-3-3 3-5 0-9"/></svg></button>
+  <div class=knob id=temp style="--x:11;--y:14;--w:18;--h:18"><div class=cap></div></div><div class=name style="--x:8;--y:34.5;--w:24;--h:4">Temperature</div>
+  <div class=knob id=air style="--x:38;--y:11.5;--w:24;--h:24"><div class=cap></div></div>
+  <div class=knob id=fan style="--x:71;--y:14;--w:18;--h:18"><div class=cap></div></div><div class=name style="--x:68;--y:34.5;--w:24;--h:4">Fan</div>
+ </div>
+</div>
+<div id=hint></div>
+<div id=car>
+ <div class=row id=ignition><button data-key=0>Off</button><button data-key=1>Ignition</button><button data-key=2 class=pick>Engine</button><button id=lights>Lights</button></div>
+ <div class=row><label>Speed <input type=range id=speed min=0 max=200 value=0><span id=kmh style="width:4.6em;text-align:right">0 km/h</span></label></div>
+ <div class=row>Wheel, left <button data-turn=roller data-n=-1 aria-label="Roller up">&#9650;&#xFE0E;</button><button id=press>Press</button><button data-turn=roller data-n=1 aria-label="Roller down">&#9660;&#xFE0E;</button></div>
+ <div class=row><select id=firmware aria-label="Firmware"></select><button id=restart>Restart</button><button id=full>Full screen</button></div>
+ <div id=keys><span id=k1><kbd>arrows</kbd> turn the big knob &middot; <kbd>Enter</kbd> press it &middot; <kbd>B</kbd> BC &middot; <kbd>S</kbd> SETTINGS &middot; <kbd>M</kbd> MAIN &middot; mouse wheel on any knob</span>
+ <span id=k2 hidden><kbd>arrows</kbd> move &middot; <kbd>Ctrl</kbd>/<kbd>F</kbd> fire &middot; <kbd>Space</kbd>/<kbd>Enter</kbd> use, choose &middot; <kbd>A</kbd> <kbd>D</kbd> sidestep &middot; <kbd>Esc</kbd> menu &middot; <kbd>Tab</kbd> map &middot; hold <kbd>B</kbd> to leave</span></div>
+</div>
+<script>
+const $=i=>document.getElementById(i),all=s=>document.querySelectorAll(s),ctx=$('screen').getContext('2d'),now='FIRMWARE_NOW';
+let q=[],doom=false,start=null,hintAt=0;
+const say=(...a)=>q.push(a.join(','));
+const buzz=()=>navigator.vibrate&&navigator.vibrate(10);
+function hint(t){$('hint').textContent=t;hintAt=Date.now()}
+
+/* number keys and the cross are made here: 3 x 3 and 4 */
+for(let i=0;i<9;i++)$('radio').insertAdjacentHTML('beforeend',`<button class=round style="--x:${80.6+i%3*6.2};--y:${13+(i/3|0)*7};--w:5.6;--h:5.6;font-size:calc(2.6*var(--u))" data-code=${0x31+i}>${i+1}</button>`);
+$('cross').style.background='linear-gradient(#55534f,#2b2926)';$('cross').style.color='#ffb52e';
+$('cross').innerHTML=[['&#9651;',35,3],['&#9665;',3,35],['&#9655;',67,35],['&#9661;',35,67]].map(([c,x,y])=>
+ `<button data-radio class=round style="position:absolute;left:${x}%;top:${y}%;width:30%;height:30%;background:none;box-shadow:none">${c}&#xFE0E;</button>`).join('');
+
+/* one finger (or the mouse) on el */
+function touch(el,down,move,up){
+ let id=null;
+ el.addEventListener('pointerdown',e=>{if(id!==null||e.button)return;e.preventDefault();id=e.pointerId;try{el.setPointerCapture(id)}catch{}down(e)});
+ if(move)el.addEventListener('pointermove',e=>e.pointerId===id&&move(e));
+ for(const t of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,e=>{if(e.pointerId===id){id=null;up&&up(e)}});
+}
+function button(b,down,up){touch(b,()=>{b.classList.add('on');buzz();down()},null,()=>{b.classList.remove('on');up&&up()})}
+
+for(const b of all('[data-code]'))button(b,()=>say('button',b.dataset.code,1),()=>say('button',b.dataset.code,0));
+for(const b of all('[data-radio]'))button(b,()=>hint('That button is for the radio itself, which is not emulated.'));
+for(const b of all('[data-own]'))button(b,()=>{b.classList.toggle('lit');hint('Works, but the display shows nothing for it.')});
+for(const b of all('[data-climate]'))button(b,()=>{say('climate',b.dataset.climate,1);line()});
+for(const b of all('[data-turn]')){
+ let t;const step=()=>say(b.dataset.turn,b.dataset.n);
+ button(b,()=>{step();t=setInterval(step,250)},()=>clearInterval(t));
+}
+button($('hazard'),()=>$('hazard').classList.toggle('lit'));
+button($('press'),()=>say('press',1),()=>say('press',0));
+function line(){hint(doom?'':'Popups appear over the board computer; on the main page only the bottom line changes.')}
+
+/* knobs: drag around, mouse wheel, and press */
+function knob(id,turn,press,step=25){
+ const el=$(id),cap=el.firstElementChild;let last=0,since=0,moved=0,shown=0,timer;
+ const at=e=>{const r=el.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+ const rotate=d=>{shown+=d;cap.style.transform=`rotate(${shown}deg)`};
+ let down=false;
+ const push=v=>{if(press&&v!==down){down=v;cap.classList.toggle('on',v);press(v)}};
+ touch(el,e=>{last=at(e);since=moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<12){buzz();push(true)}},180)},e=>{
+  const a=at(e),d=((a-last+540)%360)-180;last=a;moved+=Math.abs(d);
+  if(down||moved<12)return;
+  clearTimeout(timer);since+=d;rotate(d);
+  for(;Math.abs(since)>=step;since-=Math.sign(since)*step){turn(Math.sign(since));buzz()}
+ },e=>{
+  clearTimeout(timer);
+  if(moved<12&&!down&&e.type=='pointerup'){buzz();push(true);setTimeout(()=>push(false),100)}else push(false);
+ });
+ let w=0;el.addEventListener('wheel',e=>{e.preventDefault();w+=e.deltaY;if(Math.abs(w)>=60){turn(Math.sign(w));rotate(Math.sign(w)*step);w=0}},{passive:false});
+}
+knob('knob',n=>say('knob',n),v=>say('button',0x6B,+v));
+knob('air',n=>say('air',n),v=>say('button',0x17,+v));
+knob('temp',n=>{say('climate',0,n);line()});
+knob('fan',n=>{say('climate',1,n);line()});
+let radio=1;knob('power',()=>hint('Volume: the display shows nothing for it.'),v=>{if(v){radio^=1;say('power',radio);hint(radio?'Radio on.':'Radio off.')}});
+
+/* the car */
+function key(k){all('#ignition [data-key]').forEach(b=>b.classList.toggle('pick',b.dataset.key==k));if(k<2)$('speed').value=0,speed();$('speed').disabled=k<2;say('ignition',k)}
+function speed(){$('kmh').textContent=$('speed').value+' km/h'}
+for(const b of all('[data-key]'))b.onclick=()=>key(b.dataset.key);
+$('speed').oninput=()=>{speed();const i=q.findIndex(e=>e.startsWith('speed'));if(i>=0)q.splice(i,1);say('speed',$('speed').value)};
+$('lights').onclick=()=>say('lights',+$('lights').classList.toggle('pick'));
+for(const[k,name,build]of FIRMWARE_LIST)$('firmware').add(new Option(name+(build?' (not built)':''),k,false,k==now));
+for(const o of $('firmware').options)o.disabled=o.text.endsWith('(not built)');
+function load(){hint('Starting '+$('firmware').selectedOptions[0].text+' ...');say('firmware',$('firmware').value)}
+$('firmware').onchange=load;$('restart').onclick=load;
+const root=document.documentElement;
+if(root.requestFullscreen)$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+else $('full').remove();
+
+/* keyboard */
+const PAD={Space:0,Enter:0,ControlLeft:1,ControlRight:1,KeyF:1,KeyA:2,KeyD:3,ArrowUp:4,KeyW:4,ArrowDown:5,KeyS:5,ArrowLeft:6,ArrowRight:7,Escape:8,Tab:9},
+ CODE={Enter:0x6B,Space:0x6B,KeyB:1,KeyS:255,Escape:255,KeyM:224},TURN={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1};
+const padKeys=new Set,down=new Map;
+const pad=()=>say('pad',[...padKeys].reduce((a,k)=>a|1<<PAD[k],0));
+addEventListener('keydown',e=>{
+ const k=e.code;if(e.metaKey||e.altKey||/SELECT|INPUT/.test(e.target.tagName))return;
+ if(doom&&k in PAD){e.preventDefault();if(!e.repeat){padKeys.add(k);pad()}}
+ else if(k in TURN){e.preventDefault();say('knob',TURN[k])}
+ else if(k in CODE){e.preventDefault();if(!e.repeat){down.set(k,CODE[k]);say('button',CODE[k],1)}}
+});
+addEventListener('keyup',e=>{if(padKeys.delete(e.code))pad();if(down.has(e.code)){say('button',down.get(e.code),0);down.delete(e.code)}});
+function letGo(){if(padKeys.size){padKeys.clear();pad()}for(const c of down.values())say('button',c,0);down.clear()}
+addEventListener('blur',letGo);addEventListener('contextmenu',e=>e.preventDefault());
+
+async function frame(){
+ const sent=q.splice(0);
+ try{
+  const r=await fetch('/f?'+sent.join(';')),h=r.headers,blob=await r.blob();
+  if(start&&h.get('X-Start')!=start)return location.reload();
+  start=h.get('X-Start');
+  if(blob.size){const im=await createImageBitmap(blob),c=$('screen');if(c.width!=im.width||c.height!=im.height){c.width=im.width;c.height=im.height}ctx.drawImage(im,0,0);im.close()}
+  if(!!h.get('X-Doom')!=doom){letGo();doom=!doom;$('k1').hidden=doom;$('k2').hidden=!doom;
+   if(doom)hint('Big knob: turn and fire. Climate knob: walk and open. SETTINGS: menu. Hold BC to leave.')}
+  if(Date.now()-hintAt>6000)$('hint').textContent=h.get('X-Info')||'';
+ }catch{$('hint').textContent='No connection to the emulator';q=sent.filter(e=>!e.startsWith('firmware')).concat(q)}
+ setTimeout(frame,20);
+}
+frame();
+</script>

@@ -1,0 +1,116 @@
+kind	addr	name	comment	confidence
+sfr	000b3	PWMCNT7	PWM Channel 7 Counter (SWC LED backlight)	high
+sfr	000bb	PWMPER7	PWM Channel 7 Period (=0xFF, SWC LED backlight)	high
+sfr	000c3	PWMDTY7	PWM Channel 7 Duty (active-low: 0xFF=off, 0x00=100% bright)	high
+ram	021fe	v_eep_rear_wash_t	EEPROM blk 0x2C / DID 0x04[0]: rear wiper tap-vs-wash hold threshold (default 0x32)	high
+ram	02202	v_eep_ind_cancel_ang	[2] EEPROM blk 0x2C / DID 0x04[4..5]: turn-signal auto-cancel return angle in 1/16 deg (default 0x0140 = 20 deg)	high
+ram	02204	v_eep_ind_arm_band	[2] EEPROM blk 0x2C / DID 0x04[6..7]: turn-signal auto-cancel arming band in 1/16 deg (default 0x00A0 = 10 deg -> 30 deg arm)	high
+ram	02207	v_eep_wiper_hold_t	EEPROM blk 0x2C / DID 0x04[9]: front wiper stalk hold timer (default 0x64)	med
+ram	02209	v_eep_ind_retrig_t	EEPROM blk 0x2C / DID 0x04[11]: 1st-stop continuous-hold re-trigger timer (default 0x64)	high
+ram	0220a	v_eep_swc_led_33	EEPROM blk 0x2D / DID 0x05[0]: SWC LED brightness at 33% dash dimmer (default 0x54)	high
+ram	0220b	v_eep_swc_led_67	EEPROM blk 0x2D / DID 0x05[1]: SWC LED brightness at 67% dash dimmer (default 0xA8)	high
+ram	0220c	v_eep_swc_led_100	EEPROM blk 0x2D / DID 0x05[2]: SWC LED brightness at 100% dash dimmer (default 0xFF)	high
+ram	0223a	v_eep_hb_guard_t	EEPROM blk 0x33 / DID 0x0B[0]: high-beam push delay while signaling (x2 ticks, default 0x32)	high
+ram	0223b	v_eep_hb_delay_t	EEPROM blk 0x33 / DID 0x0B[1]: high-beam normal push delay (x2 ticks, default 0x04)	high
+ram	02240	v_eep_cru_guard_t	EEPROM blk 0x35 / DID 0x0D[0]: cruise button press delay while signaling (x2 ticks, default 0x32)	high
+ram	02241	v_eep_cru_delay_t	EEPROM blk 0x35 / DID 0x0D[1]: cruise button normal press delay (x2 ticks, default 0x04)	high
+ram	024ad	v_ind_cancel_zone	Turn-signal auto-cancel SAS zone (0=opposite, 1=returning, 2=armed, 3=center cancel)	high
+ram	024b0	v_sas_angle_cur	Current signed 16-bit steering wheel angle (1/16 deg/LSB) used by stalk_ind_cancel_zone	high
+ram	024d5	v_ind_stalk_state	Turn-signal stalk output (0=off, 1=L1, 2=R1, 3=L2 latched, 4=R2 latched) -> LS-CAN 0x175	high
+ram	024d7	v_stalk_cru_wiper_bits	Stalk status bits (bits 0..2=cruise, bit 4=cruise parity, bit 5=wash, bit 6=rear wash)	high
+ram	024d8	v_stalk_light_cancel	Stalk status bits (bit 0=high beam, bit 1=flash-to-pass, bit 4=cancel L, bit 5=cancel R)	high
+ram	027b3	v_sas_angle_raw	[2] Latest signed 16-bit SAS angle from SAS MCU (1/16 deg/LSB) -> HS-CAN 0x180 bytes 2..3	high
+ram	02825	v_sw_state_bits	Debounced switch steady-state bitfield (56 switches)	high
+ram	0282c	v_sw_rise_bits	Debounced switch rising-edge bitfield	high
+ram	02833	v_sw_fall_bits	Debounced switch falling-edge bitfield	high
+ram	02888	v_sw_hold_cnt	Per-switch press hold-time counter u16[] (idx 0x0A=0x289C R1, idx 0x0B=0x289E L1)	high
+ram	02b32	v_swc_led_curve	Working copy of SWC LED brightness curve (copied from 0x220A..0x220C)	high
+ram	02b3a	v_swc_led_pwmdty	Computed inverted PWM7 duty cycle (0xFF - brightness) for SWC LEDs	high
+ram	02b3b	v_dash_dimmer	Dashboard illumination dimmer value (0x00..0xFF)	high
+ram	02b50	v_swc_horn_flags	SWC flags (bit 0 = horn pressed, bit 1 = SWC fault, bit 2 = PWM7 fault)	high
+table	f14a9	tbl_sw_rel_debounce	Per-switch release debounce ticks (flash, 56 entries)	high
+table	f153c	tbl_sw_press_debounce	Per-switch press debounce ticks (flash, 56 entries; horn sw 0x08 = 5 ticks)	high
+func	0e4be5	stalk_sas_update	Copy v_sas_angle_raw -> v_sas_angle_cur and report changed+valid flag	high
+func	0e4c0a	stalk_ind_cancel_zone	Classify steering angle into auto-cancel zones using v_eep_ind_cancel_ang & v_eep_ind_arm_band	high
+func	0e4cd3	stalk_ind_state_machine	Ignition-ON turn-signal 1st/2nd stop stalk state machine (0x1C..0x1F -> v_ind_stalk_state)	high
+func	0e4ed9	stalk_park_light_sm	Ignition-OFF parking-light stalk state machine (2nd stop L/R)	high
+func	0e4f74	stalk_highbeam_sm	High-beam push stalk state machine (sw 0x20, delays v_eep_hb_delay_t & v_eep_hb_guard_t)	high
+func	0e5095	stalk_flash_pass_sm	Flash-to-pass pull stalk state machine (sw 0x21 -> v_stalk_light_cancel.1, instant)	high
+func	0e5199	stalk_cruise_parity	Compute odd/even parity bit 4 for cruise control bits 0..2 in v_stalk_cru_wiper_bits	high
+func	0e51d4	stalk_cruise_sm	Cruise-control stalk buttons (sw 0x15..0x17, delays v_eep_cru_delay_t & v_eep_cru_guard_t)	high
+func	0e54d8	stalk_front_wash_sm	Front windscreen washer stalk state machine (sw 0x27)	high
+func	0e555e	stalk_front_wiper_sm	Front windscreen wiper stalk state machine (sw 0x22..0x25)	high
+func	0e5b43	stalk_rear_wiper_sm	Rear wiper/wash stalk state machine (sw 0x26, tap-vs-wash v_eep_rear_wash_t)	high
+func	0e5d4a	stalk_ind_autocancel_sm	Turn-signal auto-cancel state machine (zone 2 armed -> zone 1 returning -> zone 3 cancel)	high
+func	0edd34	can_set_horn_bit	Pack horn active bit into LS-CAN TX buffer and trigger immediate event TX	high
+func	0f1634	sw_debounce_step	Core switch debouncer using flash tables tbl_sw_press_debounce & tbl_sw_rel_debounce	high
+func	0f191c	sw_is_pressed	Return steady-state pressed status for switch ID 0..0x37	high
+func	0f196f	sw_is_rising	Return rising-edge flag for switch ID 0..0x37	high
+func	0f23d7	swc_horn_sm	Horn button handler (sw 0x08 -> v_swc_horn_flags.0; no EEPROM delay, 5-tick flash debounce only)	high
+func	0f2534	swc_led_check_update	Detect dimmer or DID 0x05 (0x220A..0x220C) change and trigger PWM7 refresh	high
+func	0f25a1	swc_led_interp_curve	Piecewise linear interpolation of dash dimmer 0..255 over [0, 0x220A, 0x220B, 0x220C]	high
+func	0f25e8	swc_led_calc_duty	Invert interpolated brightness (0xFF - val) for active-low PWM7	high
+func	0f2607	swc_led_pwm7_start	Enable PWM7 (0x00C3, active-low) for steering-wheel button LEDs	high
+func	0f2637	swc_led_pwm7_off	Set PWMDTY7 = 0xFF (steering-wheel button LEDs OFF)	high
+func	0f2720	swc_left_buttons_sm	Left steering-wheel buttons & scroll wheel handler (sw 0x0F..0x13)	high
+func	0f2869	swc_right_buttons_sm	Right steering-wheel buttons & scroll wheel handler	high
+func	0f29ea	swc_led_init	Initialize PWM7 and load 0x220A..0x220C into v_swc_led_curve	high
+func	0f8ce8	can_set_hs_180_sas	Pack signed 16-bit SAS angle (1/16 deg/LSB) into HS-CAN 0x180 bytes 2..3	high
+func	0e50ec	stalk_cruise_check	checks the two copies of every cruise button: 0 = good, 1 = no buttons fitted or a line fault, 2 = the copies have disagreed for 10 calls	high
+func	0e5a6e	stalk_wiper_ack	the wiper message has gone out: clears the "changed" flag	high
+func	0e5a81	wiper_int_restart	starts measuring a new pause when the stalk is in the step that asked for it	med
+func	0e5ca9	wiper_supply_sm	which wiper functions work: nothing, washer and tip wipe only (key in, ignition off), or all (ignition on)	med
+func	0e616f	stalk_reset_outputs	clears the stalk states sent on CAN	med
+ram	024ae	v_stalk_flags	1 indicator changed side, 2 rear wash held, 4 wash changed, 8 key in, 10 ignition on, E0 pause teaching	high
+ram	024af	v_stalk_sas_new	steering angle has a new value	med
+ram	024b2	v_cru_check_left	calls left before different button copies count as a fault (10)	high
+ram	024b3	v_hb_delay_left	[2] delay before the high-beam pull counts	high
+ram	024b5	v_hb_guard_left	[2] time after another stalk move in which the high-beam pull is ignored	high
+ram	024b7	v_cru_delay_left	[2] the same delay for the cruise buttons	high
+ram	024b9	v_cru_guard_left	[2] the same guard time for the cruise buttons	high
+ram	024bb	v_wiper_teach_step	wiper step that started the pause teaching	high
+ram	024bc	v_wiper_next_out	wiper value to send once the stalk has settled	high
+ram	024bd	v_wiper_settle	calls left before the new stalk step counts	high
+ram	024be	v_wiper_int_meas	measured pause between two wipes	high
+ram	024c0	v_wiper_int_div	50 calls = one count of v_wiper_int_timer	high
+ram	024c1	v_rear_wash_left	calls left before a held rear switch means wash	high
+ram	024c2	v_wiper_supply_state	state of wiper_supply_sm: 0 off, 1 key in, 2 ignition on	high
+ram	024c3	v_rear_wiper_from	rear wiper state before the press	high
+ram	024c4	v_rear_wiper_state	state of stalk_rear_wiper_sm	high
+ram	024c5	v_wiper_to_state	wiper state to go to after settling	high
+ram	024c6	v_wiper_from_state	wiper state before the move	high
+ram	024c7	v_wiper_state	state of stalk_front_wiper_sm: 1 off, 3 interval, 4 slow, 5 fast, 6 tip, 7 and 8 settling	high
+ram	024c8	v_wiper_int_state	state of wiper_int_measure	high
+ram	024c9	v_wash_state	state of stalk_front_wash_sm	high
+ram	024ca	v_ind_cancel_state	state of stalk_ind_autocancel_sm	high
+ram	024cb	v_cru_state	state of stalk_cruise_sm: 1 rest, 2 cancel, 3 + or -, 4 and 5 fault	high
+ram	024cc	v_flash_state	state of stalk_flash_pass_sm	high
+ram	024cd	v_hb_state	state of stalk_highbeam_sm	high
+ram	024ce	v_park_light_state	state of stalk_park_light_sm	high
+ram	024cf	v_ind_state	state of stalk_ind_state_machine	high
+ram	024d0	v_wiper_kind	3 = pause can be taught, 4 = fixed pause (rain sensor or older switch); only 4 is ever set	med
+ram	024d1	v_cru_msg_cnt	counter in the cruise message, part of its parity	high
+ram	024d3	v_rear_wiper_out	rear wiper value sent: 0 off, 10 interval	high
+ram	024d4	v_wiper_out	front wiper value sent: 0 off, 1 interval, 10 tip, 11 slow, 13 fast	high
+ram	024d6	v_stalk_chg	1 cruise value is new, 2 wiper value is new, 4 cruise fault sent, 8 wiper line fault	med
+func	0ee2f9	adc_scan_once	charges the ladder and reads the three analog switch groups	high
+func	0ee3ba	adc_edge_setup	sets the key-wake edge-interrupt pins for the fitted stalk type	med
+func	0ee41c	adc_wake_check	after wake, works out which input woke the module and whether to stay awake	med
+func	0ee44d	stalk_adc_warmup	two throwaway ADC reads while detecting the stalk type	med
+func	0ee62c	swc_diag_bits	builds the "which switch groups see a press" bitmap for the fault check	med
+func	0ee766	inputs_init	start-up of the key, stalk, switch and LED inputs	high
+func	0eea8b	diag_ae_io	the $AE output and input tests (read switches, drive outputs, read ADC)	high
+func	0eefbd	inputs_sleep_arm	arms the wake inputs before sleep with the given reason	med
+func	0eefc5	inputs_sleep	puts the switch inputs into their sleep state	med
+func	0eefe5	inputs_wake_source	true when a real press (not just key-in) should wake the module	med
+func	0f15dd	sw_press_fresh	true when a switch press is new enough to act on	med
+func	0f15f9	sw_hold_reached	true once a switch has been held past its long-press time	med
+func	0f16ee	sw_apply_release	turns a released switch into its falling-edge bits	med
+func	0f17b1	sw_group_raw	raw reading of a switch group	med
+func	0f17de	sw_scan_held	handles a switch that is being held down	med
+func	0f1841	sw_scan_pressed	marks a freshly pressed switch	med
+func	0f1853	sw_scan_timeout	drops a stuck switch after its hold time	med
+func	0f18d3	sw_clear_all	clears all switch state and edge bits (start-up)	med
+func	0f262e	swc_led_pwm_apply	writes the steering-wheel LED brightness to the PWM output	med
+func	0f2642	swc_led_pwm_scale	sets the LED PWM clock scale	med
+func	0f297f	swc_horn_adc	reads the horn-ring resistor over ADC to tell horn from steering-wheel buttons	med

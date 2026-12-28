@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+*.swp
+*~
+
+# Generated custom GID binaries (rebuilt deterministically by ecu/gid/custom/build_gid_custom.py)
+ecu/gid/custom/*.gbf
+
+# Per-car runtime backups & live traces (contain VINs/CarPass — never commit)
+ecu/gid/backups/
+backups/
+traces/

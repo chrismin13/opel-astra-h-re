@@ -1,0 +1,213 @@
+kind	addr	name	comment	confidence
+ram	02513	v_imm_prog_phase	Phase of learning a key (3B 67 / 3B 69)	low
+ram	02515	v_imm_busy	Immobiliser work in progress; non-zero refuses a new key/ECU command	med
+ram	0254f	v_imm_key_slots	[100] Five 20-byte key records in RAM; the first 4 bytes of each are the key ID (read by 1A 44)	high
+ram	02635	v_imm_lockout_flags	Bit 0 = correct Car Pass entered, bit 1 = waiting time after a wrong one is running, bits 2-7 = key reader state	high
+ram	02647	v_imm_key_count	Number of learned keys (0 sets fault number 0D, 0ea9ba)	high
+ram	0264a	v_imm_vin	[17] The car's VIN, 17 characters, EEPROM block 47: read by 1A 90, written by 3B 90, sent on CAN by 0e8af1	high
+ram	02666	v_imm_carpass_reset_count	How often the Car Pass was erased (3B 6D), 250 at most, EEPROM block 62	high
+ram	02cce	v_imm_handshake_seq	Step of imm_ecu_handshake_task	med
+ram	02e62	v_imm_subsys_cmd	Kind of exchange with the engine ECU (3 = one ordered by diagnostics)	med
+ram	02e63	v_imm_ecu_rx	1 = an answer from the ECU waits to be handled (0eb5c0)	high
+ram	02e64	v_imm_subsys_trig	Start of the exchange chosen in v_imm_subsys_cmd	med
+ram	02e66	v_imm_ecu_tx	[8] The 8 bytes sent as HS-CAN 0x488	high
+ram	02e6e	v_imm_ecu_reply	[8] The 8 bytes of the ECU's answer (HS-CAN 0x480)	high
+func	0eb5c0	imm_task_10ms	Immobiliser part of the 10 ms task	high
+func	0eabc6	imm_wait_time	Waiting time after a wrong Car Pass, counted in steps of 10 s (note 07)	high
+func	0eac21	imm_erase_key_slot	Clears one key record	high
+func	0eab3b	imm_key_job_reset	Clears the key work flags after a finished or failed key operation	high
+func	0ea9ba	imm_key_dtcs	Faults for no key learned and for key memory errors	med
+func	0ec000	imm_lock_init	Start-up: closes the Car Pass lock (0x2636 bit 6)	high
+func	0ec0f1	imm_ign_position	Ignition position for the immobiliser; closes the lock when it leaves run	high
+func	0ec1e8	imm_sleep	Going to sleep: key reader pins low, lock closed	high
+func	0eb49c	imm_write_vin	Service 3B 90: VIN to EEPROM block 47	high
+func	0ed243	imm_job_start	Hands calculation B to task_imm_job and polls it	high
+func	0edf33	imm_send_488	Sends v_imm_ecu_tx on HS-CAN 0x488	high
+func	0f71e5	imm_ecu_answer	Builds the CIM's next message to the ECU	med
+func	0f70fd	imm_ecu_receive	Takes the ECU's 0x480 message	high
+func	0e91ae	imm_ecu_handshake_task	State machine of the exchange with the engine ECU (sends 0x488, receives 0x490 and 0x480)	med
+func	0eaf89	imm_program_carpass	Service 3B 62: stores 4 bytes in EEPROM block 48 when no Car Pass is set (0x2641 bit 1 clear), else refuses	high
+func	0eae86	imm_prog_start	Service 3B 67 and 3B 69: learn a key (clears the key buffer, starts the key reader, then polled)	med
+func	0eb079	imm_erase_all_keys	Service 3B 68: keeps the old key IDs in block 60, then ERASES all five keys	high
+func	0eb1ad	imm_key_cmd_61	Service 3B 61: exchange with the engine ECU ordered by diagnostics, polled by imm_subsys_poll	med
+func	0eb1e9	imm_key_cmd_63	Service 3B 63: as 61, needs the correct Car Pass (0x2635 bit 0)	med
+func	0eb23b	imm_key_cmd_6c	Service 3B 6C: as 61, needs the correct Car Pass; pairing with the engine ECU	med
+func	0f6b61	imm_keybuf_clear	Clears the key exchange buffer 0x250B-0x2512	high
+func	0f7047	imm_subsys_poll	Has the exchange with the ECU finished?	med
+func	0ec241	imm_state_sm	the immobiliser lock state machine (locked, unlocking, unlocked)	high
+func	0ec1ad	imm_load_state	reads the immobiliser blocks from EEPROM at start-up	high
+func	0ec44b	imm_sub_state	secondary immobiliser state steps	med
+func	0ec049	imm_check_authorised	decides whether the engine may be started from the stored state	med
+func	0ec018	imm_set_authorised	records that the ECU accepted the authorisation	med
+func	0eac4b	imm_key_cmd_a0	key-programming command A0: start a key job and return its result	med
+func	0eacb8	imm_key_cmd_a1	key-programming command A1 with 0x20 data bytes	med
+func	0ead25	imm_key_cmd_a2	key-programming command A2	med
+func	0ead8d	imm_key_cmd_a3	key-programming command A3, returns 6 bytes	med
+func	0eadff	imm_key_cmd_a4	key-programming command A4, returns 6 bytes	med
+func	0eb289	imm_lock_cmd	lock/unlock sub-commands (begin, end, program, erase) selected by the first byte	high
+func	0eb633	imm_job_dispatch	runs one immobiliser/key diagnostic job and builds its answer	high
+func	0e9893	imm_seed_check	checks one step of the ECU authorisation exchange	med
+func	0e9722	imm_carpass_match	compares the entered code with the stored one	med
+func	0e9658	imm_carpass_step	one step of the Car Pass check, or the factory path when locked out	med
+func	0e96c3	imm_post_auth	records the result of the ECU authorisation and clears its faults	med
+func	0e9688	imm_auth_run	runs the ECU authorisation exchange and counts failures	med
+func	0e9540	imm_job_run	runs the current authorisation job to the next step	med
+func	0e89dc	imm_job_step	one step of building an ECU authorisation message	med
+func	0e8958	imm_job_begin	starts an ECU authorisation job	med
+func	0e8af1	imm_build_payload	fills the authorisation message body from VIN, key count and stored values	med
+func	0e8c4f	imm_transform_a	one reversible transform used in the ECU authorisation exchange	med
+func	0e8ca3	imm_transform_b	another reversible transform used in the ECU authorisation exchange	med
+func	0e8d12	imm_transform_c	another reversible transform used in the ECU authorisation exchange	med
+func	0e8d80	imm_check_step	checks one reply in the ECU authorisation exchange	med
+func	0e8e94	imm_check_a3	checks the A3 reply	med
+func	0e8ed5	imm_check_a4	checks the A4 reply	med
+func	0e8efb	imm_check_final	checks the final authorisation reply and stores the result	med
+func	0e8f6a	imm_prog_step	one step of key/Car-Pass programming	med
+func	0e93fc	imm_check_handshake	checks a handshake reply against the expected value	med
+func	0e943d	imm_result_step	per-step bookkeeping after a job step	med
+func	0e948f	imm_build_payload2	fills a second kind of authorisation message body	med
+func	0ebf28	imm_find_key	finds the slot a key transponder belongs to	med
+func	0ebc2f	imm_load_keys_carpass	reads the key slots, Car Pass and VIN from EEPROM at start-up	high
+func	0e9b56	sas_msg_reset	clears the steering-sensor message decode state	med
+func	0e9b64	sas_decode_msg	decodes one steering-sensor serial message into angle and status	med
+func	0e9b04	sas_power_on	powers up the steering-angle sensor and checks its lines	med
+func	0e9d2a	sas_check_reply	checks a steering-sensor reply and its running count	med
+func	0e9e43	sas_read_config	reads the stored sensor configuration over SPI	med
+func	0e9eff	sas_build_180	builds the steering-angle HS-CAN 0x180 values	med
+func	0e9fc3	sas_publish_angle	checks the sensor frame and publishes the steering angle on HS-CAN 0x180	med
+func	0ea137	sas_write_config	writes the sensor configuration over SPI	med
+func	0ea19e	sas_cmd_reply	handles a configuration-command reply from the sensor	med
+func	0ea3a9	sas_commit_config	writes the finished sensor configuration back	med
+func	0ea42a	sas_bus_toggle	drives the sensor's one-wire line for the next frame	med
+func	0ea4f0	sas_plausibility	checks the new angle against the last one and sets faults	med
+func	0ea5a8	sas_pins_check	checks the sensor pins are in their expected direction	med
+func	0ea5f8	sas_init_full	full steering-sensor start-up: pins, timer, stored offset	med
+func	0ea7fd	sas_sleep	powers the sensor down for sleep	med
+func	0ea82d	sas_wake	powers the sensor back up after sleep	med
+func	0ea863	sas_ready_to_sleep	always true	med
+func	0ea866	sas_restart	restarts the sensor decode and publishes a start angle	high
+func	0fd123	sas_isr	timer interrupt that clocks the steering-sensor one-wire frames	high
+func	0ec4bf	imm_ign_follow	follows ignition for the immobiliser and asks the ECU for authorisation at crank	high
+func	0ec082	imm_auth_reset	resets the ECU authorisation job back to its first step	med
+func	0ec211	imm_sleep_prepare	immobiliser outputs and state before sleep	med
+func	0ec23e	imm_ready_to_sleep	always true	med
+func	0ec54d	imm_crypto_tap	one lookup into the authentication cipher's working state (do not document; part of the engine-start secret)	med
+func	0ec632	imm_crypto_load	seeds the authentication cipher's working state (do not document)	med
+func	0ec763	imm_crypto_mix	one mixing step of the authentication cipher (do not document)	med
+func	0ec85f	imm_crypto_round	one round of the authentication cipher (do not document)	med
+func	0ec89b	imm_crypto_rounds17	runs 17 rounds of the authentication cipher (do not document)	med
+func	0ec8bd	imm_crypto_rounds17x2	runs 17 double-rounds of the authentication cipher (do not document)	med
+func	0ec8e6	imm_crypto_stream	produces authentication cipher output bytes (do not document)	med
+func	0ec939	imm_crypto_reduce	modular reduction step of the authentication cipher (do not document)	med
+func	0ec97c	imm_crypto_reduce2	runs two reduction steps of the authentication cipher (do not document)	med
+func	0ec9a5	imm_job_prep	prepares one authentication job by its number	med
+func	0ec9ee	imm_job_prep_fixed	fixed seed for one authentication job	med
+func	0ec9f9	imm_job_prep_key	key-count seed for one authentication job (do not document)	med
+func	0eca2a	imm_job_prep_phase	phase seed for one authentication job (do not document)	med
+func	0eca5b	imm_job_ack	marks one authentication job acknowledged	med
+func	0ecb1c	imm_job_load_const	loads constants for an authentication job	med
+func	0ecb5d	imm_job_load_key	loads key and Car Pass bytes for an authentication job (do not document)	med
+func	0ecc0c	imm_crypto_pick	picks the inputs for the cipher round (do not document)	med
+func	0ecc5b	imm_crypto_shift_a	shift of part of the cipher state (do not document)	med
+func	0ecc62	imm_crypto_shift_b	shift of another part of the cipher state (do not document)	med
+func	0ecc7f	imm_crypto_sbox	substitution step of the authentication cipher (do not document)	med
+func	0ece41	imm_crypto_perm	permutation step of the authentication cipher (do not document)	med
+func	0eceb3	imm_crypto_clock	clocks the authentication cipher one bit (do not document)	med
+func	0ecf21	imm_crypto_clock2	clocks the authentication cipher one bit, second variant (do not document)	med
+func	0ecfa8	imm_crypto_task	the background authentication-cipher worker (do not document)	med
+func	0ed0e8	imm_crypto_finish	finishes an authentication-cipher pass and stores the result (do not document)	med
+func	0ed185	imm_auth_clear_a	clears one authentication result flag	med
+func	0ed18f	imm_auth_clear_b	clears one authentication result flag	med
+func	0ed199	imm_auth_clear_c	clears one authentication result flag	med
+func	0ed1ab	imm_mix_result_a	combines a cipher result into the job values (do not document)	med
+func	0ed1c5	imm_mix_result_b	combines a cipher result into the job values (do not document)	med
+func	0ed1ef	imm_mix_result_c	combines a cipher result into the job values (do not document)	med
+func	0ed219	imm_mix_result_d	combines a cipher result into the job values (do not document)	med
+func	0ed2a4	imm_clear_wake_flags	clears the sleep/wake request flags	med
+func	0f04df	aud_any_key_present	true when any key-in contact on LS 230 is active	med
+func	0f0535	aud_key_in_front	true when the front key-in contact on LS 230 is active	med
+func	0f0ab5	aud_int_reset	clears the indicator/warning tone state	med
+func	0f0ae7	aud_int_reset2	clears the key-warning tone flag	med
+func	0f0af0	aud_int_update	updates the door, speed, key and wiper-off warning tones	med
+func	0f0b04	sas_angle_to_byte	turns the steering angle into the +-10 count sent to the sensor	med
+func	0f0b4b	sas_faultlog_init	clears the stored steering-sensor fault log at start-up	med
+func	0f0bd0	diag_ae_sas	the $AE output tests for the steering-angle sensor	high
+func	0f10ac	sas_fault_store	stores one steering-sensor fault code in the 8-slot log	med
+func	0f1145	sas_fault_task	writes the steering-sensor fault log to EEPROM and sets its faults	high
+func	0f12d8	sas_fault_log_reset	clears the live steering-sensor fault flags	med
+func	0f35e0	key_rf_checksum	checks the parity/checksum of a received key transponder block (do not document)	med
+func	0f365a	key_slot_match	checks whether a key programming slot matches its neighbour	med
+func	0f36d6	key_rf_counter	advances and stores a key's rolling counter (do not document)	med
+func	0f3814	key_seen_timeout_a	times out a "key present" report from the bus	med
+func	0f3872	key_seen_debounce	counts how long a key has been reported present	med
+func	0f38f8	key_seen_clear	clears the key-present debounce and its faults	med
+func	0f3984	key_dtc_clear_slot	clears the fault for one key slot	med
+func	0f39cb	key_dtc_set_slot	sets the pending fault for one key slot	med
+func	0f39f4	key_count_up_a	counts good reads of a key slot and stores the result	med
+func	0f3a5f	key_count_up_b	counts bad reads of a key slot and stores the result	med
+func	0f3ada	key_count_update	updates a key slot's good/bad read counters and faults	med
+func	0f3b2e	key_rf_validate	validates a received key transponder block against the stored one (do not document)	med
+func	0f3b62	key_present_task	tracks which keys the bus reports as present	med
+func	0f3bb0	key_match_commit	records a matched key, stores its counter and clears its fault	med
+func	0f3d2d	key_dtc_set_match	sets or clears a key-match fault for one slot	med
+func	0f3dab	key_rf_select	picks the key slot to check and loads its stored block (do not document)	med
+func	0f3e8b	key_reader_init	starts the transponder reader on SPI1	med
+func	0f3ebd	key_reader_sm	the transponder reader state machine (power, read, authenticate) (do not document)	med
+func	0f46ca	imm_mod_present_mark	mark a module (r_2c06 id) present in the auth vote; sets bits in r_2640/r_2c19	high
+func	0f47c6	imm_mod_vote_tally	decrement per-module confirm counters for modules that answered	high
+func	0f4834	imm_mod_vote_reset	reset the module-presence vote state (6-entry 0x2c0c table)	high
+func	0f486f	imm_mod_scan_sm	10ms state machine: poll LS modules (068/050/048), tally votes, set link status	high
+func	0f49c1	imm_keyrec_reset	clear the 6-entry key-record table at 0x2c25 and reset scan cursor	high
+func	0f4a0f	imm_keyrec_match	match a received key record against the 0x2c25 table; rotate on miss	high
+func	0f4ac7	imm_sleep_prep	prepare immobiliser block for sleep mode (arg selects mode)	high
+func	0f4af9	imm_sleep_enter	enter sleep: arm PIFH/PIEH wake interrupt	high
+func	0f4b13	imm_sleep_done	sleep step complete (returns 1)	med
+func	0f4b16	imm_wake_irq	wake handler: set wake flag, re-arm PIEH	high
+func	0f4b29	imm_set_challenge	stage challenge bytes (r_2ba7/r_2ba8) for the key exchange	high
+func	0f4b37	imm_keyreader_start	(re)start the transponder key reader sequence	high
+func	0f4b92	key_reader_poll_sm	1ms transponder key-reader state machine: read, validate, match, present	high
+func	0f4cc5	imm_keyrec_broadcast	publish the current key record on LS 0x160	high
+func	0f50a0	imm_rev_status_pub	publish reverse/immobiliser status on 0x170/0x380 and set link DTCs 0x43/0x44	high
+func	0f510a	imm_bitbang_clear	clear captured bit buffer with per-bit timing delays	med
+func	0f5182	imm_bit_sample	sample one transponder data bit into the capture buffer at 0x2caf	high
+func	0f5200	imm_bits_collect	collect the transponder bit stream into the 0x2caf buffer	high
+func	0f52bd	imm_capture_init	set up timer channel (TIE/TCTL4) for transponder bit capture	high
+func	0f5301	imm_tx_bit_isr	output-compare ISR: toggle TC0/TC7 to clock out one transponder bit	high
+func	0f533c	imm_transponder_xfer	bit-bang one byte to the transponder coil on PTT with timed pulses	high
+func	0f539f	imm_transponder_read	bit-bang read one byte back from the transponder coil (PTIT)	high
+func	0f53d6	imm_tx_setup	arm output-compare (TC0/TC7, HPRIO) to transmit the transponder frame	high
+func	0f5494	imm_transponder_cmd	send a transponder command frame then read the response bit stream	high
+func	0f4ab5	imm_auth_restart	restart immobiliser auth: clear state, key-records and reader	high
+func	0f64da	imm_prog_dispatch	dispatch the active immobiliser key-programming phase	high
+func	0f65e6	imm_prog_learn_sm	key-learn sub state machine within programming	high
+func	0f6696	imm_prog_advance	advance the key-programming phase/step	high
+func	0f67db	imm_prog_auth_sm	run the auth job inside a programming phase (do not document)	high
+func	0f68a7	imm_prog_phase1	programming phase 1: learn and store a key block to NVM (do not document)	high
+func	0f6969	imm_prog_phase2	programming phase 2: write key records and update key count (do not document)	high
+func	0f6b57	imm_prog_tick	run the programming dispatcher while busy	high
+func	0f6b70	imm_ecu_reply_check	compare the ECU auth reply against the expected value	high
+func	0f6b8a	imm_ecu_subsys_result	handle the ECU 0x480 subsystem result code	high
+func	0f6bbd	imm_ecu_tx_build	build the ECU 0x490 tx frame for a sub-command (do not document: carries Car Pass)	high
+func	0f6d55	imm_ecu_rx_store	store the ECU 0x480 response, persist to NVM, verify Car Pass (do not document)	high
+func	0f6f05	imm_ecu_read_seq	ECU subsystem read sequence state machine	high
+func	0f6f58	imm_ecu_carpass_seq	ECU Car-Pass exchange sequence (do not document)	high
+func	0f6fdb	imm_ecu_link_verify	verify/update the stored ECU-link id and persist on change	high
+func	0f70c3	imm_ecu_state_clear	clear all ECU-exchange buffers on state load	high
+func	0e9778	imm_key_count_commit	finalise key programming: write the key-count record (do not document)	med
+func	0e978d	imm_key_store_slot_a	write a learned key block to its NVM slot (do not document)	med
+func	0e97b5	imm_key_store_slot_b	write a learned key block to its NVM slot (do not document)	med
+func	0e97db	imm_key_store_slot_c	write a learned key block to its NVM slot (do not document)	med
+func	0f400c	key_reader_spi_feed	feed the next transponder command byte to SPI1	med
+func	0f4029	key_reader_rx_byte	SPI1 rx-byte handler for the transponder reader	med
+func	0f40d0	key_reader_spi_mode	set SPI1 mode for the key reader (SPI1CR1=0xc4)	med
+func	0f40ef	key_reader_spi_init	init SPI1 registers for the transponder key reader	med
+func	0f4145	key_reader_start_cmd	start a transponder command transfer on SPI1	med
+func	0f41a8	key_reader_reset	reset the transponder key-reader state	med
+func	0f41c3	key_reader_pulse	pulse the transponder power/clock line on PORTA	med
+func	0e9801	imm_key_store_slot_d	write a learned key block to its NVM slot (do not document)	med
+func	0e9827	imm_key_store_slot_e	write a learned key block to its NVM slot (do not document)	med
+ram	02ccc	v_imm_job_req	immobiliser auth-job request code	med
+ram	025ca	v_imm_result	immobiliser result/response code	med
+ram	025c7	v_imm_phase_ret	immobiliser phase return/stage marker	med
+ram	02640	v_imm_mod_vote	immobiliser module-presence vote bits	high
+ram	03210	v_clock_cfg	[2] PLL/PWM clock configuration word checked at reset	med

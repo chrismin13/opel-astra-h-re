@@ -1,0 +1,417 @@
+kind	addr	name	comment	confidence
+func	0e7c44	can_set_ls_108_b0	Writes LS-CAN 0x108 (TX) byte 0 (brclr 08; bclr 08 42)	high
+func	0e7d23	can_set_hs_380_b5_7	Writes HS-CAN 0x380 (TX) bytes 5, 7 (bclr 02)	high
+func	0eab75	can_get_ls_440_b5_7	Reads LS-CAN 0x440 (RX) bytes 5, 6, 7 (brset 10; brclr 40; bclr 40)	high
+func	0ed81d	can_set_hs_380_b0_a	Writes HS-CAN 0x380 (TX) byte 0 (bclr 10; andb 10)	high
+func	0ed82e	can_set_hs_380_b0_b	Writes HS-CAN 0x380 (TX) byte 0 (bclr c0; andb c0)	high
+func	0ed83e	can_set_hs_380_b0_c	Writes HS-CAN 0x380 (TX) byte 0 (andb 01 20; bclr 20)	high
+func	0ed870	can_set_hs_380_b0_d	Writes HS-CAN 0x380 (TX) byte 0 (andb 08 08; bclr 08)	high
+func	0ed8a0	can_set_hs_380_b0_e	Writes HS-CAN 0x380 (TX) byte 0 (andb 04 04; bclr 04)	high
+func	0ed8ce	can_set_hs_380_b0_f	Writes HS-CAN 0x380 (TX) byte 0 (andb 02 02; bclr 02)	high
+func	0ed8fa	can_set_hs_380_b0_g	Writes HS-CAN 0x380 (TX) byte 0 (andb 01 01; bclr 01)	high
+func	0ed924	can_set_hs_380_b1_a	Writes HS-CAN 0x380 (TX) byte 1 (andb 01 20; bclr 20)	high
+func	0ed956	can_set_hs_380_b1_b	Writes HS-CAN 0x380 (TX) byte 1 (andb 10 10; bclr 10)	high
+func	0ed9b5	can_set_hs_380_b7	Writes HS-CAN 0x380 (TX) byte 7 (andb 10 10; bclr 10)	high
+func	0eda91	can_set_ls_160_b0	Writes LS-CAN 0x160 (TX) byte 0 (andb 08 08; bclr 08)	high
+func	0edafc	can_set_ls_160_b1_a	Writes LS-CAN 0x160 (TX) byte 1 (andb 03 c0; bset 40; bitb 01; bclr c0)	high
+func	0edb37	can_set_ls_160_b1_b	Writes LS-CAN 0x160 (TX) byte 1 (andb 30 30; bset 80; bitb 01; bclr 30)	high
+func	0edb74	can_set_ls_160_b1_c	Writes LS-CAN 0x160 (TX) byte 1 (andb 0c 0c; bset 01; bitb 01; bclr 0c)	high
+func	0edbad	can_set_ls_160_b1_d	Writes LS-CAN 0x160 (TX) byte 1 (andb 03 03; bset 02; bitb 01; bclr 03)	high
+func	0edc16	can_set_ls_170_b0_a	Writes LS-CAN 0x170 (TX) byte 0 (andb 08 08; bclr 08)	high
+func	0edc46	can_set_ls_170_b0_b	Writes LS-CAN 0x170 (TX) byte 0 (andb 10 10; bclr 10; bset 04)	high
+func	0edcce	can_set_ls_175_b2	Writes LS-CAN 0x175 (TX) byte 2 (andb 18 18; bclr 18)	high
+func	0edcfe	can_set_ls_175_b0_a	Writes LS-CAN 0x175 (TX) byte 0 (andb 01 20; bclr 20; bset 04)	high
+func	0eddb0	can_set_ls_175_b0_b	Writes LS-CAN 0x175 (TX) byte 0 (andb 04 04; bclr 04)	high
+func	0eddde	can_set_ls_175_b0_c	Writes LS-CAN 0x175 (TX) byte 0 (andb 02 02; bclr 02)	high
+func	0ede0a	can_set_ls_175_b3	Writes LS-CAN 0x175 (TX) byte 3	high
+func	0eded5	can_set_ls_175_b6	Writes LS-CAN 0x175 (TX) byte 6 (andb 1f 1f 1f; bclr 1f)	high
+func	0edf04	can_set_ls_175_b7	Writes LS-CAN 0x175 (TX) byte 7 (andb 1f 1f 1f; bclr 1f)	high
+func	0edf45	can_set_ls_11a_b4_a	Writes LS-CAN 0x11A (TX) byte 4 (andb 02 02; bclr 02)	high
+func	0edf98	can_set_ls_11a_b4_b	Writes LS-CAN 0x11A (TX) byte 4 (andb 30 30; bclr 30)	high
+func	0ee077	can_set_ls_145_b4	Writes LS-CAN 0x145 (TX) byte 4 (andb 04 04; bclr 04)	high
+func	0ee0a5	can_set_ls_145_b2	Writes LS-CAN 0x145 (TX) byte 2 (andb 02 02; bclr 02)	high
+func	0ee0d1	can_set_ls_145_b7	Writes LS-CAN 0x145 (TX) byte 7 (andb 01 80; bclr 80)	high
+func	0f0827	can_get_ls_170_b0_a	Reads LS-CAN 0x170 (TX) byte 0 (brset 08 08; brclr 08; bset 08 02; bclr 08)	high
+func	0f89f7	can_set_hs_531_b0_1	Writes HS-CAN 0x531 (TX) bytes 0, 1 (bclr 02; andb 02)	high
+func	0f8a15	can_set_hs_531_b0_2	Writes HS-CAN 0x531 (TX) bytes 0, 2 (bclr 01; andb 01)	high
+func	0f8a32	can_set_hs_4a0_b0_4	Writes HS-CAN 0x4A0 (TX) bytes 0, 1, 2, 3, 4 (bclr 01; andb 01)	high
+func	0f8a5f	can_set_hs_488_b0_7	Writes HS-CAN 0x488 (TX) bytes 0, 1, 2, 3, 4, 5, 6, 7	high
+func	0f8a92	can_get_hs_488_b0_7	Reads HS-CAN 0x488 (TX) bytes 0, 1, 2, 3, 4, 5, 6, 7	high
+func	0f8ac5	can_set_hs_381_b0_1	Writes HS-CAN 0x381 (TX) bytes 0, 1 (bclr 04 03; andb 04 03)	high
+func	0f8af1	can_set_hs_381_b0	Writes HS-CAN 0x381 (TX) byte 0 (bclr 10 08; andb 10 08)	high
+func	0f8b1e	can_set_hs_381_b2_3	Writes HS-CAN 0x381 (TX) bytes 2, 3 (bclr 03; andb 03)	high
+func	0f8b3a	can_set_hs_381_b2_a	Writes HS-CAN 0x381 (TX) byte 2 (bclr 08 04; andb 08 04)	high
+func	0f8b65	can_set_hs_381_b2_b	Writes HS-CAN 0x381 (TX) byte 2 (bclr 80 70; andb 80 70)	high
+func	0f8b91	can_set_hs_381_b4	Writes HS-CAN 0x381 (TX) byte 4 (bclr 40 30; andb 40 30)	high
+func	0f8bbe	can_set_hs_381_b4_5	Writes HS-CAN 0x381 (TX) bytes 4, 5 (bclr 01; andb 01)	high
+func	0f8bdb	can_set_hs_381_b6	Writes HS-CAN 0x381 (TX) byte 6 (bclr 20 10; andb 20 10)	high
+func	0f8c09	can_set_hs_381_b7	Writes HS-CAN 0x381 (TX) byte 7 (bclr 04 03; andb 04 03)	high
+func	0f8c31	can_set_hs_380_b1_2	Writes HS-CAN 0x380 (TX) bytes 1, 2 (bclr 01; andb 01)	high
+func	0f8c4e	can_set_hs_380_b1_3	Writes HS-CAN 0x380 (TX) bytes 1, 3 (bclr 02; andb 02)	high
+func	0f8c6c	can_set_hs_380_b6_a	Writes HS-CAN 0x380 (TX) byte 6 (bclr 04 02; andb 04 02)	high
+func	0f8c95	can_set_hs_380_b6_b	Writes HS-CAN 0x380 (TX) byte 6 (bclr 20 18; andb 20 18)	high
+func	0f8cc2	can_get_hs_380_b6	Reads HS-CAN 0x380 (TX) byte 6 (andb 18 01)	high
+func	0f8d0c	can_set_hs_180_b0_4	Writes HS-CAN 0x180 (TX) bytes 0, 4 (bclr 10; andb 10)	high
+func	0f8d2d	can_get_hs_530_b0_2	Reads HS-CAN 0x530 (RX) bytes 0, 2 (andb 01)	high
+func	0f8d4c	can_get_hs_530_b0_3	Reads HS-CAN 0x530 (RX) bytes 0, 3 (andb 08)	high
+func	0f8d6c	can_get_hs_530_b1_4	Reads HS-CAN 0x530 (RX) bytes 1, 4 (andb 01)	high
+func	0f8d8b	can_get_hs_530_b1_5	Reads HS-CAN 0x530 (RX) bytes 1, 5 (andb 08)	high
+func	0f8dab	can_get_hs_518_b0_3	Reads HS-CAN 0x518 (RX) bytes 0, 3 (andb 01)	high
+func	0f8dca	can_get_hs_518_b4	Reads HS-CAN 0x518 (RX) byte 4 (andb 0f 10)	high
+func	0f8ded	can_get_hs_510_b0_1	Reads HS-CAN 0x510 (RX) bytes 0, 1 (andb 02)	high
+func	0f8e0b	can_get_hs_510_b0_3	Reads HS-CAN 0x510 (RX) bytes 0, 3 (andb 10)	high
+func	0f8e2c	can_get_hs_490_b0_7	Reads HS-CAN 0x490 (RX) bytes 0, 1, 2, 3, 4, 5, 6, 7	high
+func	0f8e5f	can_get_hs_480_b0_7	Reads HS-CAN 0x480 (RX) bytes 0, 1, 2, 3, 4, 5, 6, 7	high
+func	0f8eb9	can_get_hs_410_b0_4	Reads HS-CAN 0x410 (RX) bytes 0, 3, 4 (andb 01)	high
+func	0f8ee1	can_get_hs_410_b0_6	Reads HS-CAN 0x410 (RX) bytes 0, 5, 6 (andb 10)	high
+func	0f8f0a	can_get_hs_405_b0_1	Reads HS-CAN 0x405 (RX) bytes 0, 1 (andb 01)	high
+func	0f8f27	can_get_hs_382_b0_1	Reads HS-CAN 0x382 (RX) bytes 0, 1 (andb 3f 10)	high
+func	0f8f4a	can_get_hs_382_b0_4	Reads HS-CAN 0x382 (RX) bytes 0, 4 (andb 04)	high
+func	0f8f6d	can_get_hs_330_b0	Reads HS-CAN 0x330 (RX) byte 0 (andb 07 08)	high
+func	0f8f8f	can_get_hs_301_b3_4	Reads HS-CAN 0x301 (RX) bytes 3, 4 (andb 03)	high
+func	0f8faf	can_get_hs_301_b6_7	Reads HS-CAN 0x301 (RX) bytes 6, 7 (andb 02)	high
+func	0f8fcd	can_get_hs_300_b0_a	Reads HS-CAN 0x300 (RX) byte 0 (andb 10 01)	high
+func	0f8ff3	can_get_hs_300_b0_b	Reads HS-CAN 0x300 (RX) byte 0 (andb 01 01)	high
+func	0f9018	can_get_hs_300_b5_6	Reads HS-CAN 0x300 (RX) bytes 5, 6	high
+func	0f9034	can_get_hs_295_b0_1	Reads HS-CAN 0x295 (RX) bytes 0, 1 (andb 01 01)	high
+func	0f9055	can_get_hs_295_b1_2	Reads HS-CAN 0x295 (RX) bytes 1, 2 (andb 01 07)	high
+func	0f907a	can_get_hs_295_b2_3	Reads HS-CAN 0x295 (RX) bytes 2, 3 (andb 0f)	high
+func	0f909a	can_get_hs_280_b0_1	Reads HS-CAN 0x280 (RX) bytes 0, 1 (andb 7f 01)	high
+func	0f90c5	can_get_hs_280_b2_3	Reads HS-CAN 0x280 (RX) bytes 2, 3 (andb 7f 01)	high
+func	0f90f0	can_get_hs_280_b4_5	Reads HS-CAN 0x280 (RX) bytes 4, 5 (andb 7f 01)	high
+func	0f9146	can_get_hs_188_b0_2	Reads HS-CAN 0x188 (RX) bytes 0, 1, 2 (andb 01)	high
+func	0f9171	can_get_hs_110_b0_2	Reads HS-CAN 0x110 (RX) bytes 0, 1, 2 (andb 01)	high
+func	0f9cb1	can_set_ls_530_b0_2	Writes LS-CAN 0x530 (TX) bytes 0, 2 (bclr 80; andb 80)	high
+func	0f9cd0	can_set_ls_530_b0_3	Writes LS-CAN 0x530 (TX) bytes 0, 3 (bclr 08; andb 08)	high
+func	0f9cf0	can_set_ls_530_b1_4	Writes LS-CAN 0x530 (TX) bytes 1, 4 (bclr 80; andb 80)	high
+func	0f9d0f	can_set_ls_530_b1_5	Writes LS-CAN 0x530 (TX) bytes 1, 5 (bclr 08; andb 08)	high
+func	0f9d2f	can_set_ls_405_b0_1	Writes LS-CAN 0x405 (TX) bytes 0, 1 (bclr 01; andb 01)	high
+func	0f9d4c	can_set_ls_330_b0	Writes LS-CAN 0x330 (TX) byte 0 (bclr 08 07; andb 08 07)	high
+func	0f9d75	can_set_ls_295_b0_1	Writes LS-CAN 0x295 (TX) bytes 0, 1 (andb 02; bclr 01 80; brset 01; bset 80)	high
+func	0f9d9c	can_set_ls_295_b1_2	Writes LS-CAN 0x295 (TX) bytes 1, 2 (andb 08 07 e0; bclr 01 e0)	high
+func	0f9dcb	can_set_ls_295_b2_3	Writes LS-CAN 0x295 (TX) bytes 2, 3 (bclr 0f; andb 0f)	high
+func	0f9de7	can_set_ls_188_b0_2	Writes LS-CAN 0x188 (TX) bytes 0, 1, 2 (bclr 01 f0; andb 01 0f f0)	high
+func	0f9e1b	can_set_ls_175_b0_1_a	Writes LS-CAN 0x175 (TX) bytes 0, 1 (bclr 40 0f; andb 40 0f)	high
+func	0f9e44	can_set_ls_175_b0_1_b	Writes LS-CAN 0x175 (TX) bytes 0, 1 (bclr 80 f0; andb 80 f0)	high
+func	0f9e70	can_get_ls_175_b0_1_a	Reads LS-CAN 0x175 (TX) bytes 0, 1 (andb 0f 01)	high
+func	0f9e92	can_get_ls_175_b0_1_b	Reads LS-CAN 0x175 (TX) bytes 0, 1 (andb 01)	high
+func	0f9eb5	can_set_ls_170_b0_c	Writes LS-CAN 0x170 (TX) byte 0 (bclr 80 40; andb 80 40)	high
+func	0f9ee0	can_set_ls_170_b1_2	Writes LS-CAN 0x170 (TX) bytes 1, 2	high
+func	0f9ef3	can_set_ls_170_b3	Writes LS-CAN 0x170 (TX) byte 3 (bclr 02 01; andb 02 01)	high
+func	0f9f1a	can_get_ls_170_b0_b	Reads LS-CAN 0x170 (TX) byte 0 (andb 01 01)	high
+func	0f9f3e	can_get_ls_170_b1_2	Reads LS-CAN 0x170 (TX) bytes 1, 2	high
+func	0f9f5a	can_get_ls_170_b3	Reads LS-CAN 0x170 (TX) byte 3 (andb 01 02)	high
+func	0f9f7a	can_set_ls_160_b2_3	Writes LS-CAN 0x160 (TX) bytes 2, 3	high
+func	0f9f8d	can_get_ls_160_b2_3	Reads LS-CAN 0x160 (TX) bytes 2, 3	high
+func	0f9fa9	can_set_ls_155_b0_1	Writes LS-CAN 0x155 (TX) bytes 0, 1 (bclr 01; andb 01)	high
+func	0f9fc6	can_get_ls_155_b0_1	Reads LS-CAN 0x155 (TX) bytes 0, 1 (andb 01)	high
+func	0f9fe3	can_set_ls_145_b2_3	Writes LS-CAN 0x145 (TX) bytes 2, 3 (bclr 01; andb 01)	high
+func	0fa000	can_get_ls_145_b2_3	Reads LS-CAN 0x145 (TX) bytes 2, 3 (andb 01)	high
+func	0fa01d	can_set_ls_130_b1_2	Writes LS-CAN 0x130 (TX) bytes 1, 2	high
+func	0fa030	can_set_ls_130_b5_6	Writes LS-CAN 0x130 (TX) bytes 5, 6 (bclr 03; andb 03)	high
+func	0fa04c	can_set_ls_11a_b0	Writes LS-CAN 0x11A (TX) byte 0 (bclr 40 3f; andb 40 3f)	high
+func	0fa075	can_set_ls_11a_b0_1	Writes LS-CAN 0x11A (TX) bytes 0, 1 (bclr 80 f0; andb 80 f0)	high
+func	0fa0a1	can_set_ls_11a_b2	Writes LS-CAN 0x11A (TX) byte 2 (bclr 40 3f; andb 40 3f)	high
+func	0fa0ca	can_set_ls_11a_b3	Writes LS-CAN 0x11A (TX) byte 3 (bclr 80 78; andb 80 78)	high
+func	0fa0f5	can_set_ls_11a_b4_c	Writes LS-CAN 0x11A (TX) byte 4 (bclr 08 04; andb 08 04)	high
+func	0fa120	can_set_ls_11a_b4_5	Writes LS-CAN 0x11A (TX) bytes 4, 5 (bclr 01; andb 01)	high
+func	0fa13d	can_get_ls_11a_b4	Reads LS-CAN 0x11A (TX) byte 4 (andb 04 08)	high
+func	0fa161	can_set_ls_115_b0_a	Writes LS-CAN 0x115 (TX) byte 0 (bclr 40 04; andb 40 04)	high
+func	0fa18c	can_set_ls_115_b0_b	Writes LS-CAN 0x115 (TX) byte 0 (bclr 80 08; andb 80 08)	high
+func	0fa1b7	can_set_ls_110_b0_2	Writes LS-CAN 0x110 (TX) bytes 0, 1, 2 (bclr 02; andb 02)	high
+func	0fa1d9	can_set_ls_110_b0_4	Writes LS-CAN 0x110 (TX) bytes 0, 3, 4 (bclr 01; andb 01)	high
+func	0fa1fa	can_set_ls_108_b0_2	Writes LS-CAN 0x108 (TX) bytes 0, 1, 2 (bclr 80; andb 80)	high
+func	0fa269	can_set_ls_085_b0_7	Writes LS-CAN 0x085 (TX) bytes 0, 1, 2, 3, 4, 5, 6, 7	high
+func	0fa29c	can_set_ls_083_b0_7	Writes LS-CAN 0x083 (TX) bytes 0, 1, 2, 3, 4, 5, 6, 7	high
+func	0fa2cf	can_set_ls_081_b0_7	Writes LS-CAN 0x081 (TX) bytes 0, 1, 2, 3, 4, 5, 6, 7	high
+func	0fa302	can_set_ls_040_b0_5	Writes LS-CAN 0x040 (TX) bytes 0, 1, 2, 3, 4, 5	high
+func	0fa32b	can_get_ls_531_b0_1	Reads LS-CAN 0x531 (RX) bytes 0, 1 (andb 02)	high
+func	0fa349	can_get_ls_531_b0_2	Reads LS-CAN 0x531 (RX) bytes 0, 2 (andb 01)	high
+func	0fa366	can_get_ls_445_b0_1	Reads LS-CAN 0x445 (RX) bytes 0, 1 (andb 01)	high
+func	0fa385	can_get_ls_400_b0_1	Reads LS-CAN 0x400 (RX) bytes 0, 1 (andb 01)	high
+func	0fa3a2	can_get_ls_375_b0_1	Reads LS-CAN 0x375 (RX) bytes 0, 1 (andb 01)	high
+func	0fa3bf	can_get_ls_350_b0	Reads LS-CAN 0x350 (RX) byte 0 (andb 10 08)	high
+func	0fa3e5	can_get_ls_350_b1_2	Reads LS-CAN 0x350 (RX) bytes 1, 2 (andb 03 04)	high
+func	0fa410	can_get_ls_350_b3	Reads LS-CAN 0x350 (RX) byte 3 (andb 03 04)	high
+func	0fa431	can_get_ls_305_b1	Reads LS-CAN 0x305 (RX) byte 1 (andb 01 02)	high
+func	0fa451	can_get_ls_305_b0_2	Reads LS-CAN 0x305 (RX) bytes 0, 2 (andb 01 01)	high
+func	0fa474	can_get_ls_305_b5_a	Reads LS-CAN 0x305 (RX) byte 5 (andb 07 08)	high
+func	0fa496	can_get_ls_305_b5_b	Reads LS-CAN 0x305 (RX) byte 5 (andb 10 01)	high
+func	0fa4bd	can_get_ls_300_b0_a	Reads LS-CAN 0x300 (RX) byte 0 (andb 01 02)	high
+func	0fa4dd	can_get_ls_300_b0_b	Reads LS-CAN 0x300 (RX) byte 0 (andb 03 01)	high
+func	0fa502	can_get_ls_300_b1	Reads LS-CAN 0x300 (RX) byte 1 (andb 01 02)	high
+func	0fa591	can_get_ls_235_b0_1	Reads LS-CAN 0x235 (RX) bytes 0, 1 (andb 01)	high
+func	0fa5b0	can_get_ls_230_b0_1_a	Reads LS-CAN 0x230 (RX) bytes 0, 1 (andb 30 01)	high
+func	0fa5d6	can_get_ls_230_b0_1_b	Reads LS-CAN 0x230 (RX) bytes 0, 1 (andb 03 01)	high
+func	0fa5fa	can_get_ls_230_b1_2_a	Reads LS-CAN 0x230 (RX) bytes 1, 2 (andb 0c 01)	high
+func	0fa61b	can_get_ls_230_b1_2_b	Reads LS-CAN 0x230 (RX) bytes 1, 2 (andb 30 02)	high
+func	0fa63f	can_get_ls_230_b1_2_c	Reads LS-CAN 0x230 (RX) bytes 1, 2 (andb 03 04)	high
+func	0fa663	can_get_ls_230_b5	Reads LS-CAN 0x230 (RX) byte 5 (andb 03 04)	high
+func	0fa684	can_get_ls_190_b0_4	Reads LS-CAN 0x190 (RX) bytes 0, 1, 2, 3, 4 (andb 01)	high
+func	0fa6b0	can_get_ls_190_b5_6	Reads LS-CAN 0x190 (RX) bytes 5, 6 (andb 03)	high
+func	0fa6d0	can_get_ls_120_b0	Reads LS-CAN 0x120 (RX) byte 0 (andb 03 04)	high
+func	0fa6f1	can_get_ls_084_b0_7	Reads LS-CAN 0x084 (RX) bytes 0, 1, 2, 3, 4, 5, 6, 7	high
+func	0fa724	can_get_ls_082_b0_7	Reads LS-CAN 0x082 (RX) bytes 0, 1, 2, 3, 4, 5, 6, 7	high
+func	0fa757	can_get_ls_080_b0_7	Reads LS-CAN 0x080 (RX) bytes 0, 1, 2, 3, 4, 5, 6, 7	high
+func	0fa78a	can_get_ls_068_b0_5	Reads LS-CAN 0x068 (RX) bytes 0, 1, 2, 3, 4, 5	high
+func	0fa7b3	can_get_ls_050_b0_5	Reads LS-CAN 0x050 (RX) bytes 0, 1, 2, 3, 4, 5	high
+func	0fa7dc	can_get_ls_048_b0_5	Reads LS-CAN 0x048 (RX) bytes 0, 1, 2, 3, 4, 5	high
+ram	02f4b	v_can_hs_tx_645_buf	[8] HS-CAN 0x645, sent	high
+ram	02f43	v_can_hs_tx_545_buf	[8] HS-CAN 0x545, sent	high
+ram	02f3d	v_can_hs_tx_531_buf	[6] HS-CAN 0x531, sent	high
+ram	02f37	v_can_hs_tx_4a0_buf	[6] HS-CAN 0x4A0, sent	high
+ram	02f2f	v_can_hs_tx_488_buf	[8] HS-CAN 0x488, sent	high
+ram	02f29	v_can_hs_tx_440_buf	[6] HS-CAN 0x440, sent	high
+ram	02f21	v_can_hs_tx_381_buf	[8] HS-CAN 0x381, sent	high
+ram	02f19	v_can_hs_tx_380_buf	[8] HS-CAN 0x380, sent	high
+ram	02f13	v_can_hs_tx_180_buf	[6] HS-CAN 0x180, sent	high
+ram	02f0a	v_can_hs_5e9_buf	[8] HS-CAN 0x5E9, received	high
+ram	02efa	v_can_hs_530_buf	[8] HS-CAN 0x530, received	high
+ram	02ef5	v_can_hs_518_buf	[5] HS-CAN 0x518, received	high
+ram	02ef1	v_can_hs_510_buf	[4] HS-CAN 0x510, received	high
+ram	02ee9	v_can_hs_490_buf	[8] HS-CAN 0x490, received	high
+ram	02ee1	v_can_hs_480_buf	[8] HS-CAN 0x480, received	high
+ram	02ed8	v_can_hs_405_buf	[2] HS-CAN 0x405, received	high
+ram	02ed7	v_can_hs_398_buf	[1] HS-CAN 0x398, received	high
+ram	02ed6	v_can_hs_390_buf	[1] HS-CAN 0x390, received	high
+ram	02ed2	v_can_hs_383_buf	[4] HS-CAN 0x383, received	high
+ram	02ecd	v_can_hs_382_buf	[5] HS-CAN 0x382, received	high
+ram	02ecc	v_can_hs_330_buf	[1] HS-CAN 0x330, received	high
+ram	02ec4	v_can_hs_301_buf	[8] HS-CAN 0x301, received	high
+ram	02ebc	v_can_hs_300_buf	[8] HS-CAN 0x300, received	high
+ram	02eb8	v_can_hs_295_buf	[4] HS-CAN 0x295, received	high
+ram	02eb0	v_can_hs_280_buf	[8] HS-CAN 0x280, received	high
+ram	02ea3	v_can_hs_188_buf	[3] HS-CAN 0x188, received	high
+ram	02ea0	v_can_hs_110_buf	[3] HS-CAN 0x110, received	high
+ram	0307f	v_can_ls_tx_645_buf	[8] LS-CAN 0x645, sent	high
+ram	03092	v_can_ls_tx_625_buf	[8] LS-CAN 0x625, sent	high
+ram	03077	v_can_ls_tx_5e9_buf	[8] LS-CAN 0x5E9, sent	high
+ram	0306f	v_can_ls_tx_5e8_buf	[8] LS-CAN 0x5E8, sent	high
+ram	03067	v_can_ls_tx_545_buf	[8] LS-CAN 0x545, sent	high
+ram	0305f	v_can_ls_tx_530_buf	[8] LS-CAN 0x530, sent	high
+ram	0305d	v_can_ls_tx_405_buf	[2] LS-CAN 0x405, sent	high
+ram	0305c	v_can_ls_tx_330_buf	[1] LS-CAN 0x330, sent	high
+ram	03058	v_can_ls_tx_295_buf	[4] LS-CAN 0x295, sent	high
+ram	03055	v_can_ls_tx_188_buf	[3] LS-CAN 0x188, sent	high
+ram	0304d	v_can_ls_tx_175_buf	[8] LS-CAN 0x175, sent	high
+ram	03049	v_can_ls_tx_170_buf	[4] LS-CAN 0x170, sent	high
+ram	03045	v_can_ls_tx_160_buf	[4] LS-CAN 0x160, sent	high
+ram	03043	v_can_ls_tx_155_buf	[2] LS-CAN 0x155, sent	high
+ram	0303b	v_can_ls_tx_145_buf	[8] LS-CAN 0x145, sent	high
+ram	03034	v_can_ls_tx_130_buf	[7] LS-CAN 0x130, sent	high
+ram	0302d	v_can_ls_tx_11a_buf	[7] LS-CAN 0x11A, sent	high
+ram	0302c	v_can_ls_tx_115_buf	[1] LS-CAN 0x115, sent	high
+ram	03027	v_can_ls_tx_110_buf	[5] LS-CAN 0x110, sent	high
+ram	0301f	v_can_ls_tx_108_buf	[8] LS-CAN 0x108, sent	high
+ram	03017	v_can_ls_tx_085_buf	[8] LS-CAN 0x085, sent	high
+ram	0300f	v_can_ls_tx_083_buf	[8] LS-CAN 0x083, sent	high
+ram	03007	v_can_ls_tx_081_buf	[8] LS-CAN 0x081, sent	high
+ram	03001	v_can_ls_tx_040_buf	[6] LS-CAN 0x040, sent	high
+ram	02ffb	v_can_ls_531_buf	[5] LS-CAN 0x531, received	high
+ram	02ffa	v_can_ls_450_buf	[1] LS-CAN 0x450, received	high
+ram	02ff8	v_can_ls_445_buf	[2] LS-CAN 0x445, received	high
+ram	02ff0	v_can_ls_440_buf	[8] LS-CAN 0x440, received	high
+ram	02fee	v_can_ls_400_buf	[2] LS-CAN 0x400, received	high
+ram	02fec	v_can_ls_375_buf	[2] LS-CAN 0x375, received	high
+ram	02fea	v_can_ls_370_buf	[2] LS-CAN 0x370, received	high
+ram	02fe6	v_can_ls_350_buf	[4] LS-CAN 0x350, received	high
+ram	02fe0	v_can_ls_305_buf	[6] LS-CAN 0x305, received	high
+ram	02fdd	v_can_ls_300_buf	[3] LS-CAN 0x300, received	high
+ram	02f9c	v_can_ls_235_buf	[2] LS-CAN 0x235, received	high
+ram	02f96	v_can_ls_230_buf	[6] LS-CAN 0x230, received	high
+ram	02f95	v_can_ls_228_buf	[1] LS-CAN 0x228, received	high
+ram	02f8e	v_can_ls_190_buf	[7] LS-CAN 0x190, received	high
+ram	02f8d	v_can_ls_120_buf	[1] LS-CAN 0x120, received	high
+ram	02f8b	v_can_ls_090_buf	[2] LS-CAN 0x090, received	high
+ram	02f83	v_can_ls_084_buf	[8] LS-CAN 0x084, received	high
+ram	02f7b	v_can_ls_082_buf	[8] LS-CAN 0x082, received	high
+ram	02f73	v_can_ls_080_buf	[8] LS-CAN 0x080, received	high
+ram	02f6d	v_can_ls_068_buf	[6] LS-CAN 0x068, received	high
+ram	02f67	v_can_ls_050_buf	[6] LS-CAN 0x050, received	high
+ram	02f61	v_can_ls_048_buf	[6] LS-CAN 0x048, received	high
+func	0e671f	gw_ls_to_hs	copies signals that have changed from LS-CAN frames to HS-CAN frames (15 ms gateway)	high
+func	0e6e21	gw_hs_to_ls	copies signals that have changed from HS-CAN frames to LS-CAN frames (15 ms gateway)	high
+func	0e7a35	gw_hs_defaults	sets the module's own HS-CAN frames to their rest values	high
+func	0e7af8	gw_ls_defaults	sets the module's own LS-CAN frames to their rest values	high
+func	0e7c5d	gw_audio_amp_dtc	sets or clears the fault for the external audio amplifier (module B55)	high
+func	0e7c80	gw_ls_resend	resends the LS-CAN frames whose "changed" bit is still set	high
+func	0e7d09	gw_reset	gateway buffers and timers to their start state	high
+func	0e7d82	gw_prepare_sleep	marks the gateway ready for sleep	high
+func	0e7d8b	gw_wake	gateway after sleep: resends the default frames	high
+func	0e7d9d	gw_ready_to_sleep	always true: the gateway is always ready to sleep	med
+func	0e7da0	gw_hs_timeout_clear	clears HS-CAN signals whose source frame has timed out	high
+ram	02e76	v_imm_ecu_480	[9] ECU frame 0x480 bytes, received	med
+ram	02e7e	v_imm_ecu_link	[4] ECU link bytes kept across the handshake	med
+ram	02e8c	v_can_hs_xcvr	[6] HS-CAN transceiver state and timers	med
+ram	02e92	v_gw_hs_resend	[14] per-signal "resend on HS" flags for the gateway	med
+ram	02c4c	v_dtc_hs_mod	[2] which HS-CAN modules are currently missing (fault bits)	med
+func	0ed817	pub_ls_wake_081	wakes the LS-CAN and publishes frame 0x081	med
+func	0ed988	pub_hs_380_b6	publishes HS-CAN 0x380 byte 6 on change	med
+func	0ed9e7	pub_dir_170_380	publishes the turn-indicator/stalk direction on LS 0x170 and HS 0x380	med
+func	0eda46	pub_175_381	publishes a stalk/light state on LS 0x175 and HS 0x381	med
+func	0edac1	pub_ls_160	publishes LS-CAN 0x160 on change	med
+func	0edbe2	pub_ls_170_b0	publishes LS-CAN 0x170 byte 0 on change	med
+func	0edc7c	pub_ls_175_b0_1_b	publishes LS-CAN 0x175 bytes 0-1 (second field) on change	med
+func	0edca7	pub_ls_175_b0_1_a	publishes LS-CAN 0x175 bytes 0-1 (first field) on change	med
+func	0edd66	pub_175_381_b4	publishes a bit on LS 0x175 and HS 0x381 byte 4 on change	med
+func	0ede43	pub_ls_175_hi	publishes LS-CAN 0x175 byte 5 high nibble on change	med
+func	0ede8e	pub_ls_175_lo	publishes LS-CAN 0x175 byte 5 low nibble on change	med
+func	0edf71	pub_ls_11a_b4	publishes LS-CAN 0x11a byte 4 on change	med
+func	0edfcf	pub_ls_170_b3	publishes LS-CAN 0x170 byte 3 on change	med
+func	0edff6	pub_ls_081	wakes the LS-CAN and publishes frame 0x081	med
+ram	02675	v_imm_key_fault	[3] which key/immobiliser faults are present	med
+ram	02680	v_imm_crypto_out	[4] authentication-cipher output words (do not document)	med
+ram	02684	v_imm_crypto_fb	authentication-cipher feedback bits (do not document)	med
+ram	02685	v_imm_crypto_idx	authentication-cipher working index (do not document)	med
+ram	02686	v_imm_crypto_in	[6] authentication-cipher input words (do not document)	med
+ram	0268c	v_imm_crypto_state	[16] authentication-cipher working state (do not document)	med
+ram	026a6	v_imm_crypto_acc	[4] authentication-cipher accumulator (do not document)	med
+ram	026ab	v_imm_crypto_step	authentication-cipher step counter (do not document)	med
+ram	026ad	v_imm_crypto_mode	which authentication pass is running (do not document)	med
+ram	026af	v_imm_job_pending	which authentication jobs are waiting	med
+ram	026b5	v_imm_job_in	[10] key/Car-Pass bytes loaded for an authentication job (do not document)	med
+ram	026bf	v_imm_job_vin	[8] VIN/key bytes loaded for an authentication job (do not document)	med
+ram	026c8	v_imm_expected	[5] expected ECU reply of the current job (do not document)	med
+ram	026cd	v_imm_crypto_res	[8] combined cipher results for the job (do not document)	med
+ram	026ef	v_imm_subsys_resp	[14] immobiliser subsystem response bytes	med
+ram	02690	v_imm_crypto_sched	[12] authentication-cipher schedule bytes (do not document)	med
+ram	026e6	str_imm_opel	[4] the ASCII bytes "OPEL" used as a cipher constant	med
+func	0ee008	pub_ls_085	wakes the LS-CAN and publishes frame 0x085	med
+func	0ee01a	pub_ls_083	wakes the LS-CAN and publishes frame 0x083	med
+func	0ee02c	pub_rev_170_380	publishes the reverse-gear bit on LS 0x170 and HS 0x380	med
+func	0ee0ff	pub_ls_145_b7_lo	publishes LS-CAN 0x145 byte 7 low nibble on change	med
+func	0ee129	pub_ls_145_b7_hi	publishes LS-CAN 0x145 byte 7 high nibble on change	med
+func	0ee16b	stalk_publish_can	sends the ignition, key, stalk, cruise and wiper states on CAN (5 ms)	high
+func	0f808d	can_hs_xcvr_normal	HS-CAN transceiver pins: EN high, STB low (normal/mode 4)	med
+func	0f80a5	can_hs_xcvr_standby	HS-CAN transceiver pins: EN low, STB high (standby/mode 3)	med
+func	0f80b1	can_hs_xcvr_sleep	HS-CAN transceiver pins: EN low, STB low (sleep/mode 2)	med
+func	0f80bd	can_ls_cmd_dispatch	dispatch an LS-CAN transceiver mode command	med
+func	0f80d4	gw_hs_timeout_reset	reset the HS gateway rx-timeout window	high
+func	0f80e7	cb_void_80e7	no-op CAN callback slot	med
+func	0f80e8	cb_ret1_80e8	CAN callback slot returning 1	med
+func	0f80eb	can_hs_evt_busoff	on HS bus-off recovery: bump counter r_2c4a, persist, set DTC 0x2042	med
+func	0f811c	can_hs_evt_d	bump HS event counter r_2c4b and persist	med
+func	0f8133	cb_void_8133	no-op CAN callback slot	med
+func	0f8134	can_hs_xcvr_req_wake_a	request HS xcvr wake (set v_can_hs_xcvr_5 bit1)	med
+func	0f813d	can_hs_380_wake	set HS 0x380 b5.7 and request xcvr wake	med
+func	0f814a	can_hs_xcvr_req_wake_b	request HS xcvr wake (set v_can_hs_xcvr_5 bit1)	med
+func	0f8153	can_hs_xcvr_req_wake_c	request HS xcvr wake (set v_can_hs_xcvr_5 bit1)	med
+func	0f815c	cb_void_815c	no-op CAN callback slot	med
+func	0f815d	cb_ret0_815d	CAN callback slot returning 0	med
+func	0f815f	cb_void_815f	no-op CAN callback slot	med
+func	0f8160	cb_void_8160	no-op CAN callback slot	med
+func	0f8161	cb_void_8161	no-op CAN callback slot	med
+func	0f8162	cb_void_8162	no-op CAN callback slot	med
+func	0f8163	can_hs_evt_c	bump HS event counter r_2c49 and persist	med
+func	0f817a	can_hs_evt_init	on HS init: reinit controller, bump counter r_2c48, set DTC 0x2041	med
+func	0f81c1	cb_void_81c1	no-op CAN callback slot	med
+func	0f81c2	cb_ret1_81c2	CAN callback slot returning 1	med
+func	0f81c5	cb_void_81c5	no-op CAN callback slot	med
+func	0f81c6	cb_void_81c6	no-op CAN callback slot	med
+func	0f81c7	cb_void_81c7	no-op CAN callback slot	med
+func	0f81c8	cb_void_81c8	no-op CAN callback slot	med
+func	0f81c9	cb_ret1_81c9	CAN callback slot returning 1	med
+func	0f81cc	cb_void_81cc	no-op CAN callback slot	med
+func	0f81cd	can_hs_startup_check	after init delay enable HS tx and clear DTC 0x41	high
+func	0f81ec	can_hs_init	full HS-CAN transceiver and controller init	high
+func	0f822b	can_task_10ms	10ms CAN task: status publish, rx timeouts, tx tasks	high
+func	0f8241	can_sleep_enter	put HS (and optionally LS) CAN to sleep	high
+func	0f8283	can_sleep_exit	wake HS (and optionally LS) CAN from sleep	high
+func	0f82b8	can_wake_pending	test the CAN wake flag from LS status	med
+func	0f835b	trap_835b	fault trap (halt on bad data)	med
+func	0f911b	can_hs_280_read15	read a 15-bit value from the HS 0x280 buffer under lock	med
+func	0f9198	trap_9198	fault trap (halt on bad data)	med
+func	0f919c	trap_919c	fault trap (halt on bad data)	med
+func	0f919f	trap_919f	fault trap (halt on bad data)	med
+func	0fa522	can_get_ls_300_b1a	LS 0x300 b1: return bit3, out-param bit2	med
+func	0fa546	can_get_ls_300_b1b	LS 0x300 b1: return bit5, out-param bit4	med
+func	0fa56d	can_get_ls_300_b1c	LS 0x300 b1: return bit7, out-param bit6	med
+func	0fa82e	canls_nm_flush	flush LS network-management tx slots on sleep	med
+func	0fa87e	canls_nm_mark_pending	mark LS NM message slots pending (arg = mode)	med
+func	0fa8b8	canls_wake_bus	wake the LS transceiver and controller	high
+func	0fa8d6	canls_nm_set_state	LS-CAN network-management state transition	high
+func	0faa02	canls_nm_poll_bus	poll the LS bus for network-management activity	med
+func	0faa3f	canls_hs_normal_ret	set HS xcvr normal and return 0	med
+func	0faa48	canls_nm_restart	restart LS network-management timers	med
+func	0faa6b	canls_nm_slot_scan_a	scan LS NM message slots (variant a)	med
+func	0faaae	canls_nm_slot_scan_b	scan LS NM 0x625 tx slots	med
+func	0fab44	canls_625_build	build the LS 0x625 network-management tx frame	med
+func	0fabbe	canls_rx_dispatch	dispatch received LS NM frames from the CAN0 rx buffer	med
+func	0fac69	canls_nm_flags_get	return the LS NM flags byte r_30c4	med
+func	0fac6d	canls_nm_init	initialise the LS network-management state	high
+func	0facec	canls_nm_tx_service	service LS NM tx slots and timeouts	med
+func	0fadd0	canls_nm_rx_service	service LS NM rx slots	med
+func	0faf17	canls_nm_task	10ms LS-CAN network-management task	high
+func	0fb10f	canls_nm_send	queue an LS NM message for a module slot	high
+func	0fb20e	canls_nm_release	release/clear an LS NM message slot	med
+func	0fb266	canls_nm_slot_flags	return a module slot's NM bits (0x309d & 0x0e)	med
+func	0fb270	gw_ls_apply_mask	apply a network-management mask to all LS module slots	med
+func	0fb2ba	canls_req_wake	request LS-CAN wake (enter state 5)	med
+func	0fb2ce	canls_req_sleep	request LS-CAN sleep	med
+func	0fb2d7	canls_req_active	request LS-CAN active (enter state 3)	med
+func	0fb2e8	canls_resume	resume LS-CAN from sleep	med
+func	0fb30c	cb_ret1_b30c	callback slot returning 1	med
+func	0fb366	canls_nm_bus_init	initialise the LS NM bus hardware	med
+func	0fb37a	canls_nm_wake_evt	handle an LS NM wake event	med
+func	0fb3a2	canls_nm_busoff	handle an LS NM bus-off condition	med
+func	0fb409	gw_ls_init	clear the LS gateway signal-routing tables	high
+func	0fb4b5	gw_ls_tbl_restore_a	restore LS timeout-group table from defaults (0x31c4<-0x5547)	med
+func	0fb50e	gw_ls_tbl_restore_b	restore LS resend-group table from defaults	med
+func	0fb560	gw_ls_tbl_save_a	mark LS timeout-group table saved	med
+func	0fb56e	gw_ls_tbl_save_b	mark LS resend-group table saved	med
+func	0fb57c	gw_ls_flags_get	return the LS gateway table-state flags r_31aa	med
+func	0fb646	gw_ls_tgrp_enable	LS gateway: subscribe a timeout group (bump refcounts, 0x316a)	med
+func	0fb6db	gw_ls_rgrp_enable	LS gateway: subscribe a resend group (bump refcounts, 0x3168)	med
+func	0fb756	gw_ls_tgrp_disable	LS gateway: unsubscribe a timeout group (0x316a)	med
+func	0fb7da	gw_ls_rgrp_disable	LS gateway: unsubscribe a resend group (0x3168)	med
+func	0fb858	gw_ls_grp_enable_both	LS gateway: subscribe both timeout and resend groups	med
+func	0fb864	gw_ls_grp_force	LS gateway: force-mark timeout-group entries received	med
+func	0fb8ab	gw_ls_175_sub	LS gateway: subscribe the 0x175 signal group	med
+func	0fb8d8	gw_ls_175_unsub	LS gateway: unsubscribe the 0x175 signal group	med
+func	0fb8f3	gw_hs_init	clear the HS gateway signal-routing tables	high
+func	0fb99e	gw_hs_tbl_restore_a	restore HS timeout-group table from defaults (0x3138<-0x44fe)	med
+func	0fb9f7	gw_hs_tbl_restore_b	restore HS resend-group table from defaults	med
+func	0fba49	gw_hs_tbl_save_a	mark HS timeout-group table saved	med
+func	0fba57	gw_hs_tbl_save_b	mark HS resend-group table saved	med
+func	0fba65	gw_hs_flags_get	return the HS gateway table-state flags r_312e	med
+func	0fbb2f	gw_hs_tgrp_enable	HS gateway: subscribe a timeout group (bump refcounts, 0x310c)	med
+func	0fbbc4	gw_hs_rgrp_enable	HS gateway: subscribe a resend group (bump refcounts, 0x310b)	med
+func	0fbc3f	gw_hs_tgrp_disable	HS gateway: unsubscribe a timeout group (0x310c)	med
+func	0fbcc3	gw_hs_rgrp_disable	HS gateway: unsubscribe a resend group (0x310b)	med
+func	0fbd41	gw_hs_grp_enable_both	HS gateway: subscribe both timeout and resend groups	med
+func	0fbd4d	gw_hs_grp_force	HS gateway: force-mark timeout-group entries received	med
+func	0fbd94	gw_hs_sig_sub	HS gateway: subscribe a single signal	med
+func	0fde06	canls_hw_reinit	reset the CAN0 tx queue and re-init the LS-CAN hardware	med
+func	0fde1b	canls_tx_queue_clear	clear the CAN0 pending-tx queue (0x321f)	med
+func	0fde2d	canls_tx_request	request a CAN0 tx; queue the slot if the mailbox is busy	high
+func	0fde72	canls_tx_load	load a CAN0 tx mailbox from a slot and transmit	high
+func	0fded1	canls_tx_complete	CAN0 tx-complete handler: send the next queued frame	high
+func	0fdf31	canls_rx_isr	CAN0 rx/tx interrupt dispatch (filter hit, tx done, wake)	high
+func	0fdf97	canls_rx_deliver	deliver a received CAN0 frame to its handler and buffer	high
+func	0fe015	canls_wake_isr	CAN0 wake interrupt: signal LS network-management wake	med
+func	0fe01e	canls_err_isr	CAN0 error interrupt: handle bus-off and overrun	med
+func	0fe03a	canls_tx_resume	re-enable CAN0 transmit (set r_3239 bit7)	med
+func	0fe03f	canls_tx_suspend	suspend CAN0 transmit and clear the tx queue	med
+func	0fe047	canls_tx_enabled	test the CAN0 tx-enabled flag	med
+func	0fe04f	canls_sleep_hw	put the CAN0 controller into sleep mode	med
+func	0fe112	canhs_hw_reinit	reset the CAN4 tx queue and re-init the HS-CAN hardware	med
+func	0fe127	canhs_tx_queue_clear	clear the CAN4 pending-tx queue (0x3213)	med
+func	0fe139	canhs_tx_request	request a CAN4 tx; queue the slot if the mailbox is busy	high
+func	0fe17e	canhs_tx_load	load a CAN4 tx mailbox from a slot and transmit	high
+func	0fe1dd	canhs_tx_complete	CAN4 tx-complete handler: send the next queued frame	high
+func	0fe23d	canhs_rx_isr	CAN4 rx/tx interrupt dispatch (filter hit, tx done)	high
+func	0fe290	canhs_rx_deliver	deliver a received CAN4 frame to its handler and buffer	high
+func	0fe30e	canhs_wake_isr	CAN4 wake interrupt handler	med
+func	0fe338	canhs_tx_suspend	suspend CAN4 transmit and clear the tx queue	med
+func	0fe340	canhs_tx_enabled	test the CAN4 tx-enabled flag	med
+func	0fe348	canhs_sleep_hw	put the CAN4 controller into sleep mode	med
+func	0fe357	canhs_wake_hw	bring the CAN4 controller out of sleep	med
+func	0edf3c	canls_040_send	publish LS 0x040 immobiliser status and send	med
+func	0f91a3	canhs_init_entry2	alternate entry into can_hs_init (jmp 0f8200, skips the DDR/port setup)	med
+func	0fe317	canhs_err_isr	CAN4 error interrupt: handle bus-off and overrun	med
+func	0fbdc1	gw_hs_sig_unsub	HS gateway: clear a module's signal-present bit (0x30d0 bit0); unreferenced	med
+ram	030c4	v_canls_nm_flags	LS-CAN network-management flags 1 (bus/active/sleep)	high
+ram	030c5	v_canls_nm_flags2	LS-CAN network-management flags 2	high
+ram	030c6	v_canls_nm_flags3	LS-CAN network-management flags 3 (bit2 = tx pending)	high
+ram	0308d	v_canls_nm_state	current LS-CAN network-management state	high
+ram	02c57	v_can_dtc_flags	CAN init/bus-off DTC latch bits (0x41-0x44)	med

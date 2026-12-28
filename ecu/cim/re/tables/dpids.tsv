@@ -1,0 +1,20 @@
+dpid	handler	case	code	meaning
+01	1	02	0eeb20
+02	1	03	0eeea9
+03	1	04	0eec8b
+04	1	09	0eedd9
+05	1	05	0eec21
+06	1	06	0eebf7
+07	4	02	0f0960
+08	0	22	0ebaaa	number of keys as bit masks
+09	0	23	0ebaf4
+0A	0	25	0ebb98
+0B	0	24	0ebb1a
+0C	1	07	0eeee7
+0D	1	08	0eeed8
+0E	3	07	0f0d73
+0F	5	26	0e33e9
+10	1	0F	0eec4b
+15	5	30	0e3400
+7E	0	21	0eba58	attempts left, lock state, counters (note 07)
+7F	2	14	0f5037

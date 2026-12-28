@@ -1,0 +1,38 @@
+kind	addr	name	comment	confidence
+func	0e8000	key_read_inputs	reads the key-in and ignition switch lines from LS-CAN 230 and sets their fault flags	high
+func	0e8092	key_debounce	debounces the four ignition switch contacts and the key-in contact	high
+func	0e8539	key_in_debounce	debounces the key-in contact and, held with two buttons, teaches the key-in mode to EEPROM	high
+func	0e8827	key_set_present	forces the key-in contact state (used by the self-test)	med
+func	0e8835	key_init	key and ignition part at start-up; reads the stored key-in mode	high
+ram	024e8	v_key_debounce_ok	key-in debounce has settled this call	med
+ram	024e9	v_key_ign_raw	[3] the three ignition contacts read from LS-CAN 230	med
+ram	024ec	v_key_in_raw	key-in contact read from LS-CAN 230	med
+ram	024e0	v_key_dtc0b_t	debounce for the "key not learnt" fault	med
+ram	024df	v_key_lock_dtc_t	debounce for the steering-lock fault	med
+ram	024e1	v_key_lock_ok_t	debounce before the steering-lock fault is cleared	med
+ram	024e2	v_key_lock_on_t	[2] time the lock output has been commanded on	med
+ram	024e4	v_key_lock_off_t	[2] time the lock output has been commanded off	med
+ram	024e6	v_key_mode_hold	[2] how long the two buttons have been held to teach the key-in mode	med
+ram	024ed	v_key_wake_sec	seconds counted since the key was pulled	med
+ram	024ee	v_key_wake_div	[2] sub-second counter for v_key_wake_sec	med
+ram	024f0	v_ign_changed	the ignition position may have changed	med
+ram	024f1	v_key_changed	the key-in state may have changed	med
+ram	024f2	v_key_lock_state	state of key_lock_sm	high
+ram	024f3	v_key_learn_state	state of key_in_debounce (key-in learning)	high
+ram	024f4	v_ign_crank_seen	crank has been reached in this key cycle	med
+ram	024f5	v_ign_pos_prev	ignition position in the previous call	med
+ram	024f6	v_ign_pos	debounced ignition position (0,1,2,4,6,7)	high
+ram	024f7	v_ign_state_prev	ignition state before this call	med
+ram	024f8	v_key_press_bits	the four ignition contacts as pressed/not	med
+ram	024f9	v_key_flags	key part flags: 1 key-in line fault, 8 key present, 10/20 lock request, 40 stay-awake	high
+ram	024fa	v_key_dtc_bits	debounced contact states used by the fault checks	high
+ram	024fc	v_ign_published	ignition state last put on the bus	med
+ram	024fd	v_ign_pub_valid	the published ignition state is valid	med
+func	0ed671	pwr_wake	brings the parts back after sleep	med
+func	0eaba6	pwr_1ms_watch	1 ms safety counter that re-sends the ECU link if it stalls	med
+ram	02701	v_pwr_sleep_t	[8] per-part countdowns in the sleep sequence	med
+ram	02710	v_stalk_type_state	state of stalk_type_check	med
+ram	02711	v_stalk_type	[4] which stalk/switch variant was detected	med
+ram	02715	v_adc_fault	an analog switch input is out of range	med
+ram	02716	v_task5_phase	which half the 5 ms task runs this call	med
+ram	02719	v_sys_flags	module-wide flags: 1 sleeping, 8/10 lock output state	med

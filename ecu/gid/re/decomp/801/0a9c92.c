@@ -1,0 +1,31 @@
+// FUN_ram_000a9c92 @ ram:000a9c92  (58 bytes)
+
+undefined4 FUN_ram_000a9c92(undefined4 param_1)
+
+{
+  undefined1 uStack_17;
+  undefined1 auStack_16 [2];
+  
+  FUN_ram_00022880(&DAT_ram_01071ce0,0,auStack_16,&uStack_17,param_1);
+  return 0;
+}
+
+
+/* ---- disassembly ----
+ram:000a9c92  addi -0x1c,sp,sp
+ram:000a9c96  st.w r7,0x10[sp]
+ram:000a9c9a  st.w r6,0xc[sp]
+ram:000a9c9e  st.w lp,0x8[sp]
+ram:000a9ca2  ld.w 0xc[sp],r17
+ram:000a9ca6  st.w r17,0x0[sp]
+ram:000a9caa  mov 0x1071ce0,r6
+ram:000a9cb0  mov 0x0,r7
+ram:000a9cb2  movea 0x6,sp,r8
+ram:000a9cb6  movea 0x5,sp,r9
+ram:000a9cba  jarl 0x00022880,lp
+ram:000a9cbe  mov 0x0,r11
+ram:000a9cc0  mov r11,r10
+ram:000a9cc2  ld.w 0x8[sp],lp
+ram:000a9cc6  addi 0x1c,sp,sp
+ram:000a9cca  jmp [lp]
+*/

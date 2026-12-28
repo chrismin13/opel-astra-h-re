@@ -1,0 +1,122 @@
+sid	sub	data_len	car_pass	handler	case	code	meaning
+1A	02			5	16	0e33b0	read setting: equipment
+1A	03			5	17	0e32e8	read setting: ignition switch
+1A	04			5	18	0e3252	read setting: wipers and turn signals
+1A	05			5	19	0e3397	read setting: steering-wheel button light
+1A	06			5	1A	0e32cf	read setting: key lock magnet
+1A	07			5	1B	0e3365	read setting: volume by speed
+1A	08			5	1C	0e3239	read setting: volume per sound
+1A	09			5	1D	0e3333	read setting: chime handling
+1A	0A			5	1E	0e334c	read setting: own warnings
+1A	0B			5	1F	0e3284	read setting: high beam delays
+1A	0C			5	20	0e326b	read setting: gateway
+1A	0D			5	21	0e337e	read setting: cruise button delays
+1A	0E		yes	5	22	0e329d	read setting: immobiliser block 36
+1A	0F		yes	5	23	0e32b6	read setting: immobiliser secrets, block 37
+1A	10			5	24	0e3301	read setting: immobiliser block 38
+1A	11			5	25	0e331a	read setting: immobiliser block 39
+1A	1A			3	01	0f0c2e
+1A	1B			3	08	0f0dd3
+1A	1C			3	03	0f0e2f
+1A	1D			3	0D	0f0ea5
+1A	1E			3	09	0f0ee8
+1A	1F			3	0B	0f0f87
+1A	20			2	12	0f5021
+1A	31			0	29	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	32			0	2A	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	33			0	2B	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	34			0	2C	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	35			0	2D	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	36			0	2E	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	37			0	2F	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	38			0	30	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	39			0	31	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	3A			0	32	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	3B			0	33	0eb7b5	read a page of the key in the lock (32 bytes)
+1A	40		yes	5	39	0e33c9
+1A	44		yes	0	14	0eb8a7	IDs of the 5 key slots
+1A	45		yes	0	1C	0eb8f3	IDs of the keys that were erased last
+1A	49			0	15	0eb7db
+1A	50			0	16	0eb924	key counters
+1A	51			0	17	0eb7f1
+1A	56		yes	0	20	0eb941	5 key slots: ID and 3 more bytes
+1A	57			0	28	0eb807
+1A	76			2	10	0f4fc3
+1A	77			2	11	0f4ff3
+1A	90			0	10	0eba33	read VIN
+1A	A3			5	3D	0e3551
+1A	A4			5	3E	0e356f
+1A	B4			5	3F	0e358d
+1A	B9			2	0C	0f4f32	modules on HS-CAN
+1A	BA			2	0A	0f4ed8	modules on LS-CAN
+1A	BB			2	0E	0f4f7c	unused
+3B	02	2	yes	5	04	0e2ec3	write setting: equipment
+3B	03	2	yes	5	05	0e2daa	write setting: ignition switch
+3B	04	12	yes	5	06	0e2cb1	write setting: wipers and turn signals
+3B	05	4	yes	5	07	0e2ea2	write setting: steering-wheel button light
+3B	06	4	yes	5	08	0e2d89	write setting: key lock magnet
+3B	07	4	yes	5	09	0e2e61	write setting: volume by speed
+3B	08	20	yes	5	0A	0e2cd2	write setting: volume per sound
+3B	09	4	yes	5	0B	0e2e1f	write setting: chime handling
+3B	0A	12	yes	5	0C	0e2e40	write setting: own warnings
+3B	0B	4	yes	5	0D	0e2d13	write setting: high beam delays
+3B	0C	2	yes	5	0E	0e2cf3	write setting: gateway
+3B	0D	2	yes	5	0F	0e2e82	write setting: cruise button delays
+3B	0E	4	yes	5	10	0e2d34	write setting: immobiliser block 36
+3B	0F	48	yes	5	11	0e2d55	write setting: immobiliser secrets, block 37
+3B	10	4	yes	5	12	0e2dca	write setting: immobiliser block 38
+3B	11	8	yes	5	13	0e2dfe	write setting: immobiliser block 39
+3B	12	12	yes	5	35	0e3175	write setting: fault-code mask
+3B	1A	0		3	02	0f0c7e	steering angle calibration (an action)
+3B	32	32		0	35	0eb7cb	WRITES a page of the key in the lock (32 bytes), no code needed
+3B	33	32		0	36	0eb7cb	WRITES a page of the key in the lock (32 bytes), no code needed
+3B	34	32		0	37	0eb7cb	WRITES a page of the key in the lock (32 bytes), no code needed
+3B	35	32		0	38	0eb7cb	WRITES a page of the key in the lock (32 bytes), no code needed
+3B	36	32		0	39	0eb7cb	WRITES a page of the key in the lock (32 bytes), no code needed
+3B	37	32		0	3A	0eb7cb	WRITES a page of the key in the lock (32 bytes), no code needed
+3B	38	32		0	3B	0eb7cb	WRITES a page of the key in the lock (32 bytes), no code needed
+3B	39	32		0	3C	0eb7cb	WRITES a page of the key in the lock (32 bytes), no code needed
+3B	3A	32		0	3D	0eb7cb	WRITES a page of the key in the lock (32 bytes), no code needed
+3B	3B	32		0	3E	0eb7cb	WRITES a page of the key in the lock (32 bytes), no code needed
+3B	40	5	yes	5	31	0e30d4
+3B	41	5	yes	0	1F	0eb848
+3B	60	4		0	02	0eb828	check the Car Pass, opens the lock
+3B	61	0	yes	0	08	0eb85e	ask the engine ECU to compare the secrets
+3B	62	4	yes	0	01	0eb838	store a Car Pass (only if none is stored)
+3B	63	0	yes	0	06	0eb869	teach the engine ECU this CIM's secrets
+3B	66	0		0	0E	0eb874	send the 488 buffer again
+3B	67	0	yes	0	04	0eb81d	learn a key
+3B	68	0	yes	0	05	0eb881	ERASES ALL KEYS (IDs kept in block 60)
+3B	69	0	yes	0	0F	0eb81d	learn a key (second variant)
+3B	6C	0	yes	0	07	0eb88c	fetch the secrets from the engine ECU
+3B	6D	0	yes	0	09	0eb9d4	ERASES THE CAR PASS (counted in 2666)
+3B	7F	4	yes	5	2C	0e303c
+3B	90	17	yes	0	11	0eb897	write VIN (block 47, counted in 2667)
+3B	98	10	yes	5	32	0e3196	workshop code
+3B	99	4		5	2D	0e30b3	programming date
+3B	A1	5	yes	5	36	0e3081
+3B	A3	252		5	33	0e3123
+3B	A4	252		5	34	0e314c
+3B	B4	16	yes	5	37	0e30f7
+3B	B9	2		2	0D	0f4f4a	modules on HS-CAN
+3B	BA	4		2	0B	0f4efa	modules on LS-CAN
+3B	BB	2		2	0F	0f4f94	unused
+3B	CB	4	yes	5	27	0e2f6d
+3B	CC	4	yes	5	29	0e2ee3
+3B	D1	2	yes	5	2B	0e2ff7
+3B	DB	3	yes	5	28	0e2fb2
+3B	DC	3	yes	5	2A	0e2f28
+AE	01	1		1	0B	0eef5c
+AE	02	2		4	01	0f0912	sound test
+AE	03	1		0	26	0ebbb3	read the key in the lock again
+AE	04	1	yes	3	05	0f0ccd
+AE	05	2		1	0A	0eef87
+AE	07	1		2	16	0f4ead
+AE	08	1		1	0C	0eef48
+AE	09	1		1	01	0eeae2
+AE	10	3		5	38	0e3528
+AE	30	1	yes	3	1E	0f10a3
+AE	31	1	yes	3	04	0f1026
+AE	40	2	yes	5	2E	0e3467
+AE	41	2	yes	5	2F	0e34af
+AE	70	1		1	0D	0eefa0

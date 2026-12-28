@@ -1,0 +1,238 @@
+kind	addr	name	comment	confidence
+sfr	00008	PORTE	MC9S12 Port E (bit 0 = XIRQ input looped back from PWM4 sample clock)	high
+sfr	000a0	PWME	PWM Enable (bit 4=PWM4 sample clock, bit 5=PWM5 volume, bit 6=PWM6 PCM DAC)	high
+sfr	000a1	PWMPOL	PWM Polarity (bit 4=1, bit 5=0 active-low volume, bit 6=1 PCM)	high
+sfr	000a2	PWMCLK	PWM Clock Select	high
+sfr	000a3	PWMPRCLK	PWM Prescale Clock Select	high
+sfr	000a4	PWMCAE	PWM Center Align Enable	high
+sfr	000a5	PWMCTL	PWM Control	high
+sfr	000a8	PWMSCLA	PWM Scale A (=2 for PWM4 sample clock)	high
+sfr	000b0	PWMCNT4	PWM Channel 4 Counter	high
+sfr	000b1	PWMCNT5	PWM Channel 5 Counter	high
+sfr	000b2	PWMCNT6	PWM Channel 6 Counter	high
+sfr	000b8	PWMPER4	PWM Channel 4 Period (=0xFA)	high
+sfr	000b9	PWMPER5	PWM Channel 5 Period (=0xFA, volume attenuator)	high
+sfr	000ba	PWMPER6	PWM Channel 6 Period (=0xFA, PCM audio DAC)	high
+sfr	000c0	PWMDTY4	PWM Channel 4 Duty (=0xF8, XIRQ sample clock pulse)	high
+sfr	000c1	PWMDTY5	PWM Channel 5 Duty (volume: 0x00=max, 0xFA=mute)	high
+sfr	000c2	PWMDTY6	PWM Channel 6 Duty (8-bit PCM sample, midpoint 0x7D)	high
+sfr	00240	PTT	Port T data (bit 3 = speaker amplifier enable)	high
+sfr	00242	DDRT	Port T data direction	high
+sfr	00258	PTP	Port P data (PWM4/5/6 pins)	high
+sfr	0025a	DDRP	Port P data direction	high
+ram	02002	v_aud_rd_idx	PCM circular buffer read index (0..0x95, incremented in XIRQ ISR)	high
+ram	02004	v_aud_pcm_buf	[150] 150-byte (0x96) PCM ring buffer fed to PWMDTY6	high
+ram	0209a	v_aud_state	Audio engine state (0=off, 1=fade-in, 2=fade-out, 3=idle, 4=ch1, 5=ch2, 6=mix ch1+ch2)	high
+ram	020af	v_aud_err_flags	Audio error/clipping flags (bit 2=mixer clip, bit 4=self-test fail, bit 5=init fail)	high
+ram	020c0	v_aud_ch2_timer	Channel 2 (indicator) tick/tock duration timer	high
+ram	020c2	v_aud_ch1_timer	Channel 1 (chime) duration timer	high
+ram	020c5	v_aud_fadeout_step	Audio fade-out DC ramp counter	high
+ram	020c6	v_aud_fadein_step	Audio fade-in DC ramp counter	high
+ram	020cc	v_aud_ch2_ptr	Channel 2 waveform 16-bit pointer (page 0x38: 0x859B tick, 0x878F tock, 0x8343 wiper-off)	high
+ram	020ce	v_aud_ch2_len	Channel 2 waveform length in samples (500, 700, 600)	high
+ram	020d0	v_aud_ch2_pos	Channel 2 waveform sample position	high
+ram	020d2	v_aud_ch2_gain	Channel 2 digital gain (0..0xFA safe; loaded from 0x2222/0x2223/0x2224 or fallback 0x2217)	high
+ram	020d3	v_aud_ch2_flags	Channel 2 control flags (bit 0=trigger, bit 1=one-shot, bit 2=envelope)	high
+ram	020d4	v_aud_ch1_ptr	Channel 1 (chime) waveform 16-bit pointer	high
+ram	020d6	v_aud_ch1_len	Channel 1 waveform length	high
+ram	020d8	v_aud_ch1_pos	Channel 1 waveform position	high
+ram	020da	v_aud_ch1_gain	Channel 1 digital gain (default from 0x2216 or per-priority override 0x2218..0x2221)	high
+ram	020db	v_aud_ch1_flags	Channel 1 control flags	high
+ram	020dc	v_aud_hw_flags	Audio hardware/shutdown flags	high
+ram	020dd	v_aud_phase_flags	Channel 1/2 on-off phase flags (bit 2=ch1 trigger, bit 4=ch1 on, bit 5=ch2 on)	high
+ram	020e0	v_aud_selftest_state	Audio hardware self-test state (0..3=testing PWM4->XIRQ loopback, 4=ready, 5=fault)	high
+ram	020e1	v_aud_dc_level	Audio DC bias ramp value during fade-in/fade-out (0..0x7D)	high
+ram	020e2	v_aud_wr_idx	PCM circular buffer write index (0..0x95)	high
+ram	020e5	v_aud_ch2_state	Channel 2 active/sound-10 state flags (bit 6=sound 10 pending, bit 7=ch2 trigger)	high
+ram	020e6	v_aud_ctrl_flags	Audio control flags (bit 0=ch1 new, bit 1=ch2 new, bit 2=vol ramp active, bit 3=ch2 busy)	high
+ram	020e8	v_aud_vol_step	PWMDTY5 volume ramp step size (0x30)	high
+ram	020e9	v_aud_vol_cur	Current PWMDTY5 value during ramp	high
+ram	020ea	v_aud_vol_target	Target PWMDTY5 value (0x00=max volume, 0xFA=mute; forced to 0x00 by AE 02 test)	high
+ram	020ee	v_aud_ch2_sound_id	Channel 2 sound ID (1=silence, 8=tick, 9=tock, 10=wiper-off click)	high
+ram	020ef	v_aud_ch1_sound_id	Channel 1 chime waveform ID (1..7)	high
+ram	020f2	v_aud_ind_prio	Channel 2 indicator request priority	med
+ram	020f4	v_aud_ind_mode	Channel 2 indicator mode (8=tick/tock, 2=final tock)	high
+ram	020f5	v_aud_ind_period	Channel 2 indicator period (from 0x260 byte 1, e.g. 0x43)	high
+ram	020f6	v_aud_ind_repeats	Channel 2 indicator repeat count (from 0x2234)	high
+ram	020f7	v_aud_ind_duty	Channel 2 indicator duty (from 0x260 byte 2, e.g. 0x7F)	high
+ram	020fa	v_aud_ch1_req_ptr	Pointer to active 9-byte Channel 1 chime queue entry in 0x2746[]	high
+ram	021f0	v_diag_async_state	Diagnostic async execution state (0=idle, 1=run, 2=poll, 3=timeout)	high
+ram	021f3	v_diag_handler_idx	Active diagnostic handler index (0..5 into tbl_diag_handlers)	high
+ram	021f4	v_diag_case_id	Active diagnostic case ID passed to handler	high
+ram	021f5	v_diag_buf_ptr	[2] Pointer to diagnostic request/response payload buffer	high
+ram	021f7	v_diag_resp_len	Diagnostic response length	high
+ram	021f8	v_diag_req_len	Diagnostic request payload length	high
+ram	02212	v_eep_vol_spd0	EEPROM blk 0x2F / DID 0x07[0]: PWMDTY5 at 0 km/h (default 0x80)	high
+ram	02213	v_eep_vol_spd1	EEPROM blk 0x2F / DID 0x07[1]: PWMDTY5 at 20 km/h (default 0x60)	high
+ram	02214	v_eep_vol_spd2	EEPROM blk 0x2F / DID 0x07[2]: PWMDTY5 at 60 km/h (default 0x30)	high
+ram	02215	v_eep_vol_spd3	EEPROM blk 0x2F / DID 0x07[3]: PWMDTY5 at 160 km/h (default 0x00)	high
+ram	02216	v_eep_gain_ch1_def	EEPROM blk 0x30 / DID 0x08[0]: default Ch1 chime digital gain (default 0x80)	high
+ram	02217	v_eep_gain_ch2_def	EEPROM blk 0x30 / DID 0x08[1]: fallback Ch2 digital gain (default 0x80)	high
+ram	02218	v_eep_gain_overrides	[10] EEPROM blk 0x30 / DID 0x08[2..11]: 5x {chime_prio, gain} override pairs	high
+ram	02222	v_eep_gain_ind_tick	EEPROM blk 0x30 / DID 0x08[12]: indicator TICK digital gain (default 0x80, max safe 0xFA)	high
+ram	02223	v_eep_gain_ind_tock	EEPROM blk 0x30 / DID 0x08[13]: indicator TOCK digital gain (default 0x80, max safe 0xFA)	high
+ram	02224	v_eep_gain_sound10	EEPROM blk 0x30 / DID 0x08[14]: wiper-off click (sound 10) digital gain (default 0xFF)	high
+ram	0222d	v_eep_chime_slots	EEPROM blk 0x31 / DID 0x09[3]: max active chime queue slots (clamped 2..9, default 0x03)	high
+ram	02234	v_eep_ind_repeats	EEPROM blk 0x32 / DID 0x0A[6]: indicator click repeat count per 0x260 frame	high
+ram	02295	v_diag_unlock_flags	Diagnostic special flags (bit 2 = 0x3B A2 factory backdoor unlocked)	high
+ram	024fb	v_ign_state	Ignition/terminal state (<2 = ign OFF, >=2 = ign ON)	high
+ram	02633	v_imm_pin_attempts	Remaining Car Pass attempts (reset to 10 on match, EEPROM block 0x61)	high
+ram	02636	v_imm_sec_flags	Immobiliser security flags (bit 6 = 0x40: security locked; cleared by 3B 60 Car Pass match)	high
+ram	02641	v_imm_status_flags	Immobiliser status flags (bit 1 = Car Pass security code programmed)	high
+ram	02661	v_imm_carpass	[4] 4-byte ASCII Car Pass PIN stored in RAM (reading order)	high
+ram	02746	v_aud_chime_queue	9x 9-byte active chime request structs for Channel 1	high
+ram	02797	v_aud_last_spd	Last vehicle speed (1/128 km/h) used by aud_speed_volume_update	high
+ram	02799	v_aud_evt_flags	Audio event flags (bit 0=ind start, bit 1=ind stop, bit 6=sound 10 queued, bit 7=force vol recalc)	high
+ram	027a4	v_aud_vol_curve	Working 4-byte copy of speed-volume curve (copied from 0x2212..0x2215 by aud_load_vol_curve)	high
+ram	027a8	v_aud_queue_len	Active chime queue slot count (2..9)	high
+ram	027d1	v_aud_test_sound_id	Selected sound ID (0..7) for AE 02 output test	high
+ram	027d2	v_aud_test_flags	Audio test/internal flags (bit 1=AE 02 output test active, bit 2=trigger test sound, bit 3=int chime 19)	high
+ram	027d3	v_aud_int_triggers	Internal CIM chime triggers (bit 0=wiper-off sound 10, bit 1=case16 logistics mode ended, bit 2=case17, bit 3=case18 key-in-ign, bit 5=make case18 a cancel)	high
+ram	02ea6	v_can_hs_272_buf	[5] HS-CAN 0x272 (5 B) chime request RX buffer (case 12)	high
+ram	02eab	v_can_hs_279_buf	[5] HS-CAN 0x279 (5 B) chime request RX buffer (case 13)	high
+ram	02eda	v_can_hs_410_buf	[7] HS-CAN 0x410 (7 B) RX buffer (bytes 1..2 = vehicle speed in 1/128 km/h)	high
+ram	02f9e	v_can_ls_260_buf	[3] LS-CAN 0x260 (3 B) turn signal RX buffer (byte0=dir, byte1=period, byte2=duty)	high
+ram	02fa1	v_can_ls_275_buf	[5] LS-CAN 0x275 (5 B) chime request RX buffer (case 0)	high
+ram	02fa6	v_can_ls_276_buf	[5] LS-CAN 0x276 (5 B) chime request RX buffer (case 1)	high
+ram	02fab	v_can_ls_277_buf	[5] LS-CAN 0x277 (5 B) chime request RX buffer (case 14)	high
+ram	02fb0	v_can_ls_27a_buf	[5] LS-CAN 0x27A (5 B) chime request RX buffer (case 6)	high
+ram	02fb5	v_can_ls_27d_buf	[5] LS-CAN 0x27D (5 B) chime request RX buffer (case 11)	high
+ram	02fba	v_can_ls_27f_buf	[5] LS-CAN 0x27F (5 B) chime request RX buffer (case 2)	high
+ram	02fbf	v_can_ls_280_buf	[5] LS-CAN 0x280 (5 B) chime request RX buffer (case 3)	high
+ram	02fc4	v_can_ls_281_buf	[5] LS-CAN 0x281 (5 B) chime request RX buffer (case 4)	high
+ram	02fc9	v_can_ls_283_buf	[5] LS-CAN 0x283 (5 B) chime request RX buffer (case 5)	high
+ram	02fce	v_can_ls_285_buf	[5] LS-CAN 0x285 (5 B) chime request RX buffer (case 7)	high
+ram	02fd3	v_can_ls_287_buf	[5] LS-CAN 0x287 (5 B) chime request RX buffer (case 8)	high
+ram	02fd8	v_can_ls_28c_buf	[5] LS-CAN 0x28C (5 B) chime request RX buffer (case 9)	high
+ram	03023	v_veh_speed_raw	Cached 16-bit vehicle speed (1/128 km/h, big-endian) used by aud_speed_volume_update	high
+data	e025f	pcm_ch1_900hz	80-sample (9-cycle = 900 Hz @ 8 kHz) sine waveform for Ch1 sound 2 (CAN sound_type 4)	high
+data	e02af	pcm_ch1_2000hz	4-sample (2000 Hz @ 8 kHz) sine waveform for Ch1 sound 3 (CAN sound_type 5)	high
+data	e02b3	pcm_ch1_720hz_gong	100-sample (9-cycle = 720 Hz @ 8 kHz) sine waveform for Ch1 sound 4 (CAN sound_type 6 gong)	high
+data	e0317	pcm_ch1_2000hz_gong	4-sample (2000 Hz @ 8 kHz) sine waveform for Ch1 sound 5 (CAN sound_type 7 gong)	high
+data	e031b	pcm_ch1_750hz	32-sample (3-cycle = 750 Hz @ 8 kHz) sine waveform for Ch1 sound 6 (CAN sound_type 3 low)	high
+data	e033b	pcm_ch1_1000hz	8-sample (1000 Hz @ 8 kHz) sine waveform for Ch1 sound 7 (CAN sound_type 3 high)	high
+data	e0343	pcm_wiper_off_click	600-sample (75.0 ms @ 8 kHz) signed 8-bit PCM waveform for sound 10 (wiper-off / sound_type 0 click)	high
+data	e059b	pcm_ind_tick	500-sample (62.5 ms @ 8 kHz) signed 8-bit PCM waveform for sound 8 (turn signal TICK)	high
+data	e078f	pcm_ind_tock	700-sample (87.5 ms @ 8 kHz) signed 8-bit PCM waveform for sound 9 (turn signal TOCK)	high
+table	e0a4b	tbl_aud_gong_env	128x u16 hold-count table for exponential gong decay envelope (46486 samples total)	high
+table	e1a08	tbl_eep_def_vol_curve	[4] Flash default for EEPROM block 0x2F / DID 0x07: 80 60 30 00	high
+table	e1a0c	tbl_eep_def_gains	[20] Flash default for EEPROM block 0x30 / DID 0x08 (20 B): 80 80 (ff 00)*5 80 80 ff (ff)*5	high
+table	e1ba9	tbl_diag_subid	[726] 121x 6-byte GMLAN diagnostic sub-ID table {svc, did/cpid, handler_idx, case_id, len, sec_flag}	high
+table	e1e92	tbl_diag_handlers	6x 4-byte far function pointers for diagnostic handlers (idx 4=AE 02 audio, idx 5=EEPROM DIDs)	high
+table	ef050	tbl_aud_vol_speeds	4x u16 speed breakpoints (1/128 km/h): 0x0000 (0), 0x0A00 (20), 0x1E00 (60), 0x5000 (160 km/h)	high
+table	f1b4b	tbl_diag_services	Top-level KWP2000/GMLAN 9-byte service descriptor table (04,10,1A,20,23,27,28,34,3B,3E,A2,A5,A9,AA,AE)	high
+table	f83f6	tbl_can_hs_tx_ids	[18] HS-CAN TX ID table (MSCAN IDR0:IDR1 = id<<5; idx 0=0x645 diag resp, idx 4=0x488 immo)	high
+table	f846e	tbl_can_hs_rx_ids	[48] HS-CAN RX ID table (24 entries; includes 0x410 speed, 0x272/0x279 chimes, 0x245 diag req)	high
+table	f9469	tbl_can_ls_rx_ids	LS-CAN RX ID table (includes 0x260 turn signals, 0x275..0x28C chimes, 0x245 diag req)	high
+func	0e0b53	aud_chan_reset	Reset PCM channel playback position and envelope state	high
+func	0e0b82	aud_env_init	Initialize attack/decay envelope struct (0x20B6 Ch1 / 0x20B0 Ch2)	high
+func	0e0ba5	aud_env_step	Step gong envelope: 15-sample linear attack (8..128) then 128-step exponential decay via tbl_aud_gong_env	high
+func	0e0c1e	aud_sample_scale	Read signed 8-bit PCM sample, scale by gain/256 + 0x7D midpoint (no clamp!)	high
+func	0e0ca9	aud_ch1_sequencer	Channel 1 (chime) on/off phase and repeat sequencer	high
+func	0e0dea	aud_ch2_sequencer	Channel 2 (indicator tick/tock and sound 10) sequencer	high
+func	0e0edb	aud_ch1_start_tick	Channel 1 amp wake, waveform selection (1..7), and timer tick	high
+func	0e10ce	aud_ch2_start_tick	Channel 2 amp wake, waveform selection (8=tick, 9=tock, 10=wiper-off) and gain load	high
+func	0e12a5	aud_hw_init	Initialize PWM5/6/4, Port T/P directions, and audio state variables	high
+func	0e13de	aud_pcm_buf_init	Configure PWM4 (XIRQ sample clock) and zero 150-byte PCM ring buffer	high
+func	0e1414	aud_hw_selftest	Test PWM4->PE0/XIRQ loopback before enabling audio; unmasks XIRQ at state 3->4	high
+func	0e1571	aud_pcm_mixer	Fill PCM ring buffer from Ch1, Ch2, Ch1+Ch2 mix (clamped 0..0xFA), or fade-in/out	high
+func	0e16be	aud_chan_defaults	Initialize Ch1/Ch2 default pointers and gains from 0x2216/0x2217	high
+func	0e16f1	aud_engine_tick	Main audio tick: dispatches 0x260, chimes, sequencers, mixer, and volume ramp	high
+func	0e175d	aud_fadein_ramp	Enable speaker amp (PTT.3), mute PWM5=0xFA, reload vol curve, ramp DC 0->0x7D, start vol ramp	high
+func	0e17d9	aud_fadeout_ramp	Ramp PCM DC 0x7D->0 and disable speaker amp and PWMs	high
+func	0e188b	aud_vol_ramp_step	Step PWMDTY5 (0x00C1) toward v_aud_vol_target by v_aud_vol_step	high
+func	0e18f5	aud_task_main	Periodic audio task: runs aud_engine_tick; calls aud_speed_volume_update unless AE 02 test active	high
+func	0e195a	aud_hw_stop	Immediately stop PWMs and speaker amp	high
+func	0e19e0	aud_reset_all	Full reset of audio HW, chime queue, flags, and reload volume curve from 0x2212..0x2215	high
+func	0e2233	diag_exec_handler	Dispatch diagnostic handler from tbl_diag_handlers	high
+func	0e228b	diag_poll_handler	Poll async diagnostic handler (case_id | 0x80) until EEPROM write completes	high
+func	0e2318	diag_lookup_subid	Binary search 121-entry tbl_diag_subid for (service, sub_id)	high
+func	0e239a	diag_dispatch_subid	Validate length & Car Pass security gate (0x2641.1 & 0x2636.6 -> NRC 0x22), enqueue handler	high
+func	0e24b1	diag_eep_write_block	Write multi-word EEPROM block via nvm_write_block and mirror into RAM on success	high
+func	0e2a45	diag_handler_eep_dids	Handler 5: switch for 0x1A/0x3B EEPROM DIDs (cases 0x09/0x1B=DID 0x07, 0x0A/0x1C=DID 0x08)	high
+func	0e360c	diag_svc_3b_write_did	Service 0x3B WriteDataByIdentifier entry (special cases DID 0x15, 0xA2 backdoor, else table)	high
+func	0e3696	diag_svc_ae_dev_ctrl	Service 0xAE DeviceControl entry (CPID 0x00 resets all, else table)	high
+func	0e44a6	nvm_write_block_crc	Write EEPROM block words and append CRC word	high
+func	0e4ab4	nvm_write_block	EEPROM block write dispatcher (reads size table 0xE4080, mode table 0xE41CA)	high
+func	0eaed7	imm_check_carpass	Service 0x3B 0x60 Car Pass check: compares 4 ASCII bytes, clears 0x2636.6 on match	high
+func	0ef058	aud_chime_src_pending	Check if chime source 0..19 has a pending request flag	high
+func	0ef135	aud_chime_build_req	Decode chime source 0..19 (12 LS-CAN, 2 HS-CAN, 5 internal) into 9-byte request struct	high
+func	0ef522	aud_chime_ign_filter	Ignition-state filter for chime sources 7, 8, and 12	high
+func	0ef566	aud_test_build_req	Build test sound request for AE 02 sound IDs 0..7 (0/1=indicator, 2=sound10, 3..7=chimes)	high
+func	0ef66e	aud_chime_validate	Validate chime request (sound_type 0..7 != 1,2; repeat==1 for sound_type 0; period!=0)	high
+func	0ef832	aud_chime_slot_tick	State machine for each active chime queue slot	high
+func	0efb8a	aud_chime_queue_init	Initialize 9 chime queue slots and clamp queue length from 0x222D	high
+func	0efc11	aud_trigger_sound10	Trigger sound 10 (wiper-off / sound_type 0 click, 0xE0343) on Channel 2	high
+func	0efc83	aud_chime_process	Poll 20 chime sources (or AE 02 test sound); calls aud_trigger_sound10 if sound_type==0	high
+func	0efd3c	aud_load_vol_curve	Copy 0x2212..0x2215 -> 0x27A4..0x27A7 and set 0x2799.7 to force speed-volume refresh	high
+func	0efd5e	aud_chime_init	Initialize chime subsystem and indicator defaults	high
+func	0efd96	aud_speed_volume_update	Interpolate PWMDTY5 target 0x20EA from vehicle speed and 0x27A4..0x27A7 over tbl_aud_vol_speeds	high
+func	0efe45	aud_rx_260_turn_sig	Process LS-CAN 0x260 turn-signal frame (00 xx xx -> stop, nonzero -> tick/tock)	high
+func	0efe70	aud_ind_state_machine	Manage indicator start, stop (final tock), and queued sound 10 playback	high
+func	0f0555	aud_int_speed_warn	Internal speed/warning chime logic (cases 17 & 19)	med
+func	0f06cc	aud_int_key_warn	Internal key-in-ignition / door-open warning chime logic (case 18)	med
+func	0f0844	aud_int_wiper_off_click	Detect front/rear wiper switch off -> sets 0x27D3.0 (case 15 -> sound 10 click)	high
+func	0f08dd	diag_ae_02_audio_test	Handler 4 (AE 02 output test): sets 0x27D2.1 (disables speed vol) and CLR 0x20EA (max vol!)	high
+func	0f8e92	can_get_hs_410_speed	Read 16-bit vehicle speed (1/128 km/h) from HS-CAN 0x410 bytes 1..2	high
+func	0fa21d	can_set_veh_speed	Store vehicle speed (1/128 km/h) into 0x3023:0x3024	high
+func	0fa241	can_get_veh_speed	Read cached vehicle speed (1/128 km/h) from 0x3023:0x3024	high
+func	0fd09d	isr_xirq_pcm_feed	XIRQ ISR (8000 Hz): write next byte of 150-byte PCM ring buffer to PWMDTY6 (0x00C2)	high
+func	0fdc15	sys_pll_init	Configure CRG PLL: 8 MHz crystal, SYNR=1, REFDV=0 -> 32 MHz PLL / 16 MHz bus clock	high
+ram	024da	v_gw_diag_on	1 = forward HS 0x5E8/0x5E9 to LS-CAN; set at 0xE7D60 when v_ign_state is 2 or 3 and v_eep_gw_cfg bit 0	high
+ram	0223e	v_eep_gw_cfg	EEPROM blk 0x34, 1 byte: bit 0 enables forwarding of 0x5E8/0x5E9 to LS-CAN (codes on the cluster in the pedal test)	med
+ram	02f02	v_can_hs_5e8_buf	[8] HS-CAN 0x5E8 (8 B + length) RX buffer, engine ECU DPID / DTC frames	high
+func	0f831a	can_gw_5e8_hs_to_ls	copies 0x5E8 unchanged to the LS-CAN TX buffer 0x306F and sends it, if v_gw_diag_on == 1	high
+func	0f82d9	can_gw_5e9_hs_to_ls	the same for 0x5E9 (buffer 0x2F0A to 0x3077)	high
+data	02000	v_unused_2000	[2] RAM region not used by the program	low
+ram	0209b	v_ram_test_value	value the RAM test writes and reads back; cleared by the sound interrupt and the start-up code	med
+ram	020ad	v_aud_ticks_left	[2] counts down while channel 1 is asked for but not started; at 200 the output is faded out and tried again	med
+ram	020b0	v_aud_env_ch1	[6] envelope record of channel 1 (pointer into tbl_aud_gong_env, level, step)	med
+ram	020b6	v_aud_env_ch2	[6] envelope record of channel 2	med
+ram	020bc	v_aud_ch1_min_t	[2] ticks channel 1 must still sound before another chime may cut it off, from v_eep_chime_min_play	med
+ram	020be	v_aud_ch2_min_t	[2] ticks of the click (sound 10) still to play	high
+ram	020c4	v_aud_fadeout_from	output level when the fade-out began	high
+ram	020c7	v_aud_ramp_div	the fade ramps move one step every second call	high
+ram	020c8	v_aud_ch1_gap_t	[2] ticks left until a waiting chime may start	high
+ram	020ca	v_aud_ch1_len_t	[2] ticks one repeat of the chime lasts; reached = repeat finished	med
+ram	020de	v_aud_stop_wait	10 ms steps to wait for the fade-out before the sound hardware is reset	high
+ram	020df	v_aud_selftest_tries	restarts of the amplifier test after a failure (2 at most, when the ignition goes off)	high
+ram	020e4	v_aud_sleep_flags	1 = sound switched off for sleep, 4 = awake again, 8 = channel 2 is playing the click	high
+ram	020e7	v_aud_last_chan	channel that finished last (1 chime, 2 indicator/click), reported by $AE 02	high
+ram	020eb	v_aud_prev_ign	ignition state in the previous call	high
+ram	020ec	v_aud_ch2_repeats	repeats left on channel 2, FF = endless	high
+ram	020ed	v_aud_ch1_repeats	repeats left on channel 1, FF = endless	high
+ram	020f0	v_aud_ch1_prio	priority of the chime playing on channel 1	high
+ram	020f1	v_aud_unused_20f1	only cleared	med
+ram	020f3	v_aud_ind_src	byte $AE 02 reports as the source of the indicator tick; never written	low
+ram	020f8	v_aud_unused_20f8	only cleared	med
+ram	020f9	v_aud_unused_20f9	loaded with the channel 2 volume and never read	med
+func	0e00b4	sas_fault_counters_init	loads the 13 fault counters with their start values	high
+func	0e00ce	sas_fault_flag	turns a steering-sensor fault code into its bit in the three flag bytes shown to the tester	high
+func	0e0191	sas_fault_reset	steering-sensor fault counters and flags to their start state	high
+func	0e019d	sas_fault_report	one good or bad result for a steering-sensor check: counts up or down and sets the fault when the limit is reached	high
+ram	0209c	v_sas_fault_cnt	[13] fault counter of each steering-sensor check	high
+ram	020a9	v_sas_fault_bits	[4] which steering-sensor checks have failed, one bit each	high
+table	e0000	tbl_sas_fault_idx	[128] fault code & 7F -> number of its counter, FF = fault at once	high
+table	e0080	tbl_sas_fault_start	[13] start value of each fault counter	high
+table	e008d	tbl_sas_fault_up	[13] added to the counter for a bad result	high
+table	e009a	tbl_sas_fault_down	[13] taken off for a good result	high
+table	e00a7	tbl_sas_fault_limit	[13] counter value at which the fault is set	high
+func	0e0b4b	aud_clear_errors	clears the sound error flags	high
+func	0e1735	aud_retry_ch1	a chime that has waited 200 ticks for the output: fade out and start again	med
+func	0e18cc	aud_init	sound part at start-up	high
+func	0e1980	aud_sleep	fades out and switches the amplifier off before sleep	high
+func	0e19b0	aud_wake	sound part after sleep	high
+func	0e19cf	aud_ready_to_sleep	true when no sound is being played or waiting	high
+func	0e19f0	aud_call_twice	calls the function it is given twice; no caller	med
+func	0ef3ff	aud_chime_ign_off	at ignition-off, decides which queued chimes to keep, finish or drop	med
+func	0ef6ef	aud_ind_too_fast	true when the indicator period is too short to sound the tick	med
+func	0ef722	aud_chime_enqueue	adds or updates a chime request in the queue	med
+func	0efab3	aud_chime_promote	starts the highest-priority waiting chime on channel 2	med
+ram	0271d	v_aud_ign_off_t	countdown after ignition-off before pending chimes are dropped	med
+ram	02727	v_aud_chime_minprio	[2] lowest priority still allowed to play	med
+ram	02729	v_aud_chime_curprio	[2] priority of the chime now playing	med
+ram	0273d	v_aud_chime_flags	per-slot chime flags (1 playing, 2 ready, 4 seen, 8 one-shot)	med
+func	0efc30	aud_chime_retrigger	re-sounds a repeating chime once the previous play has finished	med
+func	0efc70	aud_chime_hook	empty hook	med
+func	0efc76	aud_chime_stop	clears the chime play flags when the sound hardware is stopped	med
+ram	0271b	v_aud_chime_retrig_t	[2] delay between repeats of a repeating chime	med

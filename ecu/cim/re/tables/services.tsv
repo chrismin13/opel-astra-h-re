@@ -1,0 +1,19 @@
+sid	min_len	ls_can	hs_can	reports_timeout	handler	name
+04	1	yes	yes		0e37c1	diag_svc_04_clear_dtc
+10	2	yes	yes	yes	0e3dde	diag_svc_10_session
+12	1					no handler: always refused
+1A	2	yes	yes		0e38d2	diag_svc_1a_read_did
+20	1	yes	yes		0f1fe5	diag_svc_20_normal
+23	4		yes		0e3854	diag_svc_23_read_mem
+27	2	yes	yes	yes	0e3e0f	diag_svc_27_security
+28	1	yes	yes	yes	0f2025	diag_svc_28_quiet
+2C	4			yes		no handler: always refused
+34	4		yes		0f2048	diag_svc_34_download
+36	4					no handler: always refused
+3B	2	yes	yes		0e360c	diag_svc_3b_write_did
+3E	1	yes	yes		0f2085	diag_svc_3e_present
+A2	1	yes	yes		0e37ad	diag_svc_a2_state
+A5	2	yes	yes	yes	0f2099	diag_svc_a5_program
+A9	3	yes	yes		0e3829	diag_svc_a9_dtc_info
+AA	2		yes	yes	0e36cc	diag_svc_aa_packets
+AE	2		yes	yes	0e3696	diag_svc_ae_dev_ctrl

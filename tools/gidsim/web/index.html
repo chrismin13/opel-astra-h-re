@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GID Emulator</title>
+<style>
+:root {
+  --amber: #ffb22e;
+  --amber-dim: rgba(255, 178, 46, .42);
+  --amber-faint: rgba(255, 178, 46, .16);
+  --lcd: #140b03;
+  --page: #0e0f12;
+  --panel: #17191e;
+  --line: #2a2d35;
+  --text: #d9dce3;
+  --muted: #8a909c;
+  --ok: #6fcf8f;
+  --warn: #e8b04a;
+  --sim: #c78bff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+header h1 { font-size: 16px; margin: 0 8px 0 0; font-weight: 600; }
+button, select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+button.on { border-color: var(--amber); color: var(--amber); }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 16px; }
+@media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+.timeline { padding: 6px 16px 0; }
+.timeline input { width: 100%; }
+.marks { position: relative; height: 16px; }
+.marks span { position: absolute; top: 0; width: 2px; height: 12px; background: var(--sim); cursor: pointer; }
+#now { font-variant-numeric: tabular-nums; color: var(--amber); }
+.bezel { background: #050505; border-radius: 18px; padding: 22px; box-shadow: inset 0 0 0 2px #222, 0 10px 40px #000; width: fit-content; margin: 0 auto; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+.panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+td { padding: 2px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child { color: var(--muted); }
+.tag { font-size: 11px; border-radius: 4px; padding: 0 4px; border: 1px solid; }
+.tag.ok { color: var(--ok); } .tag.tent { color: var(--warn); } .tag.sim { color: var(--sim); }
+pre { margin: 0; font-size: 12px; white-space: pre-wrap; color: var(--muted); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+.gallery figure { margin: 0; }
+.gallery figcaption { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.hidden { display: none !important; }
+#livebar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pill { border-radius: 999px; padding: 2px 10px; font-size: 12px; border: 1px solid currentColor; font-variant-numeric: tabular-nums; }
+.pill.receiving { color: var(--ok); } .pill.quiet { color: var(--warn); } .pill.down { color: #ff6b6b; }
+#livemsg { color: var(--muted); font-size: 12px; }
+
+/* ---------------- the LCD ---------------- */
+.lcd { position: relative; width: 416px; height: 256px; background: var(--lcd); color: var(--amber); overflow: hidden;
+  font-family: "Noto Sans", "Roboto Condensed", "Arial Narrow", sans-serif; font-stretch: condensed; font-size: 15px;
+  text-shadow: 0 0 3px rgba(255, 170, 40, .35); }
+#lcd .lcd { zoom: 1.55; }
+.lcd.small { zoom: .78; }
+.lcd.day { --lcd: #f0a02a; --amber: #241302; --amber-dim: rgba(36, 19, 2, .5); --amber-faint: rgba(36, 19, 2, .18); text-shadow: none; }
+.lcd .abs { position: absolute; }
+.lcd .inv { background: var(--amber); color: var(--lcd); text-shadow: none; }
+.lcd .dim { color: var(--amber-dim); }
+.lcd svg { width: 1em; height: 1em; vertical-align: -0.15em; fill: currentColor; }
+.tabs { top: 0; left: 0; right: 0; height: 34px; display: flex; border-bottom: 1px solid var(--amber-dim); }
+.tabs div { flex: 1; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-right: 1px solid var(--amber-dim); font-size: 24px; }
+.tabs div:last-child { border-right: 0; }
+.titlebar { top: 0; left: 0; right: 0; height: 30px; display: flex; align-items: center; padding: 0 8px; gap: 8px; border-bottom: 1px solid var(--amber-dim); font-size: 16px; }
+.titlebar .sp { flex: 1; }
+.titlebar svg { width: 1.25em; height: 1.25em; }
+.botbar svg { width: 1.3em; height: 1.3em; }
+.botbar { left: 0; right: 0; bottom: 0; height: 30px; display: flex; align-items: center; border-top: 1px solid var(--amber-dim); font-size: 15px; }
+.botbar > div { padding: 0 8px; display: flex; gap: 8px; align-items: center; height: 100%; }
+.botbar .ecc { flex: 1; justify-content: center; border-left: 1px solid var(--amber-dim); border-right: 1px solid var(--amber-dim); }
+.leftcol { top: 31px; left: 0; width: 132px; bottom: 0; border-right: 1px solid var(--amber-dim); }
+.leftcol div { height: 31px; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--amber-faint); }
+.leftcol div.cur { outline: 1px solid var(--amber); outline-offset: -2px; }
+.right { top: 31px; left: 133px; right: 0; bottom: 0; padding: 4px 10px; }
+.full { top: 31px; left: 0; right: 0; bottom: 0; padding: 4px 10px 4px 22px; }
+.full::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; border-left: 1px solid var(--amber-dim); }
+.full.src::before { content: none; }
+.row { position: relative; height: 29px; line-height: 29px; white-space: nowrap; padding: 0 6px; }
+.row .seg { position: absolute; top: 0; }
+.big { font-size: 30px; }
+.center { text-align: center; }
+.val { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; height: 30px; }
+.val b { font-weight: 400; font-size: 22px; }
+.val i { font-style: normal; font-size: 12px; width: 70px; }
+.popup { left: 18px; right: 18px; top: 66px; bottom: 14px; background: var(--lcd); border: 2px solid var(--amber); padding: 8px 14px; }
+.okbtn { position: absolute; left: 0; bottom: 0; width: 46%; height: 28px; text-align: center; line-height: 28px; font-size: 17px; }
+/* climate popup: the changed field enlarged in its own box above its place in the bar (gid-reference photos) */
+.botbar.pop { border-top-color: transparent; }
+.botbar.pop > div, .botbar.pop .ecc { border-color: transparent; }
+.botbar.pop span, .botbar.pop > div > i { position: relative; visibility: hidden; font-style: normal; }
+.eccbox { position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); visibility: visible; background: var(--lcd);
+  border: 2px solid var(--amber); padding: 2px 10px; font-size: 34px; line-height: 52px; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+.eq { display: flex; justify-content: space-around; align-items: flex-end; height: 100%; padding: 4px 0 0 30px; position: relative; }
+.eq .band { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 44px; }
+.eq .track { position: relative; width: 12px; height: 160px; border: 1px solid var(--amber-dim); }
+.eq .fill { position: absolute; left: 1px; right: 1px; background: var(--amber); }
+.eq .mid { position: absolute; left: -6px; right: -6px; top: 50%; border-top: 1px dotted var(--amber-dim); }
+.eq .axis { position: absolute; left: 0; top: 4px; height: 162px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; }
+.eq .lbl { font-size: 13px; padding: 0 3px; }
+.eq .edit .track { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber-faint); }
+.svc { top: 33px; left: 4px; right: 0; bottom: 0; overflow: hidden; font-size: 17px; }
+.svc div { height: 29px; line-height: 29px; white-space: pre; overflow: hidden; }
+.tp { top: 31px; left: 0; right: 0; bottom: 0; padding: 2px 10px; font-size: 16px; }
+.tp .row { height: 27px; line-height: 27px; padding: 0; }
+.tp .ph { color: var(--amber-dim); }
+.tabs2 { top: 2px; left: 6px; right: 6px; height: 30px; display: flex; gap: 2px; }
+.tabs2 div { flex: 1; display: flex; align-items: center; justify-content: flex-start; padding-left: 22px; font-size: 22px;
+  border: 2px solid var(--amber); border-bottom-width: 2px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%); }
+.cartab { top: 44px; left: 0; right: 0; }
+.cartab .row { height: 46px; line-height: 46px; }
+.retbox { padding: 0 8px; min-width: 52%; }
+.stub { left: 12px; right: 12px; top: 40px; bottom: 10px; border: 1px dashed var(--amber-dim); padding: 8px 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GID Emulator</h1>
+  <span class="replayonly"><select id="logs" title="Capture to replay"></select></span>
+  <button id="play" class="replayonly">Pause</button>
+  <span class="replayonly">Speed</span>
+  <span id="speeds" class="replayonly"></span>
+  <span id="livebar" class="hidden">
+    <span id="livepill" class="pill">LIVE</span>
+    <button id="dabbtn" title="Same as opcom_mscan.py dab --once, through the OP-COM this page is using">DAB unlock</button>
+    <button id="markbtn" title="Write a USER-MARK line to the live events.log (shows on the timeline when replayed)">Mark</button>
+    <button id="testbtn" title="The GID's test mode isn't on the bus: set this to match the GID (held SETTINGS toggles it), then BC presses step the test pages in sync">GID test mode</button>
+    <button id="pollbtn" title="Request the BC DPIDs from the GID every 0.5 s (read-only AA 01)">BC polling</button>
+    <span id="livemsg"></span>
+  </span>
+  <span id="now">--:--:--</span>
+  <span class="sp" style="flex:1"></span>
+  <button data-view="live" class="on">Screen</button>
+  <button data-view="gallery">All screens</button>
+</header>
+<div class="timeline replayonly"><input id="seek" type="range" min="0" max="1" step="0.1" value="0"><div class="marks" id="marks"></div></div>
+<main>
+  <section>
+    <div id="liveview"><div class="bezel"><div id="lcd"></div></div>
+      <p class="replayonly" style="color:var(--muted);max-width:460px;margin:14px auto 0;font-size:13px">
+        Purple timeline ticks are the marks recorded during the capture (hover to read them). Use <b>All screens</b> to see every page the
+        emulator can draw, using the current data.</p>
+    </div>
+    <div id="galleryview" class="gallery hidden"></div>
+  </section>
+  <aside>
+    <div class="panel"><h2>State</h2><table id="statetab"></table></div>
+    <div class="panel"><h2>Decoded values</h2><table id="valtab"></table></div>
+    <div class="panel"><h2>Simulate (not in captures)</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button data-inject="ice">Ice warning</button>
+        <button data-inject="range">Range warning</button>
+        <button data-inject="residual">Residual AC</button>
+        <select id="ccsel"></select><button id="ccbtn">Check control</button>
+        <button data-inject="clear">Clear</button>
+      </div></div>
+    <div class="panel"><h2>Buttons &amp; events</h2><pre id="events"></pre></div>
+    <div class="panel"><h2>Raw DPIDs (0x546)</h2><pre id="dpids"></pre></div>
+  </aside>
+</main>
+<script>
+"use strict";
+let S = null, view = "live", dragging = false;
+
+// ---------------------------------------------------------------- icons
+const ICON = {
+  note: '<svg viewBox="0 0 24 24"><path d="M9 3v11.6A3.5 3.5 0 1 0 11 18V8h7V3z"/></svg>',
+  // CD-Changer title (IMG_9359): a row of overlapping discs, the front one with a hole
+  changer: '<svg viewBox="0 0 32 16" style="width:2.1em"><g stroke="var(--lcd)" stroke-width="1.4"><circle cx="24" cy="8" r="7"/><circle cx="16" cy="8" r="7"/><circle cx="8" cy="8" r="7"/></g><circle cx="8" cy="8" r="2" fill="var(--lcd)"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>',
+  car: '<svg viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7h-2v-2H7v2H5zm2.2-1h9.6l-1-3H8.2zM7.5 14a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm9 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>',
+  seat: '<svg viewBox="0 0 24 24"><circle cx="17.5" cy="4" r="2.2"/><path d="M16.3 7.2l-3.6 7.3H6.8l-1.6 2.6 1.1.7 1.2-1.9h6.4l3.6-7.5zM4 18.5h9.5l2.5-3 1.1.9-3 3.6H4z"/></svg>',
+  watch: '<svg viewBox="0 0 24 24"><path d="M10 1h4v2h-4zm2 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm-1 2v4.4l3.3 2 1-1.6-2.3-1.4V9z"/></svg>',
+  wrench: '<svg viewBox="0 0 24 24"><path d="M21 6.5a5 5 0 0 1-6.8 4.7L6 19.4a2 2 0 0 1-2.8-2.8l8.2-8.2A5 5 0 0 1 17.5 2l-3 3 .5 3.5 3.5.5z"/></svg>',
+  fan: '<svg viewBox="0 0 24 24"><path d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm.5-9C17 2 17.1 8.5 13.3 10A3 3 0 0 0 12 9c-.5-3 .2-7 .5-7zm9.5 10.5c0 4.5-6.5 4.6-8 .8.6-.3 1-.8 1.2-1.3 3-.5 6.8.2 6.8.5zM11.5 22C7 22 6.9 15.5 10.7 14c.3.6.8 1 1.3 1.2.5 3-.2 6.8-.5 6.8zM2 11.5C2 7 8.5 6.9 10 10.7c-.6.3-1 .8-1.2 1.3-3 .5-6.8-.2-6.8-.5z"/></svg>',
+  airflow: '<svg viewBox="0 0 24 24"><path d="M9 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM7 8h3l2 6h5v2h-6.5L9 11v10H7zM14 4h7v2h-7zm2 4h5v2h-5z"/></svg>',
+  pump: '<svg viewBox="0 0 24 24"><path d="M4 3h9v18H4zm2 2v5h5V5zm9 3h2l3 3v7a2 2 0 0 1-4 0v-4h-1v-2h3v6h0V12l-3-2z"/></svg>',
+  road: '<svg viewBox="0 0 24 24"><path d="M9 3h2l-1 18H4zm4 0h2l5 18h-6zm-2 3h2v3h-2zm0 5h2v3h-2zm0 5h2v3h-2z"/></svg>',
+  warn: '<svg viewBox="0 0 24 24"><path d="M12 2 1 21h22zm0 4.2L19.6 19H4.4zM11 10h2v5h-2zm0 6h2v2h-2z"/></svg>',
+  ice: '<svg viewBox="0 0 24 24"><path d="M12 2 1 21h22zm0 4.2L19.6 19H4.4z"/><path d="M11.4 9h1.2v2.3l1.9-1.1.6 1-1.9 1.1 1.9 1.1-.6 1-1.9-1.1V16h-1.2v-2.3l-1.9 1.1-.6-1 1.9-1.1-1.9-1.1.6-1 1.9 1.1z"/></svg>',
+};
+// U+E050 fan; U+E052-E059 airflow-mode icons (one per vent combination), all drawn the same for now
+const PUA = { "\uE050": ICON.fan };
+for (let c = 0xE052; c <= 0xE059; c++) PUA[String.fromCharCode(c)] = ICON.airflow;
+// CD Extras (IMG_9350): E040 Scan CD ▶|, E041 Random CD, E042 Random Magazine, E043 Repeat Track
+Object.assign(PUA, { "\uE040": "▸|", "\uE041": "R◉", "\uE042": "R◉◉", "\uE043": "↩" });
+
+// ---------------------------------------------------------------- helpers
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+// U+A0xx are GID string-table ids that prefix localisable texts; the text after them is drawn.
+// (U+A5xx too: the climate menu's Strong / Normal / Weak carry A506 / A504.)
+const clean = s => String(s ?? "").replace(/[\uA000-\uA7FF]/g, "");
+function glyphs(s) {
+  let out = "";
+  // WOD ESC[...m codes that reach here (ESC[rm: right-aligned label, CD page) are not drawn
+  for (const ch of clean(s).replace(/\x1b\[[^m]*m/g, "")) out += PUA[ch] ?? (/[-]/.test(ch) ? "▫" : esc(ch));
+  return out;
+}
+const pad = n => String(n).padStart(2, "0");
+const clockStr = c => c ? `${c.hour}:${pad(c.minute)}` : "--:--";  // no leading zero (IMG_9265)
+const oatStr = o => o && o.valid ? `${o.temp.toFixed(1)}°` : "--.-°";
+const num = (v, d = 1) => v == null ? "--" + (d ? ".-" : "") : Number(v).toFixed(d);
+
+// WOD inline formatting: ESC[tlNNm (left tab at NN %), ESC[trNNm (right-aligned to NN %),
+// ESC[fS_gm / _bm / _dm (font size large / small / default).
+function wodText(s, rowCls = "row") {
+  const segs = [];
+  let cur = { x: null, align: "l", size: 1, text: "" };
+  const parts = clean(s).split(/\x1b\[([^m]*)m/);
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 0) { cur.text += parts[i]; continue; }
+    const code = parts[i];
+    const tab = code.match(/^t([lr])(\d+)$/);
+    if (tab) {
+      if (cur.text) segs.push(cur);
+      cur = { x: +tab[2], align: tab[1], size: cur.size, text: "" };
+    } else if (code.startsWith("fS_")) {
+      if (cur.text) { segs.push(cur); cur = { x: null, align: "flow", size: 1, text: "" }; }
+      cur.size = { g: 1.5, b: .8, d: 1 }[code.slice(3)] ?? 1;
+    }
+  }
+  if (cur.text) segs.push(cur);
+  let html = "", flow = "";
+  for (const g of segs) {
+    const span = `<span style="font-size:${g.size}em">${glyphs(g.text)}</span>`;
+    if (g.x == null) { flow += span; continue; }
+    const pos = g.align === "r" ? `right:${100 - g.x}%` : `left:${g.x}%`;
+    html += `<span class="seg" style="${pos}">${span}</span>`;
+  }
+  return `<div class="${rowCls}"><span>${flow}</span>${html}</div>`;
+}
+
+// ---------------------------------------------------------------- screen parts
+// Cursor on the title row: the title is replaced by an inverted "◂ Return" box (photo IMG_9408).
+function titlebar(s, icon, title, ret = false) {
+  const t = ret ? `<span>${icon}</span><span class="inv retbox">◂ Return</span>` : `<span style="padding:2px 6px">${icon} ${esc(title)}</span>`;
+  return `<div class="abs titlebar">${t}
+    <span class="sp"></span><span>${oatStr(s.oat)}</span><span>${clockStr(s.clock)}</span></div>`;
+}
+function eccBar(s) {
+  const e = s.ecc || {};
+  if (!Object.keys(e).length) return "";
+  return ["35", "36", "37", "38"].filter(k => e[k] != null).map(k => `<span>${glyphs(e[k])}</span>`).join("");
+}
+function bottombar(s) {
+  return `<div class="abs botbar"><div>${oatStr(s.oat)}</div><div class="ecc">${eccBar(s)}</div><div>${clockStr(s.clock)}</div></div>`;
+}
+// Main page: two tabs, music and car (IMG_9397/9398). With the radio off the music note is gone.
+function tabs(active, radioOn = true) {
+  const t = [["audio", radioOn === false ? "" : ICON.note], ["car", ICON.car]];
+  return `<div class="abs tabs2">${t.map(([k, ic]) => `<div class="${k === active ? "inv" : ""}">${ic}</div>`).join("")}</div>`;
+}
+function leftList(items, sel, focus = true) {
+  return `<div class="abs leftcol">${items.map((t, i) =>
+    `<div class="${i === sel ? (focus ? "inv" : "cur") : ""}">${glyphs(t)}</div>`).join("")}</div>`;
+}
+function bcValues(bc, highlight = -1) {
+  bc = bc || {};
+  const rows = [
+    ["", num(bc.dist), "km"],
+    ["Ø", bc.avg_speed ?? "--", "km/h"],
+    ["", num(bc.fuel), "L"],
+    ["Ø", num(bc.avg_cons), "Ltr./100km"],
+  ];
+  return rows.map(([p, v, u], i) =>
+    `<div class="val ${i + 2 === highlight ? "inv" : ""}" style="padding-right:4px"><span>${p}</span><b>${v}</b><i>${u}</i></div>`).join("");
+}
+function instStr(bc) {
+  const i = bc && bc.inst;
+  if (!i) return ["--.-", "Ltr./100km"];
+  return [num(i.value), i.unit === "lh" ? "Ltr./h" : "Ltr./100km"];
+}
+
+// ---------------------------------------------------------------- screens
+const SCREENS = {
+  off: () => "",
+  main(s) {
+    if (s.main_tab === "car" || s.radio_on === false) return SCREENS.main_car(s);
+    const a = s.audio || {};
+    return tabs("audio", s.radio_on) + `<div class="abs" style="top:40px;left:14px;right:14px;height:20px;font-size:13px">${statusLine(s, true)}</div>
+      <div class="abs center big" style="top:78px;left:0;right:0">${glyphs(a["16"])}</div>
+      <div class="abs center" style="top:126px;left:0;right:0">${glyphs(a["17"])}</div>
+      <div class="abs center" style="top:152px;left:0;right:0">${glyphs(a["18"])}</div>` + bottombar(s);
+  },
+  // Car tab of the main page (IMG_9398): range, average and instant consumption.
+  main_car(s) {
+    const bc = s.bc || {}, b1 = bc.bc1 || {}, inst = instStr(bc);
+    const r = (l, v, u) => `<div class="row"><span class="seg" style="right:52%">${l}</span><span class="seg" style="left:52%"><span style="font-size:1.6em">${v}</span> ${u}</span></div>`;
+    return tabs("car", s.radio_on) + `<div class="abs cartab">
+      ${r("Range", bc.range == null ? "--" : bc.range_src === "estimate" ? `<span class="dim">${bc.range}</span>` : bc.range, "km")}
+      ${r("Ø-Consumption", b1.avg_cons == null ? "0.0" : num(b1.avg_cons), "Ltr./100 km")}
+      ${r("Inst. consumpt.", inst[0], inst[1])}</div>` + bottombar(s);
+  },
+  dwell(s) {
+    const a = s.audio || {};
+    return titlebar(s, ICON.note, s.title || "Audio") + `<div class="abs full">
+      <div style="font-size:13px;height:24px;position:relative">${statusLine(s)}</div>
+      <div class="center big" style="margin-top:14px">${wodInline(a["16"])}</div>
+      <div class="center" style="margin-top:8px">${glyphs(a["17"])}</div>
+      <div class="center">${glyphs(a["18"])}</div></div>`;
+  },
+  audio_menu(s) {
+    const src = s.sources || {}, a = s.audio || {};
+    const fm = src["1"] || {}, dab = src["14"] || {}, cd = src["6"] || {};
+    const list = ["FM", "AM", "DAB", "CD"];
+    const sel = dab["1"] && a["16"] && clean(dab["1"]).trim() === clean(a["16"]).trim() ? 2 : 0;
+    const pane = [wodText(fm["1"] || "", "row big"), wodText(fm["2"] || "", "row"),
+      `<div class="row big">${glyphs(dab["1"])}</div><div class="row">${glyphs(dab["3"])}</div>`,
+      `<div class="row">${glyphs(cd["2"])}</div>`][sel];
+    return titlebar(s, ICON.note, "Audio") + leftList(list, sel) + `<div class="abs right">${pane}</div>`;
+  },
+  // Climate menu (0x2B0 = 0A, data on 0x6C8, knob on 0x208; IMG_9416-9430)
+  climate_menu(s) {
+    const m = s.menu;
+    if (!m) return SCREENS.main(s);
+    const airdist = m.pane && (m.pane.items || []).some(i => i.id === 10) && !(m.pane.items || []).some(i => i.text && /\w/.test(clean(i.text)));
+    const ret = m.edge === "return", main = mainBtn(m.edge === "main"), focus = !m.edge;
+    if (m.focus !== "left" && airdist) return titlebar(s, ICON.fan, m.title || "", ret) + `<div class="abs full">${airPane(s, m.pane, focus)}</div>` + main;
+    let out = titlebar(s, ICON.fan, m.title || "", ret);
+    if (m.focus === "left") {
+      // AC's checkbox follows the climate bar (no "Eco" = compressor on): the menu item itself
+      // isn't updated when AC is toggled on the panel (IMG_9426/9427)
+      const acOn = !/Eco/.test(clean((s.ecc || {})["37"] || "Eco"));
+      out += leftList(m.left.map(i => (i.text.trim() === "AC" ? (acOn ? "☒ " : "☐ ") : itemMark(i)) + i.text), m.left_sel, true);
+      const right = airdist ? `<div style="transform:scale(.62);transform-origin:0 0;width:160%">${airPane(s, m.pane, false)}</div>` : pane(m.pane, false);
+      out += `<div class="abs right" style="position:absolute">${right}</div>`;
+    } else {
+      out += `<div class="abs full" style="padding:18px 0 0 150px">${pane(m.pane, focus)}</div>`;
+    }
+    return out + main;
+  },
+  // Opera menus (0x6C1 cmd 10/12/13). Return is the title row, Main a button that only shows
+  // while selected; the GID moves the cursor itself (model._radio_rotate).
+  radio_menu(s) {
+    const m = s.menu;
+    if (!m) return SCREENS.dwell(s);
+    if (m.service) return servicePage(s, m);
+    let out = titlebar(s, m.id === 0x25 ? ICON.changer : ICON.note, m.title || "", m.edge === "return");
+    const cur = m.edge ? null : m.pane && m.pane.cursor;
+    if (m.left.length > 1) {
+      out += leftList(m.left.map(i => i.text), m.left_sel, m.focus === "left");
+      const src = m.id === 0 && isSourcePane(m.pane);
+      const hl = (m.left[Math.max(0, Math.min(m.left.length - 1, m.left_sel))] || {}).id;
+      if (src && hl === 4 && isCdPane(m.pane)) out += cdPage(s, m.pane, null, true);
+      else if (src) out += sourcePreview(s, m);
+      else out += `<div class="abs right">${pane(m.pane, m.focus !== "left" && !m.edge)}</div>`;
+    } else if (m.list && m.list.info != null) {
+      out += changerPage(m.list, !m.edge);
+    } else if (m.list) {
+      out += listPage(m.list, !m.edge);
+    } else if (isCdPane(m.pane)) {
+      out += cdPage(s, m.pane, cur);
+    } else if (isSourcePane(m.pane)) {
+      out += sourcePage(s, m.pane, cur);
+    } else {
+      out += `<div class="abs full">${pane(m.pane, !m.edge)}</div>`;
+    }
+    return out + mainBtn(m.edge === "main");
+  },
+  // Start-up / ignition-off screen (0x2B0 byte 2 = 1, IMG_9265): big clock, outside temp, date.
+  standby(s) {
+    const c = s.clock;
+    return `<div class="abs center" style="top:40px;left:0;right:0;font-size:34px;line-height:44px">${clockStr(c)}<br>${oatStr(s.oat)}<br>
+      <span style="font-size:26px">${c ? `${pad(c.day)}.${pad(c.month)}.${c.year}` : ""}</span></div>
+      <div class="abs" style="left:110px;right:110px;bottom:-2px;height:36px;border:2px solid var(--amber);border-bottom:0"></div>`;
+  },
+  bc_menu(s) {
+    const u = s.ui || {}, bc = s.bc || {};
+    const sel = u.sel ?? 1, show = sel === 0 || sel === 4 ? (u.bc || 1) : sel;
+    const right = show === 3 ? timerBlock(s, false)
+      : `<div style="margin-top:22px">${bcValues(bc[show === 2 ? "bc2" : "bc1"])}</div>
+         <div class="abs" style="left:18px;top:66px;font-size:30px">${ICON.road}</div>
+         <div class="abs" style="left:18px;top:158px;font-size:30px">${ICON.pump}</div>`;
+    return titlebar(s, ICON.car, "Board Computer", sel === 0) + leftList(["BC 1", "BC 2", "Timer"], sel - 1) +
+      `<div class="abs right">${right}</div>` + mainBtn(sel === 4);
+  },
+  // Reset BC n (IMG_9270-9273): no left list; "All values" on top, then the four values.
+  bc_reset(s) {
+    const u = s.ui || {}, bc = (s.bc || {})["bc" + (u.bc || 1)];
+    const r = u.sel ?? 1;
+    return titlebar(s, ICON.car, `Reset BC ${u.bc || 1}`, r === 0) + `<div class="abs full" style="padding-left:150px">
+      <div class="center"><span class="${r === 1 ? "inv" : ""}" style="padding:0 30px">All values</span></div>${bcValues(bc, r)}</div>
+      <div class="abs" style="left:80px;top:84px;font-size:30px">${ICON.road}</div>
+      <div class="abs" style="left:80px;top:172px;font-size:30px">${ICON.pump}</div>` + mainBtn(r === 6);
+  },
+  // Timer (IMG_9275-9281): stopwatch icon while running, Start becomes Stop.
+  bc_timer(s) {
+    const t = (s.ui || {}).sel ?? 1;
+    return titlebar(s, ICON.car, "Timer", t === 0) + `<div class="abs full" style="padding-left:120px">${timerBlock(s, true, t)}</div>` + mainBtn(t === 4);
+  },
+  bc_options(s) {
+    const u = s.ui || {}, cfg = s.cfg || {};
+    return titlebar(s, ICON.car, "Options", u.sel === 0) +
+      `<div class="abs full" style="padding-top:14px">${radioList(["Driving Time excl. Stops", "Driving Time incl. Stops", "Travel Time"], cfg.timer_mode ?? 0, u.sel)}</div>` + mainBtn(u.sel === 4);
+  },
+  settings(s) {
+    const u = s.ui || {}, cfg = s.cfg || {}, sel = u.sel ?? 1, c = s.clock;
+    const items = ["Time, Date", "Language", "Units", "Contrast", "Day / Night", `${cfg.ign_logic === false ? "☐" : "☒"} Ign. logic`];
+    const lang = cfg.lang ?? 1;
+    const panes = {
+      1: `<div class="row" style="text-align:right;margin-top:-2px">${spacedTime(c)}</div><div class="row" style="text-align:right;margin-top:30px">${spacedDate(c)}</div>`,
+      2: `<div style="padding:12px 0 0 0;line-height:26px">${LANGS.slice(lang, lang + 3).map(esc).join("<br>")}<br>...</div>`,
+      3: radioList(["Europe-SI", "Japan", "Great Britain", "USA"], cfg.units ?? 0, -1, true),
+      4: `<div style="padding-top:12px;line-height:26px">Display<br>readability<br>optimisation.</div>`,
+      5: radioList(["Auto", "Day", "Night"], cfg.daynight ?? 2, -1, true),
+      6: `<div style="padding-top:12px;line-height:28px;font-size:17px">Turn on/off<br>Radio via<br>Ignition<br>logic.</div>`,
+    };
+    const shown = sel >= 1 && sel <= 6 ? sel : 1;
+    return titlebar(s, ICON.wrench, "Settings", sel === 0) + leftList(items, sel - 1) +
+      `<div class="abs right">${panes[shown]}</div>` + mainBtn(sel === 7);
+  },
+  set_time(s) {
+    const u = s.ui || {}, cfg = s.cfg || {}, c = s.clock, sel = u.sel ?? 1;
+    const hl = i => sel === i ? "inv" : "";
+    return titlebar(s, ICON.wrench, "Time, Date", sel === 0) + `<div class="abs full">
+      <div class="row"><span class="${hl(1)}" style="display:inline-block;width:62%;padding-left:8px">Time</span><span class="seg" style="right:2%">${spacedTime(c)}</span></div>
+      <div class="row" style="margin-top:14px"><span class="${hl(2)}" style="display:inline-block;width:40%;padding-left:8px">Date</span><span class="seg" style="right:2%">${spacedDate(c)}</span></div>
+      <div class="row" style="margin-top:14px"><span class="${hl(3)}" style="padding:0 8px">${cfg.sync_clock ? "☒" : "☐"} Synchron. clock automatical.</span></div></div>` + mainBtn(sel === 4);
+  },
+  // 13 Languages (IMG_9286-9288): 6 rows visible, ▸ marks the current language, scrollbar.
+  set_lang(s) {
+    const u = s.ui || {}, cfg = s.cfg || {}, sel = u.sel ?? 1, n = LANGS.length;
+    const first = u.top ?? Math.max(0, Math.min(n - 6, sel - 1));  // window kept by the model (list rules)
+    const rows = LANGS.slice(first, first + 6).map((l, i) => {
+      const idx = first + i;
+      return `<div class="row ${idx + 1 === sel ? "inv" : ""}" style="padding-left:34px">${idx === (cfg.lang ?? 1) ? "<span style=\"position:absolute;left:14px\">▸</span>" : ""}${esc(l)}</div>`;
+    }).join("");
+    const bar = `<div class="abs" style="right:4px;top:4px;bottom:6px;width:6px;border:1px solid var(--amber)"><div style="position:absolute;left:0;right:0;height:14px;background:var(--amber);top:${Math.round((first / (n - 6)) * 85)}%"></div></div>`;
+    return titlebar(s, ICON.wrench, `${n} Languages`, sel === 0) + `<div class="abs full" style="padding-right:14px">${rows}${bar}</div>`;
+  },
+  set_units(s) {
+    const u = s.ui || {}, cfg = s.cfg || {};
+    return titlebar(s, ICON.wrench, "Units", u.sel === 0) +
+      `<div class="abs full" style="padding:14px 0 0 150px">${radioList(["Europe-SI", "Japan", "Great Britain", "USA"], cfg.units ?? 0, u.sel)}</div>` + mainBtn(u.sel === 5);
+  },
+  // Contrast (IMG_9292-9294): test pattern, value, slider. The knob edits the value directly.
+  set_contrast(s) {
+    const v = (s.cfg || {}).contrast ?? 0, pct = (v + 11) / 22 * 100;
+    const chk = `repeating-conic-gradient(var(--amber) 0 25%, transparent 0 50%) 0 0/8px 8px`;
+    return titlebar(s, ICON.wrench, "Contrast") + `<div class="abs full">
+      <div style="margin:14px auto 0;width:220px;height:26px;background:linear-gradient(90deg,var(--amber) 0 22%,transparent 22%),${chk}"></div>
+      <div class="center" style="margin-top:10px;font-size:20px">${v}</div>
+      <div class="inv" style="margin:2px auto 0;width:220px;height:26px;position:relative;font-size:14px">
+        <span style="position:absolute;left:8px;top:3px">−</span><span style="position:absolute;right:8px;top:3px">+</span>
+        <div style="position:absolute;left:24px;right:24px;top:13px;border-top:1px dotted var(--lcd)"></div>
+        <div style="position:absolute;left:calc(24px + (100% - 48px) * ${pct / 100});top:6px;height:14px;border-left:2px solid var(--lcd)"></div>
+        <div style="position:absolute;top:12px;height:3px;background:var(--lcd);left:calc(24px + (100% - 48px) * ${Math.min(pct, 50) / 100});width:calc((100% - 48px) * ${Math.abs(pct - 50) / 100})"></div></div></div>`;
+  },
+  set_daynight(s) {
+    const u = s.ui || {}, cfg = s.cfg || {};
+    return titlebar(s, ICON.wrench, "Day / Night", u.sel === 0) +
+      `<div class="abs full" style="padding-top:24px">${radioList(["Automatic", "Always day design", "Always night design"], cfg.daynight ?? 2, u.sel)}</div>` + mainBtn(u.sel === 4);
+  },
+  test(s) {
+    const t = s.test || {}, name = t.name || TESTPAGES[0][0];
+    const page = TESTPAGES.find(p => p[0] === name) || TESTPAGES[0];
+    const title = ["Dimming", "OA Temp"].includes(name) ? `Testmode:${name}` : `Testmode: ${name}`;  // spacing as photographed
+    return titlebar(s, ICON.car, title) + `<div class="abs tp">${page[1](s).map(testRow).join("")}</div>`;
+  },
+  unknown(s) { return SCREENS.main(s); },
+};
+
+// ---------------------------------------------------------------- GID page helpers
+const LANGS = ["Deutsch", "English", "Español", "Nederlands", "Français", "Italiano", "Svenska",
+  "Português", "Norsk", "Suomi", "Dansk", "Türkçe", "Polski"];
+const spacedTime = c => c ? `${pad(c.hour)} : ${pad(c.minute)}` : "-- : --";
+const spacedDate = c => c ? `${pad(c.day)} . ${pad(c.month)} . ${c.year}` : "";
+// Cursor past the last item: a floating inverted "Main" box (IMG_9272, IMG_9281).
+const mainBtn = on => on ? `<div class="abs inv" style="left:150px;bottom:8px;padding:2px 14px">Main</div>` : "";
+// sel: list cursor (1-based, -1 = none); `on`: checked option (0-based).
+function radioList(opts, on, sel, plain = false) {
+  return opts.map((o, i) => `<div class="row ${i + 1 === sel ? "inv" : ""}" style="${plain ? "height:27px;line-height:27px" : ""}">${i === on ? "◉" : "○"} ${esc(o)}</div>`).join("");
+}
+function timerBlock(s, items, sel = -1) {
+  const run = s.timer_running;
+  const list = [run ? "Stop" : "Start", "Reset", "Options"];
+  return `<div class="center big" style="margin:22px 0 10px">${run ? `<span style="font-size:.6em;margin-right:6px">${ICON.watch}</span>` : ""}${timerStr(s.timer_s)}</div>
+    ${list.map((x, i) => `<div class="row ${items && i + 1 === sel ? "inv" : ""}" style="margin-left:${items ? 70 : 60}px">${x}</div>`).join("")}`;
+}
+
+// ---------------------------------------------------------------- GID test mode (IMG_9401-9406)
+// Cells: [x %, align, text]. A text wrapped in ph() is the value from the 2026-12-04 photo
+// because the emulator has no bus source for it; it is drawn dimmed.
+const ph = v => ({ ph: v });
+function testRow(cells) {
+  return `<div class="row">${cells.map(([x, al, v]) => {
+    const pos = al === "r" ? `right:${100 - x}%` : `left:${x}%`;
+    const txt = v && v.ph != null ? `<span class="ph">${esc(v.ph)}</span>` : esc(v);
+    return `<span class="seg" style="${pos}">${txt}</span>`;
+  }).join("")}</div>`;
+}
+// where the range comes from: on the bus (ignition ON), held from earlier in this session, saved
+// from an earlier live session (tank content unchanged since), or TC-Dist / RC-Dist (± band)
+const RANGE_SRC = { live: "", held: " · held", saved: " · saved", estimate: " · estimated" };
+const rangeStr = bc => bc.range == null ? "-- km"
+  : `${bc.range} km${RANGE_SRC[bc.range_src] ?? ""}${bc.range_band ? ` (${bc.range_band[0]}–${bc.range_band[1]})` : ""}`;
+const tcl = v => v == null ? ph("--.-l") : `${v.toFixed(1)}l`;
+const onoff = b => b == null ? ph("--") : b ? "ON" : "OFF";
+const TESTPAGES = [
+  ["Heater", s => [
+    [[0, "l", "HW:"], [14, "l", "D2.05//02.11.2007"]],
+    [[0, "l", "SW:"], [14, "l", "10.11.2006/O//8.0.0/-----"]],
+    [[0, "l", "Code:009"], [27, "l", "Ver:00"], [47, "l", "DD:"], [100, "r", "4.2/6.0/-.-"]],
+    [[0, "l", "LCD-Temp:"], [48, "r", s.bc && s.bc.lcd_temp_heater != null ? `${s.bc.lcd_temp_heater}°C` : ph("--°C")], [50, "l", "SCL-LS:"], [100, "r", ph("0004007F")]],
+    [[0, "l", "Heat-St:"], [48, "r", s.bc && s.bc.heat_state ? s.bc.heat_state : ph("--")], [50, "l", "SCL-MS:"], [100, "r", ph("2142")]],
+  ]],
+  ["Dimming", s => [
+    [[0, "l", "Mode:"], [40, "r", ph("NONE")], [42, "l", "U-Term30:"], [100, "r", s.bc && s.bc.voltage != null ? `${num(s.bc.voltage)}V` : "--.-V"]],
+    [[0, "l", "Input:"], [40, "r", ph("0.0%")], [42, "l", "U-Reference:"]],
+    [[0, "l", "Chart:"], [40, "r", ph("100.0%")], [42, "l", "LED/LCD-Temp:"], [100, "r", s.bc && s.bc.lcd_temp != null ? `${s.bc.lcd_temp}°C` : ph("--°C")]],
+    [[0, "l", "LEDs:"], [40, "r", ph("100.0%")], [42, "l", "Brightness:"]],
+    [[0, "l", "DelayA:"], [42, "l", "DelayB:"]],
+  ]],
+  ["Clock", s => [
+    [[0, "l", "GPS:"], [37, "l", "Set:"], [54, "r", ph("NO")], [56, "l", "Corr:"], [100, "r", ph("ON")]],
+    [[0, "l", "RDS:"], [37, "l", "Set:"], [54, "r", ph("NO")], [56, "l", "CorrRDS:"], [100, "r", (s.cfg || {}).sync_clock ? "ON" : "OFF"]],
+    [[0, "l", "Local-Offset:"], [44, "l", ph("00:00")], [63, "l", "PI-Radio:"]],
+    [[0, "l", "RDS-Max-Diff:"], [44, "l", ph("03min")], [63, "l", "PI-Prog:"], [100, "r", ph("0002")]],
+  ]],
+  ["OA Temp", s => {
+    const bc = s.bc || {}, e = s.engine || {}, ice = s.ice || {};
+    return [
+      [[0, "l", "Dist-RC:"], [27, "l", ph("0.000m/s")]],
+      [[0, "l", "Speed:"], [29, "l", `${num(e.speed ?? bc.speed, 0)}km/h`]],
+      [[0, "l", "Coolant:"], [46, "r", bc.coolant == null ? "--°C" : `${bc.coolant}°C`], [49, "l", "Ice-Enable:"], [100, "r", onoff(ice.enable)]],
+      [[0, "l", "Sensor:"], [46, "r", s.oat_raw && s.oat_raw.valid ? `${s.oat_raw.temp.toFixed(1)}°C` : "--.-°C"], [49, "l", "Ice-Active:"], [100, "r", onoff(ice.active)]],
+      [[0, "l", "Display:"], [46, "r", s.oat && s.oat.valid ? `${s.oat.temp.toFixed(1)}°C` : "--.-°C"], [49, "l", "Ice-Ack:"], [100, "r", ph("OFF")]],
+    ];
+  }],
+  ["BC", s => {
+    const bc = s.bc || {};
+    return [
+      [[0, "l", "Inj-RC:"], [24, "l", ph("0.290ml/s")], [58, "l", "Range:"], [100, "r", bc.range == null ? "--km" : bc.range_src === "estimate" ? ph(`${bc.range}km`) : `${bc.range}km`]],
+      [[0, "l", "TC-Inst:"], [27, "l", tcl(bc.tc_inst)], [58, "l", "RC-Inst:"], [100, "r", ph("0.0")]],
+      [[0, "l", "TC-Time:"], [27, "l", tcl(bc.tc_time)], [58, "l", "RC-Time:"], [100, "r", bc.rc_time == null ? "--" : num(bc.rc_time)]],
+      [[0, "l", "TC-Dist:"], [27, "l", tcl(bc.tc_dist)], [58, "l", "RC-Dist:"], [100, "r", bc.rc_dist == null ? "--" : num(bc.rc_dist)]],
+      [[0, "l", `FCO:${bc.fco == null ? "--" : bc.fco ? "ON" : "OFF"}`], [41, "l", ph("RFC:OFF")], [100, "r", ph("CSD:ON")]],
+    ];
+  }],
+  ["CC", s => {
+    const z = ph("000000000000000");
+    return [
+      [[0, "l", "Bus:"], [15, "l", z], [70, "l", ph("1:OFF")]],
+      [[0, "l", "Warn:"], [15, "l", z], [70, "l", ph("2:OFF")]],
+      [[0, "l", "Ack:"], [15, "l", z], [70, "l", ph("3:OFF")]],
+      [[0, "l", "Store:"], [15, "l", z], [70, "l", ph("4:OFF")]],
+      [[0, "l", ph("5:OFF")], [26, "l", ph("6:OFF")], [48, "l", ph("7:OFF")], [70, "l", ph("8:OFF")]],
+    ];
+  }],
+];
+
+function timerStr(sec) {
+  sec = Math.floor(sec || 0);
+  return `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
+}
+
+// attr bit 2 = radio button, bit 1 = checkbox, bit 3 = checked (0x20 not required: the climate
+// menu uses 02 / 0A for its checkboxes and 24 / 2C for its radio buttons)
+// attr 04 radio button, 02 check box (08 = on); both bits set (16, CD List IMG_9358) = no mark
+const itemMark = it => (it.attr & 0x06) === 0x06 ? "" : it.attr & 0x04 ? (it.attr & 0x08 ? "◉ " : "○ ") : it.attr & 0x02 ? (it.attr & 0x08 ? "☒ " : "☐ ") : "";
+
+// Climate › Air distribution (IMG_9417-9423): three checkboxes (top / middle / bottom vents)
+// with arrows at a seated figure, and the climate bar framed underneath.
+function airPane(s, p, focus) {
+  const byId = Object.fromEntries((p.items || []).map(i => [i.id, i]));
+  const arrows = ["⇗", "⇒", "⇘"];
+  const rows = [10, 11, 12].map((id, i) => {
+    const it = byId[id] || { attr: 2 };
+    const on = it.attr & 0x08;
+    return `<div class="row ${focus && p.cursor === id ? "inv" : ""}" style="width:52%;padding-left:60px">${on ? "☒" : "☐"}
+      <span style="font-size:26px;margin-left:10px;${on ? "" : "opacity:.55"}">${arrows[i]}</span></div>`;
+  }).join("");
+  return `<div style="margin-top:22px">${rows}</div>
+    <div class="abs" style="left:250px;top:24px;font-size:72px">${ICON.seat}</div>
+    <div class="abs" style="left:70px;right:40px;bottom:6px;height:28px;border:1px solid var(--amber);border-bottom:0;display:flex;gap:16px;align-items:center;justify-content:center">${eccBar(s)}</div>`;
+}
+
+// Layout records inside a pane: `[id] 00 00 01 [2 bytes]` (e.g. 03 01, 04 22, 80 00). They
+// place the page's lines and columns; drawn as text they came out as CJK / Cyrillic glyphs.
+const isLayout = it => !it.scale && !it.attr_only && it.flags === 0 && it.attr === 0 && (it.text || "").length === 1;
+const isIcon = it => (it.flags & 0xC0) === 0xC0;  // icon buttons, only drawn while focused
+const ICONS = { "\uE004": "▸", "\uE005": "|◀", "\uE006": "◀◀", "\uE007": "▶▶", "\uE008": "▶|" };
+const iconText = it => ICONS[(it.text || "")[0]] ?? "▸";
+// A source page (DAB / FM / AM / CD): the audio text up top, a line, then the buttons.
+// Items with flags bit 1 (Station, CD:, Track:) sit on the left, the others in a column on the
+// right (IMG_9302, 9310, 9320, 9337).
+const isSourcePane = p => !!p && (p.items || []).some(it => it.flags & 0x80 && (isIcon(it) || it.flags & 0x02));
+// Source pages have their left rail at x 38, reached by a diagonal from under the title's note
+// (IMG_9305, 9310, 9348), not at the list pages' x 8.
+const SRC_RAIL = `<div class="abs" style="left:38px;top:45px;bottom:0;border-left:1px solid var(--amber-dim)"></div>
+  <svg class="abs" style="left:3px;top:31px;width:36px;height:15px" viewBox="0 0 36 15"><path d="M0 0.5L35.5 14.5" stroke="var(--amber-dim)" fill="none"/></svg>`;
+// The CD page (menu 21, IMG_9348-9357). Its layout records 0601 / 0602 / 0603 point at the CD
+// source's text fields (cmd 40 type 06; DAB's page has 0E01-0E03): field 1 goes beside the label
+// `CD:` (`Scan Magazine`, `③ Scan Magazine`), field 2 beside `Track:` in the big font
+// (`Invalid CD!`, `No CD loaded`); field 3 has always been empty. The labels (flags 82, text
+// ESC[rm = right-aligned) end at x 132 and are selectable. Under a line come the icon buttons,
+// drawn only while selected (|◀ ◀◀ at the left, ▶▶ ▶| further right), and Extras at the right
+// edge. The page has no big audio text at the top. The Audio menu's CD preview is the same page
+// under the source column: the labels and icons are hidden behind it (IMG_9347).
+const isCdPane = p => !!p && (p.items || []).some(it => isLayout(it) && it.text.charCodeAt(0) >> 8 === 0x06);
+const CD_ICON_X = { "\uE005": 140, "\uE006": 180, "\uE007": 262, "\uE008": 302 };
+function cdPage(s, p, cur, preview = false) {
+  const cd = (s.sources || {})["6"] || {};
+  const items = (p.items || []).filter(it => !isLayout(it) && !it.attr_only);
+  const labels = items.filter(it => it.flags & 0x02);
+  let out = (preview ? "" : SRC_RAIL) +
+    `<div class="abs" style="top:35px;left:0;right:0;height:22px;font-size:13px">${statusLine(s, false, null, 0)}</div>`;
+  [{ top: 80, h: 28, size: 18 }, { top: 112, h: 46, size: 34 }].forEach((r, i) => {
+    const lab = labels[i];
+    if (lab && !preview)
+      out += `<div class="abs ${lab.id === cur ? "inv" : ""}" style="left:40px;width:92px;top:${r.top + (r.h - 28) / 2}px;height:28px;line-height:28px;text-align:right;padding-right:4px;box-sizing:border-box;font-size:17px">${glyphs(lab.text)}</div>`;
+    out += `<div class="abs" style="left:138px;right:4px;top:${r.top}px;height:${r.h}px;line-height:${r.h}px;font-size:${r.size}px;white-space:nowrap;overflow:hidden">${wodInline(cd[String(i + 1)])}</div>`;
+  });
+  out += `<div class="abs" style="left:140px;right:4px;top:181px;border-top:1px solid var(--amber)"></div>`;
+  for (const it of items) {
+    if (isIcon(it)) {
+      const x = CD_ICON_X[(it.text || "")[0]];
+      if (!preview && it.id === cur && x != null)
+        out += `<div class="abs inv center" style="left:${x}px;width:40px;top:184px;height:28px;line-height:28px">${iconText(it)}</div>`;
+    } else if (!(it.flags & 0x02) && it.flags & 0x80) {
+      out += `<div class="abs ${!preview && it.id === cur ? "inv" : ""}" style="right:4px;top:184px;height:28px;line-height:28px;padding:0 6px;font-size:17px">${glyphs(it.text)}</div>`;
+    }
+  }
+  return out;
+}
+// CD-Changer (menu 25, IMG_9359-9361): full width with no left rail (cmd 10 byte 2 = 02), the
+// changer icon in the title, five list rows (cmd 30 / 32 list 0022) in a frame whose right edge
+// carries the scroll bar, and under the frame the pane's own text item: what pressing the
+// highlighted entry does (`Eject all CDs`, `⑤ Load CD`), blank while the cursor is on Return.
+function changerPage(l, focus) {
+  let out = "";
+  for (let i = 0; i < l.n; i++) {
+    const e = l.rows[i], idx = l.top + i;
+    out += `<div class="abs ${focus && idx === l.cursor ? "inv" : ""}" style="left:4px;right:16px;top:${33 + i * 38}px;height:36px;line-height:36px;padding-left:8px;font-size:18px;white-space:nowrap;overflow:hidden">${e ? glyphs(e.text) : ""}</div>`;
+  }
+  const h = 186, thumb = 16, y = (h - thumb) * Math.min(1, l.top / Math.max(1, l.total - l.n + 1));
+  return out + `<div class="abs" style="left:0;right:9px;top:223px;border-top:1px solid var(--amber)"></div>
+    <div class="abs" style="right:9px;top:33px;height:190px;border-left:1px solid var(--amber)"></div>
+    <div class="abs" style="right:6px;top:${35 + y}px;width:7px;height:${thumb}px;background:var(--amber)"></div>
+    <div class="abs" style="left:10px;right:10px;top:225px;height:30px;line-height:30px;font-size:18px;white-space:nowrap;overflow:hidden">${glyphs(l.info || "")}</div>`;
+}
+// The Opera's service pages (pane header FE: SOFTWARE, Sound Testmode, IMG_9434): the title bar
+// without its left line, then six packed rows of fixed text from the left edge, the Opera's
+// spacing kept and the ends cut off at the right; no cursor, no Return / Main.
+function servicePage(s, m) {
+  const rows = ((m.pane || {}).items || []).filter(it => !isLayout(it) && !it.attr_only && !it.scale);
+  return titlebar(s, ICON.note, m.title || "") + `<div class="abs svc">${rows.map(it =>
+    `<div>${glyphs(clean(it.text))}</div>`).join("")}</div>`;
+}
+// Status line (0x6C1 cmd 50 type 03): tag 80 TP (1 TP, 3 [TP]), tag 02 bit 0 CDin, tag 01 low
+// byte bit 0 AS / bit 3 FM, tag 82 band (type 03 only; no band label on CD: IMG_9438, and the
+// owner saw none on the main page, live 22:16). The main page shows band, AS, TP,
+// REG and CDin, with REG on every band (DAB too: IMG_9395, IMG_9433, REG set to Automatic); menu
+// pages show only TP / CDin, plus REG while FM is the band (IMG_9302 DAB, 9310 FM, 9347 CD).
+// On menu pages they sit at the same LCD x whatever the layout: [TP] ends at 222, REG starts at
+// 240, CDin at 272 (IMG_9309 / 9310 / 9347 / 9348); x0 = the container's left edge on the LCD.
+const BANDS = ["CD", "FM", "AM", "DAB"];
+function statusLine(s, main = false, fm = null, x0 = 22) {
+  const st = s.status_attr || {}, mode = (st["01"] ?? 0) & 0xFF;
+  const tp = (st["80"] ?? 0) & 1 ? ((st["80"] & 2) ? "[TP]" : "TP") : "";
+  const reg = (main || (fm ?? (mode & 0x08))) ? "REG" : "", cd = (st["02"] ?? 0) & 1 ? "CDin" : "";
+  const at = (x, t, r = false) => t ? `<span style="position:absolute;${r ? "right" : "left"}:${x}%">${t}</span>` : "";
+  if (main) return at(6, s.band ? BANDS[s.band] || "" : "") + at(22, mode & 1 ? "AS" : "") + at(29, tp) + at(52, reg) + at(63, cd);
+  const px = (x, t, r = false) => t ? `<span style="position:absolute;left:${x - x0}px;${r ? "transform:translateX(-100%)" : ""}">${t}</span>` : "";
+  return px(222, tp, true) + px(240, reg) + px(272, cd);
+}
+// A WOD text placed on the LCD: text before any tab starts at x0, ESC[tlNNm / ESC[trNNm put
+// the rest left / right of x0 + NN * 4 px (FM `103.7` ends at 264, `MHz` starts at 276:
+// IMG_9310; CD Extras' icons at tl68, IMG_9350), ESC[fS_gm / _bm / _dm set the size.
+function wodPlaced(t, x0, top, h, size) {
+  let em = 1, x = null, al = "l", flow = "", out = "";
+  for (const [i, part] of clean(t || "").split(/\x1b\[([^m]*)m/).entries()) {
+    if (i % 2) {
+      const tab = part.match(/^t([lr])(\d+)$/);
+      if (tab) { x = +tab[2]; al = tab[1]; } else if (part.startsWith("fS_")) em = { g: 1, b: .45, d: .7 }[part.slice(3)] ?? 1;
+      continue;
+    }
+    if (!part) continue;
+    const span = `<span style="font-size:${em}em">${glyphs(part)}</span>`;
+    if (x == null) flow += span;
+    else out += `<span class="abs" style="left:${x0 + x * 4}px;top:0;${al === "r" ? "transform:translateX(-100%);" : ""}white-space:pre">${span}</span>`;
+  }
+  return `<div class="abs" style="left:0;right:0;top:${top}px;height:${h}px;line-height:${h}px;font-size:${size}px;white-space:nowrap">
+    <span class="abs" style="left:${x0}px;top:0;white-space:pre">${flow}</span>${out}</div>`;
+}
+// Source pages (DAB / FM / AM, IMG_9305, 9310, 9441), in LCD pixels. The layout records are the
+// same on every source page (and the CD page): a small line (audio line 2, tag 11: the DAB
+// channel `11D`) at y ≈ 86, the big text (tag 10) left-aligned at x 140 below it, then a line
+// and the buttons. The bottom button row sits at the same height everywhere, so the line rises
+// with the number of right-hand buttons (DAB Store / Extras: y 163; FM Autostore / Manual /
+// Extras: y 134) and the big text with it. Text buttons with flags 82 (`Station`) sit centred
+// in x 104–218 with their icons beside them (|◀ Station ▶|); the others in a column at x 272.
+// DAB's ▸ (E004) is a box at x 40–134 on the small line's row. The Audio menu's preview is
+// this same page under the source column (IMG_9309 vs 9310), so `pv` draws only what shows
+// right of it, with the highlighted source's own texts.
+function sourcePage(s, p, cur, pv = null) {
+  const a = s.audio || {}, items = (p.items || []).filter(it => !isLayout(it) && !it.attr_only);
+  const btn = (it, extra = "") => `<span class="${it.id === cur ? "inv" : ""}" style="padding:0 8px;${extra}">${isIcon(it) ? iconText(it) : glyphs(it.text)}</span>`;
+  const left = [], right = [];
+  let box = "", row = [];
+  for (const it of items) {
+    if (isIcon(it) && it.text && it.text[0] === "") {  // DAB's extra button, on the channel's row
+      if (it.id === cur) box = `<div class="abs inv" style="left:40px;top:74px;width:94px;height:26px;line-height:26px;text-align:right;padding-right:6px;box-sizing:border-box">▸</div>`;
+    } else if (isIcon(it)) {
+      row.push({ html: it.id === cur ? btn(it) : "" });
+    } else if (it.flags & 0x02 || !(it.flags & 0x80)) {
+      // icons before a text button go on its row, icons after it too (|◀ Station ▶|)
+      if (row.some(r => r.text)) { left.push(row.map(r => r.html).join("")); row = []; }
+      row.push({ html: btn(it), text: true });
+      continue;
+    } else {
+      right.push(btn(it, "padding:0 6px"));
+    }
+  }
+  if (row.length) left.push(row.map(r => r.html).join(""));
+  const line = right.length >= 3 ? 134 : 163, mid = Math.min(112, line - 34);
+  const rows = (arr, css) => arr.map((h, i) => `<div class="abs" style="${css};top:${line + 3 + i * 29}px;height:29px;line-height:29px;white-space:nowrap">${h}</div>`).join("");
+  const small = pv ? pv.small : a["17"], big = pv ? pv.big : a["16"];
+  return (pv ? "" : SRC_RAIL + box) +
+    `<div class="abs" style="top:35px;left:0;right:0;height:22px;font-size:13px">${statusLine(s, false, pv ? pv.fm : null, 0)}</div>` +
+    (clean(small || "").trim() ? wodPlaced(small, 140, 75, 22, 15) : "") +
+    wodPlaced(big, 140, mid - 22, 44, 32) +
+    `<div class="abs" style="left:${pv ? 140 : 70}px;right:6px;top:${line}px;border-top:1px solid var(--amber)"></div>` +
+    (pv ? "" : rows(left, "left:104px;width:114px;text-align:center")) + rows(right, "left:266px;right:0");
+}
+// The Audio menu's right half: the highlighted source's page under the column (IMG_9308/9309).
+function sourcePreview(s, m) {
+  const src = s.sources || {}, tuner = src["1"] || {}, dab = src["14"] || {}, cd = src["6"] || {};
+  const id = (m.left[Math.max(0, Math.min(m.left.length - 1, m.left_sel))] || {}).id;
+  const big = { 1: tuner["1"], 2: tuner["2"], 3: dab["1"], 4: cd["2"] }[id] || "";
+  return sourcePage(s, m.pane, null, { big, small: id === 3 ? dab["3"] : "", fm: id === 1 });
+}
+// List page (cmd 30 / 32, IMG_9311 / 9327): six rows, a half-height gap for separator entries,
+// a scroll bar on the right. Entries not received yet stay blank.
+function listPage(l, focus) {
+  let rows = "";
+  l.rows.forEach((e, i) => {
+    const idx = l.top + i;
+    if (e && !(e.flags & 0x80) && !clean(e.text).trim()) { rows += `<div style="height:14px"></div>`; return; }
+    rows += wodText(e ? e.text : "", "row" + (focus && idx === l.cursor ? " inv" : ""));
+  });
+  const h = 200, thumb = Math.max(8, h * Math.min(1, 6 / (l.total || 1))), y = (h - thumb) * Math.min(1, l.top / Math.max(1, l.total - 5));  // the window ends one blank row past the last entry
+  return `<div class="abs full" style="right:18px">${rows}</div>
+    <div class="abs" style="right:8px;top:36px;height:${h}px;border-left:1px solid var(--amber-dim)"></div>
+    <div class="abs" style="right:5px;top:${36 + y}px;width:6px;height:${thumb}px;background:var(--amber)"></div>`;
+}
+// Slider page (Sound > Treble / Bass, IMG_9366): label left, value above a dotted -12..+12 track.
+// Pressing a label moves the select bit (0x80) to its scale: that is edit mode, drawn inverted.
+function sliderPane(p, focus) {
+  const items = (p.items || []).filter(it => !isLayout(it) && !it.attr_only);
+  let out = "";
+  items.forEach((it, i) => {
+    if (!it.scale) return;
+    const lab = items[i - 1] && !items[i - 1].scale ? items[i - 1] : { text: "", id: -1 };
+    const pct = ((it.val - it.min) / ((it.max - it.min) || 1)) * 100;
+    const zero = ((Math.max(it.min, Math.min(it.max, 0)) - it.min) / ((it.max - it.min) || 1)) * 100;
+    const editing = it.flags & 0x80, onLab = focus && p.cursor === lab.id;
+    out += `<div style="position:relative;height:84px">
+      <div class="abs center" style="left:40%;width:20%;top:2px">${it.val}</div>
+      <div class="abs ${onLab ? "inv" : ""}" style="left:6px;top:36px;padding:0 6px">${glyphs(lab.text)}</div>
+      <div class="abs ${editing ? "inv" : ""}" style="left:36%;right:6%;top:30px;height:30px">
+        <div class="abs" style="left:4px;right:4px;top:14px;border-top:2px dotted currentColor"></div>
+        <div class="abs" style="left:calc(4px + ${zero}% * .96);top:6px;height:18px;border-left:2px solid currentColor"></div>
+        <div class="abs" style="left:calc(4px + ${Math.min(pct, zero)}% * .96);width:calc(${Math.abs(pct - zero)}% * .96);top:11px;height:6px;background:currentColor"></div></div>
+    </div>`;
+  });
+  return `<div style="margin-top:6px">${out}</div>`;
+}
+// Inline version of the WOD tab / font codes for a single centred value ("103.7 MHz").
+function wodInline(t) {
+  let size = 1, out = "";
+  for (const [i, part] of clean(t || "").split(/\x1b\[([^m]*)m/).entries()) {
+    if (i % 2) { if (part.startsWith("fS_")) size = { g: 1, b: .45, d: .7 }[part.slice(3)] ?? 1; continue; }
+    if (part) out += `<span style="font-size:${size}em;margin-left:${out ? ".25em" : 0}">${glyphs(part)}</span>`;
+  }
+  return out;
+}
+
+function pane(p, focus) {
+  if (!p) return "";
+  const items = p.items || [];
+  const scales = items.filter(i => i.scale);
+  if (scales.length >= 3) return eqPane(p, focus);
+  if (scales.length) return sliderPane(p, focus);
+  return items.filter(i => !i.scale && !isLayout(i) && !i.attr_only).map(it => {
+    const mark = itemMark(it);
+    const cls = "row" + (focus && it.id === p.cursor ? " inv" : "");
+    return wodText(mark + it.text, cls);
+  }).join("");
+}
+
+function eqPane(p, focus) {
+  const items = p.items, byId = Object.fromEntries(items.map(i => [i.id, i]));
+  const axis = items.filter(i => !i.scale && !(i.flags & 0x80) && !(i.flags & 0x01)).map(i => i.text);
+  let bands = "";
+  for (const it of items) {
+    if (!it.scale) continue;
+    const lab = byId[it.id + 1] || { text: "" };
+    const span = it.max - it.min || 1, h = 158;
+    const zero = (it.max / span) * h, y = ((it.max - it.val) / span) * h;
+    const top = Math.min(zero, y), height = Math.max(2, Math.abs(zero - y));
+    const editing = it.flags & 0x80;
+    const cur = focus && (p.cursor === lab.id || p.cursor === it.id);
+    bands += `<div class="band ${editing ? "edit" : ""}"><div class="track"><div class="mid"></div>
+      <div class="fill" style="top:${top + 1}px;height:${height}px"></div></div>
+      <div class="lbl ${cur ? "inv" : ""}">${glyphs(lab.text)}</div></div>`;
+  }
+  return `<div class="eq"><div class="axis">${axis.map(a => `<span>${esc(a)}</span>`).join("")}</div>${bands}</div>`;
+}
+
+// The radio's Info popup (0x6C1 cmd 14; IMG_9435 FM, 9436 DAB, 9437 AM, 9438 CD), over any
+// screen: the radio's title bar, the main-page status line (no band on CD), the big audio text,
+// a line, then popup 0E: label / value rows (labels are the higher item ids: Traffic stations /
+// 87.5 MHz, Position / Front) or popup 0F (DAB): one line of radio text, lower down; at the
+// bottom the date (flags 01) next to Close (the only selectable item, always highlighted), an
+// "i" at the bottom left and a frame bar down the right edge with a tick (its height varies
+// between the photos; not decoded).
+function radioPopup(s) {
+  const p = s.radio_popup, a = s.audio || {};
+  const items = (p.items || []).filter(it => !isLayout(it) && !it.scale && !it.attr_only);
+  const date = items.find(it => it.flags & 0x01), btn = items.find(it => it.flags & 0x80);
+  const plain = items.filter(it => !(it.flags & 0x81)).sort((x, y) => y.id - x.id);
+  const one = plain.length === 1;  // 0F: a single line of text
+  let mid;
+  if (one) {
+    mid = `<div class="abs" style="top:111px;left:88px;right:36px;height:40px;font-size:30px;white-space:nowrap;overflow:hidden">${wodInline(a["16"])}</div>
+      <div class="abs" style="top:156px;left:84px;right:36px;border-top:2px solid var(--amber)"></div>
+      <div class="abs" style="top:176px;left:90px;right:36px;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden">${glyphs(plain[0].text)}</div>`;
+  } else {
+    const half = Math.ceil(plain.length / 2), labels = plain.slice(0, half), values = plain.slice(half);
+    mid = `<div class="abs" style="top:66px;left:88px;right:36px;height:40px;font-size:30px;white-space:nowrap;overflow:hidden">${wodInline(a["16"])}</div>
+      <div class="abs" style="top:106px;left:84px;right:36px;border-top:2px solid var(--amber)"></div>` +
+      labels.map((l, i) => `<div class="abs" style="top:${131 + 40 * i}px;left:90px;right:36px;height:28px">
+        <span class="abs" style="left:0;bottom:3px;font-size:13px">${glyphs(l.text)}</span>
+        <span class="abs" style="left:132px;bottom:0;font-size:20px;white-space:nowrap">${wodInline((values[i] || {}).text)}</span></div>`).join("");
+  }
+  const st = s.band === 0 ? { ...s, band: null } : s;  // IMG_9438: no "CD" in the status line
+  return `<div class="abs" style="inset:0;background:var(--lcd)">${titlebar(s, ICON.note, s.title || "")}
+    <div class="abs" style="left:8px;right:22px;top:30px;border-top:2px solid var(--amber)"></div>
+    <div class="abs" style="right:22px;top:31px;bottom:0;border-left:3px solid var(--amber)"></div>
+    <div class="abs" style="right:10px;top:${one ? 167 : 125}px;width:12px;border-top:2px solid var(--amber)"></div>
+    <div class="abs" style="top:34px;left:12px;right:40px;height:16px;font-size:12px">${statusLine(st, true)}</div>
+    ${mid}
+    <div class="abs" style="top:216px;left:84px;width:156px;border-top:2px solid var(--amber)"></div>
+    <div class="abs center" style="top:220px;left:96px;width:136px;font-size:19px;line-height:26px">${glyphs(date ? date.text : "")}</div>
+    ${btn ? `<div class="abs center inv" style="top:200px;left:240px;right:36px;height:44px;line-height:48px;font-size:17px">${glyphs(btn.text)}</div>` : ""}
+    <div class="abs" style="left:34px;top:190px;font:bold 46px/1 Georgia,serif">i</div></div>`;
+}
+// The radio's popup (0x6C1 cmd 40 type 03 tags 90 / 91 / 92; IMG_9439 FM preset, IMG_9440 DAB
+// media track skip). It blanks the top of the LCD and a block on the right that ends at a thick
+// line; a tab with the note sits at the top left, and the screen underneath stays visible below
+// the tab. Status line without the band: TP x 154, REG 238 (on every band, as on the main page),
+// CDin 273. Tag 91 (DAB channel `11D`, `TP off`) is a line above the big tag 90; tag 92 has never
+// been seen and is put below it. Drawn over every screen, never over the Info popup (owner).
+function audioPopup(s) {
+  const p = s.audio_popup, st = s.status_attr || {};
+  const tp = (st["80"] ?? 0) & 1 ? ((st["80"] & 2) ? "[TP]" : "TP") : "";
+  const at = (x, t) => t ? `<span class="abs" style="left:${x}px;top:0">${t}</span>` : "";
+  const line = (top, h, size, t, left = 150) => `<div class="abs" style="left:${left}px;right:6px;top:${top}px;height:${h}px;line-height:${h}px;font-size:${size}px;white-space:nowrap;overflow:hidden">${wodInline(t)}</div>`;
+  return `<div class="abs" style="left:0;right:0;top:0;height:66px;background:var(--lcd)"></div>
+    <div class="abs" style="left:117px;right:0;top:0;height:163px;background:var(--lcd)"></div>
+    <svg class="abs" style="left:0;top:0;width:416px;height:166px" viewBox="0 0 416 166">
+      <path d="M14 65V39L25 27H118M14 65H118" fill="none" stroke="var(--amber)" stroke-width="2"/>
+      <path d="M119.5 26V160.5H414" fill="none" stroke="var(--amber)" stroke-width="5"/></svg>
+    <div class="abs" style="left:30px;top:33px;font-size:23px">${ICON.note}</div>
+    <div class="abs" style="left:0;right:0;top:27px;height:18px;font-size:13px">${at(154, tp) + at(238, "REG") + at(273, (st["02"] ?? 0) & 1 ? "CDin" : "")}</div>
+    ${line(52, 24, 18, p["17"])}${line(86, 42, 30, p["16"], 148)}${line(128, 24, 17, p["18"])}`;
+}
+function overlays(s) {
+  let out = s.radio_popup ? radioPopup(s) : "";
+  if (s.ecc_popup) {
+    const p = s.ecc_popup;
+    // same layout as the bottom bar, text hidden, so each box sits centred over its own field
+    const e = s.ecc || {};
+    const spans = ["35", "36", "37", "38"].filter(k => e[k] != null || p[k] != null).map(k =>
+      `<span>${glyphs(e[k] ?? p[k])}${p[k] != null ? `<b class="eccbox">${glyphs(p[k])}</b>` : ""}</span>`).join("");
+    out += `<div class="abs botbar pop"><div><i>${oatStr(s.oat)}</i></div><div class="ecc">${spans}</div><div><i>${clockStr(s.clock)}</i></div></div>`;
+  }
+  const pp = s.popup;
+  if (pp && pp.kind === "residual") {
+    // IMG_9431: the main page's tab row with neither tab selected, the message centred in a frame
+    // whose right edge is a thick bar (the "7" under it is unexplained)
+    out += `<div class="abs" style="inset:0;background:var(--lcd)">${tabs("none", s.radio_on)}
+      <div class="abs" style="left:0;right:22px;top:44px;bottom:0;border-top:2px solid var(--amber);border-right:5px solid var(--amber)"></div>
+      <div class="abs center" style="left:0;right:30px;top:118px;font-size:19px">Residual air conditioning on</div>
+      <div class="abs" style="right:6px;bottom:4px;font-size:14px">7</div></div>`;
+  } else if (pp) {
+    const body = pp.kind === "ice"
+      ? [`Slippery road`, `${pp.temp.toFixed(1)}°C`, ICON.ice]
+      : pp.kind === "range" ? [`Range`, `${pp.km}km`, ICON.pump] : [esc(pp.text), "", ICON.warn];
+    out += `<div class="abs popup"><div style="font-size:22px">${body[0]}</div><div style="font-size:17px">${body[1]}</div>
+      <div class="abs" style="right:16px;bottom:10px;font-size:64px">${body[2]}</div><div class="okbtn inv">OK</div></div>`;
+  }
+  if (s.audio_popup && !s.radio_popup) out += audioPopup(s);  // over everything but the Info popup
+  return out;
+}
+
+// Day design = dark text on amber (IMG_9297). "Automatic" showed the day design with the lights
+// off at night, so it is drawn as day; the real input (light switch / sensor) isn't decoded.
+function renderLCD(s, screen, extra = "") {
+  const fn = SCREENS[screen || s.screen] || SCREENS.unknown;
+  const day = ((s.cfg || {}).daynight ?? 2) < 2 ? " day" : "";
+  return `<div class="lcd${extra}${day}">${fn(s)}${screen ? "" : overlays(s)}</div>`;
+}
+
+// ---------------------------------------------------------------- side panel
+const tag = (k) => `<span class="tag ${k}">${{ ok: "confirmed", tent: "tentative", sim: "assumed" }[k]}</span>`;
+function hms(t) { if (!t) return "--:--:--"; const d = new Date(t * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+
+function renderPanel(s) {
+  const e = s.engine || {}, bc = s.bc || {}, inst = instStr(bc);
+  document.getElementById("statetab").innerHTML = [
+    ["Log time", hms(s.t)],
+    ["Screen", `${s.screen}`],
+    ["GID app (0x2B0)", s.app_raw == null ? "—" : `0x${s.app_raw.toString(16).padStart(2, "0")} ${s.app ?? "?"}`],
+    ["Radio title", esc(s.title)],
+    ["Frames", Object.entries(s.counts || {}).map(([k, v]) => `${k} ${v}`).join(", ")],
+  ].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  const b1 = bc.bc1 || {}, b2 = bc.bc2 || {};
+  const bcRow = b => `${num(b.dist)} km · Ø${b.avg_speed ?? "--"} km/h · ${b.fuel == null ? "--" : num(b.fuel)} L · Ø${b.avg_cons == null ? "--" : num(b.avg_cons)}`;
+  document.getElementById("valtab").innerHTML = [
+    ["Clock / date", s.clock ? `${clockStr(s.clock)}:${pad(s.clock.second)} ${pad(s.clock.day)}.${pad(s.clock.month)}.${s.clock.year}` : "—", "ok"],
+    ["Outside temp", oatStr(s.oat), "ok"],
+    ["Speed / RPM", `${num(e.speed, 0)} km/h · ${num(e.rpm, 0)}`, "ok"],
+    ["Coolant", `${bc.coolant ?? "--"} °C`, "ok"],
+    ["Battery", `${num(bc.voltage)} V`, "ok"],
+    ["BC 1", bcRow(b1), "ok"],
+    ["BC 2", bcRow(b2), "ok"],
+    ["Inst. consumption", `${inst[0]} ${inst[1]}`, "ok"],
+    ["Range", rangeStr(bc), bc.range_src === "estimate" ? "tent" : "ok"],
+    ["Language / units", "English · Europe-SI", "sim"],
+  ].map(r => `<tr><td>${r[0]}</td><td>${r[1]} ${tag(r[2])}</td></tr>`).join("");
+  const keys = (s.keys || []).slice(-6).map(k => `${hms(k.t)} ${k.key}${k.arg ? (k.arg > 0 ? " +" : " ") + k.arg : ""}`);
+  const ev = (s.events || []).slice(-8).map(e => `${hms(e.t)} ${e.msg}`);
+  document.getElementById("events").textContent = [...keys, "—", ...ev].join("\n");
+  document.getElementById("dpids").textContent = Object.entries(s.dpid || {}).map(([k, v]) => `${k}: ${v}`).join("\n");
+}
+
+const GALLERY = [
+  ["main", "Main page (0x2B0 = 0C) — radio text from 0x6C1, climate from 0x6C8"],
+  ["dwell", "Audio page (0x2B0 = 03) — Opera text"],
+  ["audio_menu", "Audio menu — source previews (WOD types 1/6/14)"],
+  ["radio_menu", "Radio menu — current Opera menu (last one opened in this replay)"],
+  ["bc_menu", "Board Computer menu — BC 1 values from DPIDs"],
+  ["standby", "Start-up / ignition-off clock (0x2B0 byte 2 = 1)"],
+  ["bc_reset", "Reset BC page"],
+  ["bc_timer", "Timer (stopwatch is GID-internal)"],
+  ["bc_options", "Timer options"],
+  ["settings", "GID Settings (0x2B0 = 0D)"],
+  ["climate_menu", "Climate menu (0x2B0 = 0A) — last one opened in this replay"],
+  ["set_time", "Settings › Time, Date"],
+  ["set_lang", "Settings › 13 Languages"],
+  ["set_units", "Settings › Units"],
+  ["set_contrast", "Settings › Contrast"],
+  ["set_daynight", "Settings › Day / Night"],
+  ["main_car", "Main page, car tab (GID-local; forced while the radio is off)"],
+  ...["Heater", "Dimming", "Clock", "OA Temp", "BC", "CC"].map((n, i) => ["test:" + n, `Test page ${i + 1}: ${n} — dimmed values are from the photo, not the bus`]),
+];
+
+function render() {
+  if (!S) return;
+  if (view === "live") {
+    document.getElementById("lcd").innerHTML = renderLCD(S);
+  } else {
+    document.getElementById("galleryview").innerHTML = GALLERY.map(([k, cap]) => {
+      const sel0 = { bc_menu: 1, bc_reset: 1, bc_timer: 1, bc_options: 1, settings: 1, set_time: 1, set_lang: 2, set_units: 1, set_daynight: 1 }[k];
+      let s2 = sel0 != null ? { ...S, ui: { ...S.ui, page: k, sel: sel0 } } : S;
+      if (k.startsWith("test:")) { s2 = { ...S, test: { ...S.test, name: k.slice(5) } }; k = "test"; }
+      return `<figure>${renderLCD(s2, k, " small")}<figcaption>${cap}</figcaption></figure>`;
+    }).join("") + popupsGallery();
+  }
+  renderPanel(S);
+  const info = S.info || {};
+  if (!dragging && info.t0 != null) {
+    const sk = document.getElementById("seek");
+    sk.min = info.t0; sk.max = info.t1; sk.value = S.t;
+  }
+  document.getElementById("now").textContent = hms(S.t);
+  renderLive(info);
+  document.getElementById("play").textContent = info.playing ? "Pause" : "Play";
+  for (const b of document.querySelectorAll("#speeds button")) b.classList.toggle("on", +b.dataset.v === info.speed);
+}
+
+const INFO_SAMPLE = { type: 3, id: 14, cursor: 3, items: [
+  { id: 2, flags: 1, attr: 0, text: "04.12.2026" }, { id: 3, flags: 128, attr: 0, text: "Close" },
+  { id: 18, flags: 0, attr: 0, text: "Front" }, { id: 20, flags: 0, attr: 0, text: "  87.5 \x1b[fS_bm MHz\x1b[fS_dm" },
+  { id: 21, flags: 0, attr: 0, text: "Position" }, { id: 22, flags: 0, attr: 0, text: "Traffic stations" }] };
+function popupsGallery() {
+  const mk = (p, cap) => `<figure><div class="lcd small">${SCREENS.main(S)}${overlays({ ...S, radio_popup: null, ecc_popup: null, audio_popup: null, popup: p })}</div><figcaption>${cap}</figcaption></figure>`;
+  const ecc = `<figure><div class="lcd small">${SCREENS.main(S)}${overlays({ ...S, radio_popup: null, audio_popup: null, popup: null, ecc_popup: { 35: (S.ecc || {})["35"] || "22°" } })}</div><figcaption>Climate popup (0x6C8 field 0xA3), shown for 3 s</figcaption></figure>`;
+  const info = `<figure><div class="lcd small">${SCREENS.main(S)}${overlays({ ...S, popup: null, ecc_popup: null, audio_popup: null, radio_popup: S.radio_popup || INFO_SAMPLE })}</div><figcaption>Radio Info popup (0x6C1 cmd 14, IMG_9435)${S.radio_popup ? "" : " — sample items from live 21:44"}</figcaption></figure>`;
+  return info + ecc + mk({ kind: "ice", temp: 2.5 }, "Ice warning — simulated (OAT ≤ 3 °C)") +
+    mk({ kind: "range", km: 33 }, "Range warning — simulated (< 50 km)") +
+    mk({ kind: "cc", text: "Brakelight" }, "Check-control — simulated (text from firmware)") +
+    mk({ kind: "residual" }, "Residual air conditioning on — simulated from IMG_9431 (car off; never captured)") +
+    [[{ 16: "\u2780 DEEJAY" }, "Radio popup, FM preset 1 (0x6C1 type 03 tag 90, IMG_9439)"],
+     [{ 16: "fly with me", 17: "11D" }, "Radio popup, DAB media track skip (tags 90 / 91, IMG_9440)"]].map(([p, cap]) =>
+      `<figure><div class="lcd small">${SCREENS.main({ ...S, main_tab: "car" })}${overlays({ ...S, radio_popup: null, ecc_popup: null, popup: null, audio_popup: p })}</div><figcaption>${cap}</figcaption></figure>`).join("");
+}
+
+function renderLive(info) {
+  const live = info.mode === "live";
+  for (const el of document.querySelectorAll(".replayonly")) el.classList.toggle("hidden", live);
+  document.getElementById("livebar").classList.toggle("hidden", !live);
+  if (!live) return;
+  const pill = document.getElementById("livepill");
+  const down = info.status === "no OP-COM" || info.status === "connecting";
+  pill.className = "pill " + (down ? "down" : info.status === "receiving" ? "receiving" : "quiet");
+  pill.textContent = `LIVE · ${info.status} · ${info.frames} frames`;
+  pill.title = `${info.port}${info.iface ? " · " + info.iface : ""}\nlogging to ${info.path}`;
+  document.getElementById("dabbtn").disabled = down || info.dab_pending;
+  document.getElementById("pollbtn").classList.toggle("on", !!info.poll);
+  document.getElementById("testbtn").classList.toggle("on", !!(S && S.test && S.test.enabled));
+  document.getElementById("livemsg").textContent = down ? (info.error ? `${info.error} — retrying` : "") :
+    info.dab_pending ? "sending DAB unlock…" : info.dab ? `DAB: ${info.dab}` : "";
+}
+
+// ---------------------------------------------------------------- wiring
+function control(action, value) {
+  return fetch("/api/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, value }) });
+}
+let marksFor = null;
+function drawMarks() {
+  const info = (S && S.info) || {};
+  if (!info.marks || marksFor === info.path) return;
+  marksFor = info.path;
+  const span = info.t1 - info.t0 || 1;
+  document.getElementById("marks").innerHTML = info.marks.map(([t, txt]) =>
+    `<span style="left:${((t - info.t0) / span) * 100}%" title="${hms(t)} ${esc(txt)}" data-t="${t}"></span>`).join("");
+}
+document.getElementById("marks").addEventListener("click", e => { if (e.target.dataset.t) control("seek", +e.target.dataset.t - 2); });
+const sk = document.getElementById("seek");
+sk.addEventListener("input", () => { dragging = true; document.getElementById("now").textContent = hms(+sk.value); });
+sk.addEventListener("change", () => { control("seek", +sk.value).then(() => dragging = false); });
+document.getElementById("dabbtn").onclick = () => control("dab");
+document.getElementById("markbtn").onclick = () => { const t = prompt("Mark text", "mark"); if (t !== null) control("mark", t); };
+document.getElementById("testbtn").onclick = () => control("testmode", !(S.test || {}).enabled);
+document.getElementById("pollbtn").onclick = () => control("poll", !(S.info || {}).poll);
+document.getElementById("play").onclick = () => control((S.info || {}).playing ? "pause" : "play");
+document.getElementById("speeds").innerHTML = [1, 4, 16, 64].map(v => `<button data-v="${v}">${v}×</button>`).join(" ");
+document.getElementById("speeds").onclick = e => e.target.dataset.v && control("speed", +e.target.dataset.v);
+for (const b of document.querySelectorAll("[data-inject]")) b.onclick = () => control("inject", b.dataset.inject);
+const CC = ["Brakelight", "Rear lamp", "Fog lamp", "High beam", "Check reversing lamp", "Oil level", "Coolant level", "Brake Pad", "Tyre pressure", "Trunk"];
+document.getElementById("ccsel").innerHTML = CC.map(c => `<option>${c}</option>`).join("");
+document.getElementById("ccbtn").onclick = () => control("inject", "cc:" + document.getElementById("ccsel").value);
+for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => {
+  view = b.dataset.view;
+  for (const x of document.querySelectorAll("[data-view]")) x.classList.toggle("on", x === b);
+  document.getElementById("liveview").classList.toggle("hidden", view !== "live");
+  document.getElementById("galleryview").classList.toggle("hidden", view !== "gallery");
+  render();
+};
+fetch("/api/logs").then(r => r.json()).then(list => {
+  const sel = document.getElementById("logs");
+  sel.innerHTML = list.map(p => `<option>${esc(p)}</option>`).join("");
+  sel.onchange = () => { marksFor = null; control("load", sel.value); };
+  const set = () => { if (S && S.info && S.info.path) sel.value = S.info.path; else setTimeout(set, 200); };
+  set();
+});
+const Q = new URLSearchParams(location.search);
+if (Q.get("view")) document.querySelector(`[data-view="${Q.get("view")}"]`).click();
+if (Q.has("once")) {  // single render (screenshots / embedding)
+  fetch("/api/state").then(r => r.json()).then(st => {
+    S = st;
+    if (Q.has("lcd")) {  // just the LCD, for side-by-side checks against photos
+      document.body.innerHTML = `<div id="lcd" style="padding:8px">${renderLCD(S)}</div>`;
+      return;
+    }
+    drawMarks(); render();
+  });
+} else {
+  const es = new EventSource("/api/stream");
+  es.onmessage = ev => { S = JSON.parse(ev.data); drawMarks(); render(); };
+  es.onerror = () => {  // server stopped (Ctrl+C) or restarting; EventSource retries by itself
+    const pill = document.getElementById("livepill");
+    if (S && S.info && S.info.mode === "live") { pill.className = "pill down"; pill.textContent = "LIVE · emulator not running"; }
+  };
+}
+</script>
+</body>
+</html>

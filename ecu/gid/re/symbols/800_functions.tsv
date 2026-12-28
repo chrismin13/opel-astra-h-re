@@ -1,0 +1,1721 @@
+# Area functions, 0x6E800-0xA4720 of 8.0.0: board computer, check control, main screen, settings, keys. See notes/08*.md
+kind	addr	name	comment	confidence
+func	06e850	FuRuCom_ResetBuffer	Empties a display buffer handle: length 0, max 4096, owner 0x18 (free)	high
+func	06e8ca	FuRuCom_LogOutOfBuffers	Logs the owner and allocation time of all 11 buffers when none is free	high
+func	06e996	FuRuCom_GetBuffer	(size <= 0x1000) free buffer from the pool, stamps owner 0x18 and time; 0 when none	high
+func	06ea0e	FuRuCom_ReleaseBuffer	Marks a buffer free, decrements the use counter	high
+func	06ea54	FuRuCom_CopyToBuffer	Copies (source, length) into a buffer handle and sets its length	high
+func	06ea8c	FuRuCom_AllocBuffer	First free one of 11 buffers of 4096 bytes; keeps a high score	high
+func	06eb82	FuRuCom_CheckActiveFus	Posts FURUCOM_ACTIVE_FUS_MASK (0x73) when the mask of present function units changes	high
+func	06ebba	FuRuCom_GetActiveFusMask	Own units OR units reported by EHU (node 1), ECC (node 7 / 8); a node only counts while its bit 1 in D1044DFC/E04/E0C (alive) is set	high
+func	06ec72	FuRuCom_GetNodeFusMask	Units mask of node 0x41 (EHU), 0x46 (own), 0x47, 0x48	high
+func	06ecc2	FuRuCom_OnNodeFrame	CAN callback of the 0x691/0x697/0x698 style node frames: sets the unit bit of the sender (frame[0] & 0xF, frame[1] & 0xF), posts DAH_DISP_PRIO_REQ (0x32)	high
+func	06ed96	FuRuCom_OnWodReceived	ISO-TP receive callback for display texts, posts FURUCOM_TP_WOD_IND (0x7C)	high
+func	06edd0	FuRuCom_OnWodTxDummy	Empty transport callback	high
+func	06edd2	FuRuCom_OnDispRespSent	Posts FURUCOM_DISP_RESP_CONF (0x7D)	high
+func	06edec	FuRuCom_OnFudeReceived	ISO-TP receive callback for function-unit data exchange, posts FURUCOM_FUDE_IND (0x7E)	high
+func	06ee26	FuRuCom_OnFudeTxDummy	Empty transport callback	high
+func	06ee28	FuRuCom_OnFudeSentNode1	Posts FUDE_NODE1_CONF (0x7F): data exchange to the radio was sent	high
+func	06ee42	FuRuCom_OnFudeSentNode7	Posts FUDE_NODE7_CONF (0x80)	high
+func	06ee5c	FuRuCom_OnFudeSentNode8	Posts FUDE_NODE8_CONF (0x81)	high
+func	06ee76	FuRuCom_ForwardPrioRequest	Forwards a display request of a local unit as DAH_DISP_PRIO_REQ (0x32, 8 bytes)	high
+func	06ee96	FuRuCom_ForwardWod	Hands a filled buffer to the display host (DAH_WOD_IND 0x31); releases it on failure	high
+func	06eefc	FuRuCom_SendDisplayResponse	Routes a 7-byte display response: local units by message 0x5C (Main), 0x53 (BC), 0x5B (CC), 0x54 (Settings), others into the 32-entry transmit queue of their node	high
+func	06f0d0	FuRuCom_SendDisplayPrioState	Copies the display priority state into the transmit frame (TX object 0xE) and posts DISPLAY_PRIO_STATE (0x70) locally	high
+func	06f190	FuRuCom_SendTestModeState	Sets bit 1 of the HMI settings frame (TX object 0xB) to the test-mode state and posts 0x71	high
+func	06f1d8	FuRuCom_RequestBuffer	Allocates a buffer for a unit and answers with BUFFER_RESPONSE (0x4B Main, 0x42 BC, 0x43 Settings)	high
+func	06f2a6	FuRuCom_OnTpWod	A received display text: copy into a buffer, post DAH_WOD_IND, free the transport buffer	high
+func	06f346	FuRuCom_IsFuInMask	Bit test: unit id < 16 in mask	high
+func	06f384	FuRuCom_IsFuActive	True when a function unit id is present now	high
+func	06f3ae	FuRuCom_SendQueuedResponse	Sends queue entry n (7 bytes) to node 1, 7 or 8	high
+func	06f47a	FuRuCom_QueueHead	Read index of the response queue, 0x20 when empty	high
+func	06f4a6	FuRuCom_CheckQueueTimeout	Drops the oldest queued response after 250 ms without confirmation	high
+func	06f4f8	FuRuCom_QueueAdvance	Read index + 1 modulo 32	high
+func	06f53e	FuRuCom_IsQueueFull	Queue full test	high
+func	06f578	FuRuCom_IsQueueEmpty	Queue empty test	high
+func	06f598	FuRuCom_QueueResponse	Adds a 7-byte display response with node id and time	high
+func	06f668	FuRuCom_InitQueue	Clears the 32-entry response queue	high
+func	06f710	FuRuCom_Init	Resets the 11 buffers and the response queue	high
+func	06f75e	FuRuCom_SendFude	Sends a data exchange buffer: local units by message 0x6D (Main), 0x64 (BC), 0x65 (Settings), others over ISO-TP to node 1 / 7 / 8; two buffers per node, busy ones are stolen after 5 s	high
+func	06f99e	FuRuCom_SendFudeSingle	Same for a 6-byte single data exchange	high
+func	06fb9a	FuRuCom_OnFudeReceivedMsg	Received data exchange: request types 0x90-0x95 go to the key handler (0x72), others to Main, BC or Settings; type 0x80 to an unknown unit is answered with a refusal (0x81)	high
+func	06fd3a	FuRuCom_FudeSentNode1	Frees the sent buffer of node 1 and sends the waiting one	high
+func	06fe76	FuRuCom_FudeSentNode7	Same for node 7	high
+func	06ffb2	FuRuCom_FudeSentNode8	Same for node 8	high
+func	07010e	FuRuCom_NextFudeSlot	Toggles between the two transmit slots of a node	high
+func	0701b0	CBcTextItem_dtor	Destructor	high
+func	0701d2	CBcTextItem_V2_Empty	Empty, method 2 of the class	high
+func	0701d4	CAverageSpeed_V7_Return0	Returns 0, method 7 of the class	high
+func	0701da	CAverageSpeed_V8_Empty	Empty, method 8 of the class	high
+func	0701dc	CAverageSpeed_SetErrorDisplayable	Setter of word +0x5C	high
+func	0701e2	CBcValueItem_dtor	Destructor	high
+func	070204	CBcValueItem_V2_Empty	Empty, method 2 of the class	high
+func	070206	CBcValueItem_V5_Return0	Returns 0, method 5 of the class	high
+func	07020c	CBcValueItem_V6_Return0	Returns 0, method 6 of the class	high
+func	070212	CAverageSpeed_dtor	Destructor	high
+func	070234	CAverageSpeed_V15_Return1	Returns 1, method 15 of the class	high
+func	07023a	CAverageSpeed_ctor	(BC number, period 500 ms) average speed function, method table D30FC	high
+func	07033e	CAverageSpeed_StartAccumulate	Restarts the distance counter, then recalculates	high
+func	070380	CAverageSpeed_RestartCalculation	Marks the counters to be restarted after a signal loss	high
+func	0703b4	CAverageSpeed_CalculateFunctionValue	Prints the average speed as %d	high
+func	0703e4	CAverageSpeed_Calc	km/h = distance[m] * 36 / time[0.1 s]; mph = distance * 36000 / time / 1609 / 1000 ..., rounded, max 512; 0 when time is 0; inferred: read in the code, not tried in the emulator	med
+func	0704e8	CAverageSpeed_Reset	Clears distance and time, state RESET, hides the value (---) for 2950 ms	high
+func	07056e	CAverageSpeed_GetRtcAddresses	Clock-RAM and enable-bit record of BC1 / BC2 (table D31A4)	high
+func	070582	CAverageSpeed_DpidRequest	DPID 0E b2 / b4 = average speed of BC1 / BC2, 0 when not valid	high
+func	070670	CAverageSpeed_CalculateFunction	Every 500 ms while speed is valid and ignition is on: distance += rolling counter / 100, time += 0.1 s; both are halved when one would overflow	high
+func	0707fa	CAverageSpeed_ReadSnapshotValues	Loads distance and time from clock RAM	high
+func	070882	CAverageSpeed_WriteSnapshotValues	Stores distance and time in clock RAM	high
+func	07090a	CAverageSpeed_GetInputSignalsOk	Distance rolling counter is valid	high
+func	070928	CBcFunction_dtor	Destructor	high
+func	07094a	CBcFunction_V7_Return0	Returns 0, method 7 of the class	high
+func	070950	CBcFunction_V8_Empty	Empty, method 8 of the class	high
+func	070952	CBcFunction_V9_Empty	Empty, method 9 of the class	high
+func	070954	CBcFunction_V10_Empty	Empty, method 10 of the class	high
+func	070956	CBcFunction_V11_Return0	Returns 0, method 11 of the class	high
+func	07095c	CBcFunction_SetErrorDisplayable	Setter of word +0x5C	high
+func	070962	CBcFunction_Init	State ENABLED, reads the snapshot, next execution time	high
+func	0709e8	CBcFunction_IsInError	State is 4 or 5 (input signal lost for more than 7.5 s)	high
+func	070a0a	CBcFunction_UpdateErrorDisplayable	Error text (F) is only shown 7.5 s after ignition on: 0 hidden, 1 waiting, 2 allowed; back to 0 at ignition on if the function is no longer in error	high
+func	070ac0	CBcFunction_Execute	The state machine of every board computer value (see notes 08a)	high
+func	070e28	CBcFunction_GetIgnition	0 = ignition on, 1 = off, 2 = power mode not received; inferred: read in the code, not tried in the emulator	med
+func	070eca	CBcFunction_IsSpeedOk	Vehicle speed signal valid; inferred: read in the code, not tried in the emulator	med
+func	070ef2	CBcFunction_GetUnits	Unit setting from the settings database	high
+func	070f0e	round_to_digits	(value / divisor) * 10^n, rounded half up	high
+func	070fee	CBcFunction_GetValue	Text pointer and status: 0 show, 1 defect/not programmed, 2 F, 3 disabled	high
+func	071096	CBcFunction_GetTextLength	Length of the value text	high
+func	0710b6	CBcFunction_IsBcEnabled	Board computer enabled in the EEPROM	high
+func	0710d4	CBcFunction_SetState	Sets the state, logs the change	high
+func	071126	CBcFunction_Log	(level 0 error, 1 warning, 2 verbose, text) with time and function id	high
+func	071242	CBcFunction_IsResetTimeOver	The hold time after a reset is over	high
+func	07125c	CBcFunction_IsValueFrozen	State 3, 4 or 5	high
+func	071282	CBoardComputer_Init	Initialises the (up to 7) functions of one trip computer	high
+func	0712e4	CBoardComputer_GetValue	Value text of function 0 avg speed, 1 distance, 2 fuel used, 3 avg consumption	high
+func	0713f6	CBoardComputer_GetFunction	Object of function 0-3	high
+func	071430	CBoardComputer_DpidRequest	Collects DPID 0C-10 from the functions	high
+func	0715e4	CBoardComputer_Execute	Executes every function	high
+func	07165c	CBoardComputer_StoreConsumption	Stores fuel used at ignition off	high
+func	071674	CRollingCounter_Init	Start value of a counter that is received on CAN	high
+func	071712	CRollingCounter_Get	Accumulated count and its validity	high
+func	071728	CRollingCounter_Delta	Difference with wrap at the modulus; 0 when larger than the plausible limit	high
+func	07175a	CRollingCounter_OnFrame	New counter frame: adds the difference; the reset flag of the sender has to vanish within 3 frames, otherwise the count starts at 0	high
+func	07191e	DistanceCounter_get	Singleton: distance rolling counter (LS-CAN)	high
+func	07195a	DistanceCounter_nop	Empty	high
+func	07195c	DistanceCounter_ReadValue	Reads the counter signal and its validity	high
+func	07198a	DistanceCounter_ReadReset	Reads the reset flag of the distance counter	high
+func	0719b8	FuelCounter_get	Singleton: injected fuel rolling counter	high
+func	0719f4	FuelCounter_nop	Empty	high
+func	0719f6	FuelCounter_ReadValue	Reads the fuel counter signal	high
+func	071a24	FuelCounter_ReadReset	Reads the reset flag of the fuel counter	high
+func	071a48	ParkHeaterCounter_get	Singleton: park heater fuel counter	high
+func	071a84	ParkHeaterCounter_nop	Empty	high
+func	071a86	ParkHeaterCounter_ReadValue	Always 0: no park heater counter in this version	high
+func	071a92	ParkHeaterCounter_ReadReset	Always 0	high
+func	071a9e	CBcMenuItemBase_dtor	Destructor	high
+func	071ac0	CBcTitleItem_V2_Return0	Returns 0, method 2 of the class	high
+func	071ac6	CBcTitleItem_V5_Return0	Returns 0, method 5 of the class	high
+func	071acc	CBcTitleItem_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	071ad8	Obj_71ad8_dtor	Destructor	high
+func	071afa	Obj_71afa_dtor	Destructor	high
+func	071b1c	CBcTitleItem_dtor	Destructor	high
+func	071b3e	CBcTitleItem_V1_Return0	Returns 0, method 1 of the class	high
+func	071b44	CFu_ctor	Base of every function unit: local id, log module, pending data exchange	high
+func	071c02	FuBC_V1_Empty	Empty, method 1 of the class	high
+func	071c04	FuBC_V4_Empty	Empty, method 4 of the class	high
+func	071c06	FuBC_V11_Empty	Empty, method 11 of the class	high
+func	071c08	FuBC_V13_Empty	Empty, method 13 of the class	high
+func	071c0a	FuBC_V14_Empty	Empty, method 14 of the class	high
+func	071c0c	CBcPopupItemBase_dtor	Destructor	high
+func	071c2e	CBcPopupItemBase_V2_Empty	Empty, method 2 of the class	high
+func	071c30	Obj_71c30_dtor	Destructor	high
+func	071c52	CBcPopupIcon_dtor	Destructor	high
+func	071c74	CBcPopupIcon_V2_Empty	Empty, method 2 of the class	high
+func	071c76	CBcPopupIcon_V5_Return0	Returns 0, method 5 of the class	high
+func	071c7c	CBcPopupIcon_V6_Return0	Returns 0, method 6 of the class	high
+func	071c82	CDistanceInput_ctor	Distance counter reader; inferred: read in the code, not tried in the emulator	med
+func	071cec	Obj_71cec_dtor	Destructor	high
+func	071d0e	CBoardComputer_ctor	One trip computer: average speed, distance, fuel used, average consumption	high
+func	072120	IC_ctor	Instantaneous consumption	high
+func	072358	CBcTimer_ctor	The three timers	high
+func	0723da	CBcPopupText_dtor	Destructor	high
+func	07240a	CTestPageCC_ctor	Test page 5 (check control)	high
+func	072464	Obj_72464_dtor	Destructor	high
+func	072486	FuBC_ctor	Board computer function unit with BC1, BC2, instantaneous consumption, outside temperature, range, timers, menus and test pages	high
+func	072eb8	FuBC_dtor	Destructor	high
+func	0732d2	FuBC_get	Singleton at 0x102A2EC	high
+func	073312	FuBC_on_message	Message handler: 100 ms alarm calculates everything, every 10th time the open screen is refreshed; 0x7B test mode, 0xFD/0xFE/0xFF ice warning, 0x106-0x108 range warning, 0x10D tyre pressure, 0x111-0x113 rolling counters	high
+func	073864	FuBC_Subscribe	Subscribes FuBC to its 25 messages	high
+func	073964	FuBC_TaskStart	Creates and starts FuBC	high
+func	073980	FuBC_init	Initialises all functions, the text items and starts the 100 ms alarm	high
+func	073ce2	FuBC_OnSettingsChanged	SETTINGS_CHANGED (0x9E): all texts and units again; the test mode text is printed by 73FAE	high
+func	073d0a	FuBC_OnMainDisplayState	Gets or loses the main display: opens the BC menu, or in test mode the last test page	high
+func	073df6	FuBC_OnPopupDisplayState	Gets the popup area: priority 0x96 = ice warning, 0x91 = range warning	high
+func	073e86	FuBC_ShowScreen	Builds and sends a screen if FuBC owns the display	high
+func	073f46	FuBC_ShowPopup	Builds and sends a popup if FuBC owns the popup area	high
+func	073fa0	FuBC_LeaveTestPages	Clears the BC-screen-shown flag so that the next BC press starts at the same page	high
+func	073fae	FuBC_on_bc_button	Test mode: first press shows the current page, further presses step 0-6 (menu, heater, dimming, clock, OA temp, BC, CC)	high
+func	07412e	FuBC_OnKey	Key 0x01 (BC): asks for the display, or back to the first menu line; key 0xE0 (steering wheel / main): back to the main page; inferred: read in the code, not tried in the emulator	med
+func	07422c	FuBC_OnPopupLost	Popup gone; tyre pressure list is updated again after 500 ms; inferred: read in the code, not tried in the emulator	med
+func	07426c	FuBC_OnDataExchange	0x80 = open BC (from the main page), 0xA4 / 0xA5 = answers of the navigation to the fuel station search	high
+func	074508	FuBC_OnPreSendDataExchange	Fills the 2-3 data bytes of the requests 0x80, 0x81, 0xA0-0xA3	high
+func	0746ac	FuBC_OnDataExchangeSent	After the answer 0x81 the display is requested with priority 200	high
+func	0746f0	FuBC_OnDataExchangeFailed	Navigation did not answer: show the plain range popup (0x91)	high
+func	07472a	FuBC_request_main_page	Data exchange 0x80 to FuMain: go back to the main page	high
+func	074776	FuBC_IsBcAllowed	BC can be opened when trip computers, tyre pressure or timer exist in the configuration; inferred: read in the code, not tried in the emulator	med
+func	0747ba	FuBC_GetValue	Value text of BC n, function m	high
+func	07482c	FuBC_GetFunction	Function object of BC1 / BC2	high
+func	074876	FuBC_GetInstConsumption	Pointer to instantaneous consumption	high
+func	07487e	FuBC_GetOutsideTemperature	Pointer to outside temperature	high
+func	074886	FuBC_GetRange	Pointer to range	high
+func	07488e	FuBC_GetUnits	Unit setting	high
+func	0748aa	FuBC_IsBcEnabled	EEPROM enable bit of the whole board computer (record D3A80)	high
+func	074906	dpid_0B	EEPROM 0x14/0x15 in b5/b6, rest from the outside temperature object	high
+func	07499c	dpid_0C	Rolling counters	high
+func	0749d2	dpid_0D	Distances of BC1 / BC2	high
+func	074a20	dpid_0E	Speed and average speeds	high
+func	074ac2	dpid_0F	Fuel used of BC1 / BC2	high
+func	074b10	dpid_10	Consumption values	high
+func	074b8e	dpid_11	Tank content	high
+func	074be0	dpid_12	Range	high
+func	074c32	FuBC_execute	Every 100 ms: BC1, BC2, timers, instantaneous consumption, range, outside temperature, then the open screen; at ignition off the fuel used is stored and the EEPROM flushed	high
+func	074eea	FuBC_update_screen	Once per second: sends all data items of the main page (inst. consumption, range, fuel used, temperature) as window data	high
+func	075272	FuBC_OnTyrePressure	Passes tyre pressures to the tyre page	high
+func	07528e	CTripDistance_V7_Return0	Returns 0, method 7 of the class	high
+func	075294	CTripDistance_V8_Empty	Empty, method 8 of the class	high
+func	075296	CTripDistance_SetErrorDisplayable	Setter of word +0x5C	high
+func	07529c	CTripDistance_dtor	Destructor	high
+func	0752be	CTripDistance_V15_Return0	Returns 0, method 15 of the class	high
+func	0752c4	CTripDistance_StartAccumulate	Prints distance %d.%d (0.1 km)	high
+func	07530c	CTripDistance_RestartCalculation	Restarts the counter after a signal loss	high
+func	075340	CTripDistance_CalculateFunction	Every 500 ms while ignition is on: adds the distance counter (0.1 m resolution kept), prints, stores	high
+func	07541e	CTripDistance_ReadSnapshotValues	Loads from clock RAM	high
+func	0754a6	CTripDistance_WriteSnapshotValues	Stores in clock RAM	high
+func	07552e	CTripDistance_InTenths	Distance in 0.1 km, or 0.1 miles (divided by 1609)	high
+func	0755a4	CTripDistance_GetRtcAddresses	Record of BC1 / BC2 (table D3BCC)	high
+func	0755b8	CTripDistance_Reset	Sets 0 and shows 0.0 at once	high
+func	075636	CTripDistance_LimitRollover	Restarts at 0 above 9999.9 km or miles	high
+func	075688	CTripDistance_DpidRequest	DPID 0D: distance, 0.1 km	high
+func	0757d8	CTripDistance_GetInputSignalsOk	Distance counter valid	high
+func	0757f6	CConsumptionBase_V7_Return0	Returns 0, method 7 of the class	high
+func	0757fc	CConsumptionBase_V8_Empty	Empty, method 8 of the class	high
+func	0757fe	CConsumptionBase_V9_Empty	Empty, method 9 of the class	high
+func	075800	CConsumptionBase_V10_Empty	Empty, method 10 of the class	high
+func	075802	CConsumptionBase_V11_Return0	Returns 0, method 11 of the class	high
+func	075808	CConsumptionBase_SetErrorDisplayable	Setter of word +0x5C	high
+func	07580e	CParkHeaterCounter_dtor	Destructor	high
+func	075830	CConsumptionBase_dtor	Destructor	high
+func	075852	CConsumptionBase_StartAccumulate	Restarts fuel and distance counters and recalculates	high
+func	0758bc	CConsumptionBase_RestartCalculation	Restarts the counters after a signal loss	high
+func	0758f6	CConsumptionBase_GetInputSignalsOk	Fuel counter valid and park heater counter valid (or not fitted)	high
+func	075942	CConsumptionBase_GetFuel	Injected fuel since the last call: engine (0), park heater (1) or both (2); scale x10, x1 or /10	high
+func	0759e6	CParkHeaterCounter_Restart	Starts the park heater counter	high
+func	075a02	CParkHeaterCounter_DpidRequest	DPID 0C part	high
+func	075a26	CParkHeaterCounter_GetDelta	Park heater fuel since the last call, 0 when not fitted	high
+func	075ac0	CParkHeaterCounter_IsOk	Valid, or no fuel-burning park heater in the configuration	high
+func	075af4	CParkHeaterCounter_IsFitted	EEPROM 0x14 bit 6 (0x40): fuel-burning auxiliary heater fitted	high
+func	075b2c	IC_V8_Empty	Empty, method 8 of the class	high
+func	075b2e	IC_V9_Empty	Empty, method 9 of the class	high
+func	075b30	IC_V10_Empty	Empty, method 10 of the class	high
+func	075b32	IC_SetErrorDisplayable	Setter of word +0x5C	high
+func	075b38	IC_dtor	Destructor	high
+func	075b5a	IC_V19_Empty	Empty, method 19 of the class	high
+func	075b5c	IC_V20_Empty	Empty, method 20 of the class	high
+func	075b5e	IC_V15_Return4	Returns 4, method 15 of the class	high
+func	075b64	IC_V4_Empty	Empty, method 4 of the class	high
+func	075b66	IC_GetUnitText	L/100km (or mpg, km/l) while driving, l/h (gal/h) below 10-13 km/h	high
+func	075bae	IC_RestartCalculation	Fills the four samples with 0; inferred: read in the code, not tried in the emulator	med
+func	075c24	IC_CalculateFunctionValue	Four samples of 500 ms: l/h standing, l/100 km driving, tenths	high
+func	075e0a	IC_GetDistAvgConsumption	Same four samples as l/km for the range	high
+func	075e9a	IC_GetInjectionRate	Sum of the last 4 fuel samples x 5 = 10 uL per 10 s; shown as Inj-RC on the test page	high
+func	075ec8	IC_GetConfigData	Table D4148	high
+func	075ef2	IC_DpidRequest	DPID 0E and 10	high
+func	0760b2	IC_PrintValueString	Value with one decimal, --.- or F	high
+func	076190	IC_GetFuelDelta	Fuel since the last call x10	high
+func	0761bc	IC_StartAccumulate	Shows 0.0 with the unit of the present mode	high
+func	0761e8	IC_CalculateFunction	One step per 500 ms	high
+func	076272	IC_Store	Puts a sample in the ring, or in all four places	high
+func	07638a	IC_SetMyState	Driving from 13.001 km/h, standing below 10 km/h	high
+func	07643a	IC_IsDieselParticleActiveOrNot	0x130 byte 0 bit 7	high
+func	0764b4	IC_GetInputSignalsOk	Fuel counter and engine state valid	high
+func	076576	IC_LimitValue	Min/max of the displayed value: 39.8 l/100km or 999.9; fuel cut-off or invalid speed gives 0 (l/100km, l/h) or 999.9 (km/l, mpg)	high
+func	0766c4	IC_SelectUnitText	Text 9 (per hour) or 7 (per distance) of the unit table	high
+func	076706	OAT_V7_Return0	Returns 0, method 7 of the class	high
+func	07670c	OAT_V8_Empty	Empty, method 8 of the class	high
+func	07670e	OAT_V11_Return0	Returns 0, method 11 of the class	high
+func	076714	OAT_dtor	Destructor	high
+func	076736	OAT_V15_Return4	Returns 4, method 15 of the class	high
+func	07673c	OAT_V4_Empty	Empty, method 4 of the class	high
+func	07673e	OAT_StartAccumulate	Start-up: warm start uses the stored temperature when clock was running and the checksum is right, otherwise shows --.- and takes the first sensor value	high
+func	076880	OAT_HandleSetSnoozeResponse	Stores the alarm id of the wake-up timer (user code F)	high
+func	0768e0	COutsideAirTemperature_HandleTimerNotification	15-minute wake-up while parked	high
+func	0769a8	OAT_SetIceAcknowledged	Ice warning acknowledged by the driver	high
+func	0769ba	COutsideAirTemperature_MSG_CD_DELETE_TIMER	Deletes the wake-up timer	high
+func	076a58	OAT_SetVnClimate	Climate network state, one of two conditions for passive cooling-down calculation	high
+func	076a9e	OAT_Execute	Own state machine of the outside temperature: input lost 7.5 s with sensor fault, or 7.5 + 22.5 s without any frame, shows F or --.-	high
+func	076e74	OAT_RestartCalculation	Start of the filter	high
+func	076ee4	OAT_CalculateFunctionValue	First-order filter with different rise and fall times	high
+func	077152	OAT_DpidRequest	DPID 0B b0-3 raw / displayed temperature, b4 coolant + 40; DPID 0E b6 ice warning flags	high
+func	077308	OAT_PrintValueString	Status 0 prints the value, 1 --.-, 2 F, 3 empty	high
+func	0773ec	OAT_FormatTemperature	Subtracts the EEPROM offset (0.5 C steps), limits, rounds to 0.5 C, prints as %2d.%01d + degree sign	high
+func	077528	OAT_UpdateEngineTempState	Engine warm at coolant >= 73 C, cold again below 71 C (ignition on only)	high
+func	077586	OAT_CalculateFunction	Calls the print function	high
+func	0775e4	OAT_ReadSnapshotValues	Clock RAM: temperature, passive counter, engine state, invalid flag, alarm id, checksum	high
+func	077714	OAT_WriteSnapshotValues	Stores the same, every second	high
+func	077894	OAT_GetInputSignalsOk	Outside temperature signal valid	high
+func	0778e6	OAT_GetInputSignalsAvailable	Outside temperature frame received at all	high
+func	077938	OAT_PublishTemperature	(0.5 C, valid) sends the displayed temperature to the MS-CAN frames 0x682 / 0x683; inferred: read in the code, not tried in the emulator	med
+func	077960	OAT_GetTimeConstant	EEPROM byte to seconds: bits 0-5 x 1, 4, 32 or 256 by bits 6-7	high
+func	0779f8	OAT_Filter	First order filter y += (x - y)(1 - exp(-dt/T)); T by driving state; falling temperature 8 s	high
+func	077bde	OAT_UpdateIceWarning	Ice warning: on at <= 3.0 C when armed, off and armed at >= 5.0 C or ignition off, off and disarmed at <= -5.0 C	high
+func	077cda	OAT_IsPassiveCalcAllowed	Number of wake-ups below the EEPROM limit (0xFF = no limit)	high
+func	077d3a	COutsideAirTemperature_SetSnoozeAlarm	Asks the clock for a 15-minute wake-up while parked	high
+func	077dba	OAT_LimitValue	Limits to -40.0 ... 70.0 C	high
+func	077e1a	OAT_SetText	Copies a fixed text into the value	high
+func	077e4a	OAT_Checksum	Sum of the stored values + 500	high
+func	077e84	OAT_SetErrorDisplayable	Error text is always allowed	high
+func	077e8c	CIceWarningStringItem_dtor	Destructor	high
+func	077eae	CIceWarningTextItem_V2_Return0	Returns 0, method 2 of the class	high
+func	077eb4	CIceWarningTextItem_V5_Return0	Returns 0, method 5 of the class	high
+func	077eba	CIceWarningTextItem_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	077ec6	CIceWarningTextItem_dtor	Destructor	high
+func	077ee8	CIceWarningTextItem_V1_Return0	Returns 0, method 1 of the class	high
+func	077eee	CIceWarningPopup_V7_Empty	Empty, method 7 of the class	high
+func	077ef0	CIceWarningPopup_dtor	Destructor	high
+func	077f20	CIceWarningPopup_V3_Return0	Returns 0, method 3 of the class	high
+func	077f26	CIceWarningPopup_ctor	Popup template 5: icon, warning text, temperature	high
+func	07818a	CIceWarningPopup_BuildUpdate	Refreshes text and temperature; repeats the attention tone item every 2000 ms; inferred: read in the code, not tried in the emulator	med
+func	07826e	CIceWarningPopup_OnItemSelected	OK closes the popup and posts ICEWARNING_DEACTIVE_BY_USER	high
+func	0782e4	CAbsConsumption_V7_Return0	Returns 0, method 7 of the class	high
+func	0782ea	CAbsConsumption_V8_Empty	Empty, method 8 of the class	high
+func	0782ec	CAbsConsumption_SetErrorDisplayable	Setter of word +0x5C	high
+func	0782f2	CAbsConsumption_dtor	Destructor	high
+func	078314	CAbsConsumption_ReadSnapshotValues	Calls the clock-RAM read	high
+func	078342	CAbsConsumption_WriteSnapshotValues	Calls the clock-RAM write	high
+func	078370	CAbsConsumption_V15_Return0	Returns 0, method 15 of the class	high
+func	078376	CAbsConsumption_RestartCalculation	Restarts the counters	high
+func	07838c	CAbsConsumption_InTenths	Fuel used in 0.1 l or 0.1 gallons (factor 0.26 US, 0.22 UK); above 9999.9 it restarts at 0	high
+func	078404	CAbsConsumption_Clear	Counter and overflow count to 0	high
+func	07840e	CAbsConsumption_Reset	Shows 0.0 at once and stores it	high
+func	078486	CAbsConsumption_GetRtcAddresses	Record of BC1 / BC2 (table D4BB0)	high
+func	07849a	CAbsConsumption_Add	Adds fuel (10 uL) with overflow count	high
+func	0784da	CAbsConsumption_In100uL	Total in 0.1 ml	high
+func	078504	CAbsConsumption_DpidRequest	DPID 0F, unit bit in DPID 10 b6 (0.1 l above 6.5 l)	high
+func	0786ea	CAbsConsumption_ReadCounter	Clock RAM to counter	high
+func	0787a0	CAbsConsumption_WriteCounter	Counter to clock RAM	high
+func	078828	CAbsConsumption_PrintValueString	%d.%d	high
+func	078868	CAbsConsumption_CalculateFunction	Every 500 ms adds engine fuel while ignition is on; park heater fuel also with ignition off	high
+func	07892a	CAvgConsumption_SetErrorDisplayable	Setter of word +0x5C	high
+func	078930	CAvgConsumption_dtor	Destructor	high
+func	078952	CAvgConsumption_V10_Empty	Empty, method 10 of the class	high
+func	078954	CAvgConsumption_V15_Return1	Returns 1, method 15 of the class	high
+func	07895a	CAvgConsumption_StartAccumulate	Restarts counters, selects unit, prints	high
+func	07899c	CAvgConsumption_RestartCalculation	Restarts the counters	high
+func	0789b2	CAvgConsumption_RestartCounters	Fuel, park heater and distance counter	high
+func	0789e2	CAvgConsumption_Calc	0.1 l/100km = fuel[0.1 ml] * 100 / distance[m]; max 39.8; other units 2.5-99.9 km/l, 7.1-99.9 mpg UK, 5.9-99.9 mpg US; 0 when the distance is 0	high
+func	078c28	CAvgConsumption_Reset	Clears fuel and distance, also in the EEPROM; the value is hidden (---) until 100 m are driven	high
+func	078cce	CAvgConsumption_GetEepromAddresses	Record of BC1 / BC2 (table D4C98)	high
+func	078ce2	CAvgConsumption_DpidRequest	DPID 10 b2 / b4 and the valid bits	high
+func	078e56	CAvgConsumption_ReadFuel	EEPROM word x 500 (50 ml steps)	high
+func	078eb0	CAvgConsumption_WriteFuel	Fuel / 500 to EEPROM	high
+func	078f08	CAvgConsumption_ReadSnapshotValues	Fuel and distance (1 km steps) from EEPROM	high
+func	078f84	CAvgConsumption_PrintValueString	%d.%d	high
+func	078fc4	CAvgConsumption_GetUnitText	Unit text l/100km, mpg or km/l	high
+func	07900c	CAvgConsumption_Store	Called at ignition off	high
+func	079022	CAvgConsumption_CalculateFunction	Every 500 ms with ignition on: adds fuel and distance; both are halved when one overflows	high
+func	07913e	CAvgConsumption_IsResetTimeOver	After a reset: more than 100 m driven and speed above 13 km/h	high
+func	079170	CAvgConsumption_WriteSnapshotValues	Fuel and distance to EEPROM	high
+func	0791ee	CAvgConsumption_AddFuel	Adds fuel, true on overflow	high
+func	079264	CAvgConsumption_SelectUnitText	Unit text 7	high
+func	07928c	CAvgConsumption_GetInputSignalsOk	Fuel and distance counters valid	high
+func	0792d6	CBcResetItemBase_dtor	Destructor	high
+func	0792f8	CBcResetAllItem_V2_Return0	Returns 0, method 2 of the class	high
+func	0792fe	CBcResetAllItem_V5_Return0	Returns 0, method 5 of the class	high
+func	079304	CBcResetAllItem_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	079310	CBcResetAllItem_dtor	Destructor	high
+func	079340	CBcMenuPage_dtor	Destructor	high
+func	0793b6	CBcMenuPage_V3_Return0	Returns 0, method 3 of the class	high
+func	0793bc	CTyrePressurePage_dtor	Destructor	high
+func	0793ec	CTyrePressurePage_V3_Return0	Returns 0, method 3 of the class	high
+func	0793f2	CBcMenuPage_ctor	(BC number) page template 0x30: 4 names, 4 values, "All values" entry	high
+func	079996	CBcMenuPage_BuildUpdate	Sends the whole page when it is new	high
+func	0799f2	CBcMenuPage_OnItemSelected	0 = back, 0xFE = main page, 7 = reset all four values, others: reset the chosen value	high
+func	079ad4	CBcMenuPage_Refresh	Recalculates the 4 values and the names	high
+func	079b12	CBcMenuPage_IsEnabled	EEPROM bit test; a failed read counts as enabled	high
+func	079b72	CBcMenuPage_SetNames	Texts: distance, average speed, fuel used or average consumption, all values; inferred: read in the code, not tried in the emulator	med
+func	079c0c	CBcMenuPage_OnClose	Marks the whole page as changed	high
+func	079c24	CBcMenuPage_ApplyConfig	Hides values: BC1 = EEPROM 0x14 bits 4, 5, 1, 3; BC2 = 0x15 bits 0, 3, 2, 1; 0x85 bit 7 selects the third name	high
+func	079e9e	CTyrePressurePage_ctor	Page template 0x32: four tyre pressures	high
+func	07a344	CTyrePressurePage_BuildUpdate	Default update	high
+func	07a370	CTyrePressurePage_SetUnitText	Unit text bar or psi by the unit setting (0x74 metric, 0x75 others)	high
+func	07a3d4	CTyrePressurePage_OnClose	Marks the page as changed	high
+func	07a3ec	CTyrePressurePage_OnItemSelected	0 = back to the BC menu, otherwise the main page	high
+func	07a434	CTyrePressurePage_SetValues	Four texts from the tyre pressure task	high
+func	07a48c	CTextItem256_dtor	Destructor	high
+func	07a4ae	CBcFunctionNameItem_V2_Return0	Returns 0, method 2 of the class	high
+func	07a4b4	CBcFunctionNameItem_V5_Return0	Returns 0, method 5 of the class	high
+func	07a4ba	CBcFunctionNameItem_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	07a4c6	CBCFunctionItem_dtor	Destructor	high
+func	07a4f6	CBCFunctionItem_V3_Return0	Returns 0, method 3 of the class	high
+func	07a4fc	CBcFunctionNameItem_dtor	Destructor	high
+func	07a52c	CBcResetNameItem_dtor	Destructor	high
+func	07a54e	CBCFunctionItem_ctor	(function, period ms, unit in front, resettable, long dashes): menu item that shows a value	high
+func	07a608	CBCFunctionItem_Execute	Value or F, -.-, --.- or nothing, by the state of the function	high
+func	07a840	CBCFunctionItem_Reset	Resets the function and refreshes at once	high
+func	07a8b6	CBCFunctionItem_GetFunction	Function pointer	high
+func	07a8be	CBcResetAllItem_ctor	"All values" item with its trip computer	high
+func	07a92c	CBcFunctionNameItem_SetText	Sets the name when the function is not disabled	high
+func	07a98e	CBcListItem_dtor	Destructor	high
+func	07a9b0	CBcSubmenuItem_V5_Return0	Returns 0, method 5 of the class	high
+func	07a9b6	CBcSubmenuItem_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	07a9c2	CBcSubmenuItem_dtor	Destructor	high
+func	07a9e4	CBcSubmenuItem_V3_Return0	Returns 0, method 3 of the class	high
+func	07a9ea	CBcMainMenu_dtor	Destructor	high
+func	07aa0c	CBcMainMenu_V3_Return0	Returns 0, method 3 of the class	high
+func	07aa12	CBcMainMenu_ctor	Entries BC 1, BC 2, Timer, Tyres	high
+func	07ac82	CBcMainMenu_ApplyConfig	BC1 and BC2: EEPROM 0x14 bit 0, Timer: 0x15 bit 4, Tyres: 0x97 bit 3	high
+func	07ad28	CBcMainMenu_SelectFirst	Cursor on the first entry that exists	high
+func	07ad90	CBcMainMenu_SetTexts	Entry texts in the present language	high
+func	07add4	CBcMainMenu_OnItemSelected	Return goes to the main page, others open their page	high
+func	07ae2a	CBcMainMenu_IsEnabled	EEPROM bit test	high
+func	07ae8a	CBcSubmenuItem_Select	Opens the page of an entry	high
+func	07aee4	CBcScreen_dtor0	Destructor	high
+func	07af06	CBcScreenIcon_V2_Return0	Returns 0, method 2 of the class	high
+func	07af0c	CBcScreenIcon_V5_Return0	Returns 0, method 5 of the class	high
+func	07af12	CBcScreenIcon_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	07af1e	CBcScreenIcon_dtor	Destructor	high
+func	07af40	CBcScreenIcon_V1_Return0	Returns 0, method 1 of the class	high
+func	07af46	CBcScreenTitle_dtor	Destructor	high
+func	07af68	CBcScreenTitle_V1_Return0	Returns 0, method 1 of the class	high
+func	07af6e	CBcResetAllItem_dtor2	Destructor	high
+func	07af9e	CBcScreen_dtor	Destructor	high
+func	07b092	CBcScreen_ctor	The board computer application: main menu, BC1, BC2, timer, tyres	high
+func	07b3f8	CBcScreen_Refresh	Recalculates BC1, BC2 and the timer page	high
+func	07b428	CBcScreen_Periodic	Sends changed items every 500 ms while the screen is open	high
+func	07b484	CBcScreen_BuildUpdate	Adds header items; the title shows BC, BC 1, BC 2, timer or tyres	high
+func	07b674	CBcScreen_ApplyConfig	Applies the EEPROM configuration to all pages	high
+func	07b6ac	CBcScreen_SetTexts	Texts of all pages in the present language	high
+func	07b6ec	CInputEngineOn_V2_Empty	Empty, method 2 of the class	high
+func	07b6ee	CInputEngineOn_dtor	Destructor	high
+func	07b710	CInputPowerMode_dtor	Destructor	high
+func	07b732	CInputSpeed_dtor	Destructor	high
+func	07b754	CInputFuelCutOff_dtor	Destructor	high
+func	07b776	CInputParticleFilter_dtor	Destructor	high
+func	07b798	CInputOutsideTemp_dtor	Destructor	high
+func	07b7ba	CInputCoolant_dtor	Destructor	high
+func	07b7dc	CInputFuelSensor_dtor	Destructor	high
+func	07b7fe	CInput_IgnoreErrorsWhenOff	With ignition off a missing signal does not count as an error	high
+func	07b83a	CInputEngineOn_Get	2-bit state from the engine/speed frame; inferred: read in the code, not tried in the emulator	med
+func	07b862	CInputEngineOn_IsOk	Validity	high
+func	07b898	CInputPowerMode_Get	0 ignition on (value 2 or 3), 1 off or accessory, 2 not received	high
+func	07b8d6	CInputPowerMode_IsOk	Validity	high
+func	07b906	CInputSpeed_Get	Speed in 0.001 km/h (raw * 1000 / 128)	high
+func	07b946	CInputSpeed_IsOk	Validity	high
+func	07b97c	CInputSpeed_DpidRequest	DPID 0E b0-1: speed in whole km/h * 128, b6 bit 6 = valid	high
+func	07ba24	CInputFuelCutOff_Get	Fuel cut-off flag	high
+func	07ba54	CInputFuelCutOff_IsOk	Validity	high
+func	07ba8a	CInputFuelCutOff_IsActive	Flag set and frame received	high
+func	07bac8	CInputParticleFilter_Get	Diesel particle filter regeneration flag	high
+func	07baf8	CInputParticleFilter_IsOk	Validity	high
+func	07bb2e	CInputParticleFilter_IsActive	Flag set and frame received	high
+func	07bb6c	CInputOutsideTemp_Get	Raw - 320 = temperature in 1/8 C	high
+func	07bb9e	CInputOutsideTemp_IsOk	Received and not marked invalid	high
+func	07bbd6	CInputOutsideTemp_IsAvailable	Frame received since start	high
+func	07bc04	CInputFuelSensor_IsValid	Received and not marked invalid	high
+func	07bc3a	CInputFuelSensor_IsOk	Validity, ignoring errors with ignition off	high
+func	07bc70	CInputFuelSensor_Get	Raw fuel sensor byte	high
+func	07bc98	CInputCoolant_Get	Raw - 40 C	high
+func	07bcca	CInputCoolant_IsOk	Validity	high
+func	07bd08	CInputTempOutput_Publish	Writes the displayed temperature (0.5 C + 80, 0x82 = invalid) and the valid bit into the transmit frame	high
+func	07bd7e	CCounterInput_GetDelta	Count since the last call, scaled by the method of the class	high
+func	07be6e	CCounterInput_Restart	Starts again at the present count	high
+func	07beca	CCounterDistance_V5_Return0	Returns 0, method 5 of the class	high
+func	07bed0	CCounterDistance_dtor	Destructor	high
+func	07bef2	CCounterDistance_GetModulus	0x10000	high
+func	07befa	CCounterDistance_Read	Accumulated count	high
+func	07bf26	CCounterDistance_Scale	Count * 100 / 64 = distance in cm (one count = 1/64 m), remainder kept	high
+func	07bf64	CCounterDistance_IsOk	Validity	high
+func	07bfa2	CCounterDistance_DpidRequest	DPID 0C b0-1	high
+func	07c090	CCounterDistance_WasReset	Sender reset seen	high
+func	07c0ac	CCounterDistance_StaticInit	Binds the singleton	high
+func	07c0c6	CCounterFuel_V5_Return0	Returns 0, method 5 of the class	high
+func	07c0cc	CCounterFuel_dtor	Destructor	high
+func	07c0ee	CCounterFuel_Read	Accumulated count	high
+func	07c11a	CCounterFuel_IsOk	Validity	high
+func	07c158	CCounterFuel_GetModulus	0x10000	high
+func	07c160	CCounterFuel_Scale	Count * 10000 / 128 * 10 / 256 = fuel in 10 uL (one count = 1/32768 l = 30.5 uL), remainders kept	high
+func	07c1d4	CCounterFuel_DpidRequest	DPID 0C b2-3 and flags	high
+func	07c2c8	CCounterFuel_WasReset	Sender reset seen	high
+func	07c2e4	CCounterFuel_StaticInit	Binds the singleton	high
+func	07c2fe	CCounterParkHeater_V5_Return0	Returns 0, method 5 of the class	high
+func	07c304	CCounterParkHeater_dtor	Destructor	high
+func	07c326	CCounterParkHeater_Read	Accumulated count	high
+func	07c352	CCounterParkHeater_V1_Return1	Returns 1, method 1 of the class	high
+func	07c35e	CCounterParkHeater_V6_Return0	Returns 0, method 6 of the class	high
+func	07c366	CCounterParkHeater_Scale	Count * 10000 / 32768	high
+func	07c3ac	CCounterParkHeater_DpidRequest	DPID 0C b4-5	high
+func	07c3fa	CCounterParkHeater_WasReset	Sender reset seen	high
+func	07c416	CCounterParkHeater_StaticInit	Binds the singleton	high
+func	07c430	CTestTextItem_dtor0	Destructor	high
+func	07c452	CTestHeaderItem_V2_Return0	Returns 0, method 2 of the class	high
+func	07c458	CTestHeaderItem_V5_Return0	Returns 0, method 5 of the class	high
+func	07c45e	CTestHeaderItem_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	07c46a	CTestIconItem_dtor	Destructor	high
+func	07c48c	CTestIconItem_ctor	Header icon item	high
+func	07c4f2	CTestLineItem_dtor0	Destructor	high
+func	07c514	CTestLineItem_ctor	Text line item (one of five)	high
+func	07c56a	CTestHeaderItem_dtor	Destructor	high
+func	07c58c	CTestHeaderItem_V1_Return0	Returns 0, method 1 of the class	high
+func	07c592	CTestPage_dtor	Destructor	high
+func	07c61e	CTestPage_V14_Empty	Empty, method 14 of the class	high
+func	07c620	CTestPage_GetTitle	Dimming, Heater, Clock, BC, OA Temp, CC	high
+func	07c678	CTestPage_PrintTime	hh:mm, with ! instead of : while the clock is set by RDS / GPS; inferred: read in the code, not tried in the emulator	med
+func	07c706	CTestPage_PrintTitle	Testmode:<title>	high
+func	07c762	CTestPage_Refresh	Fills the five lines, title and time	high
+func	07c86e	CTestPage_Periodic	Refresh, and sends changes every 500 ms	high
+func	07c8d6	CTestPage_ctor	Base of the six test pages; menu with one item	high
+func	07cd12	CTestPage_BuildUpdate	Adds the title and the time	high
+func	07cd9c	CTestPageHeater_IconDtor	Destructor	high
+func	07cdbe	CTestPageHeater_LineDtor	Destructor	high
+func	07cde0	CTestPageHeater_V14_Empty	Empty, method 14 of the class	high
+func	07cde2	CTestPageHeater_dtor	Destructor	high
+func	07ce6e	CTestPageHeater_Line1	HW: hardware index letters (EEPROM 0x114), board code, date dd.mm.yyyy (EEPROM 0x116, BCD)	high
+func	07d068	CTestPageHeater_Line2	SW: identity text and label 8.0.0/-----	high
+func	07d116	CTestPageHeater_Line3	Code: EEPROM 0-2 (3 letters), Ver: EEPROM 3-4, DD: compatibility 4.2/6.0	high
+func	07d284	CTestPageHeater_Line4	LCD-Temp (0.01 C, rounded), SCL-LS: EEPROM 0x8E-0x91	high
+func	07d3c6	CTestPageHeater_Line5	Heat-St: COOL, FIRST, TIME, HEAT; SCL-MS: EEPROM 0x92-0x93	high
+func	07d4f8	CTestPageDimming_IconDtor	Destructor	high
+func	07d51a	CTestPageDimming_LineDtor	Destructor	high
+func	07d53c	CTestPageDimming_V14_Empty	Empty, method 14 of the class	high
+func	07d53e	CTestPageDimming_dtor	Destructor	high
+func	07d5ca	CTestPageDimming_Line1	Mode: NONE, TEMP, PWM, PWM+I; U-Term30: battery voltage 0.1 V	high
+func	07d6d4	CTestPageDimming_Line2	Input: dimming input %; U-Reference: (no value)	high
+func	07d768	CTestPageDimming_Line3	Chart: dimming after the curve %; LED/LCD-Temp	high
+func	07d854	CTestPageDimming_Line4	LEDs: output %; Brightness: (empty)	high
+func	07d93e	CTestPageDimming_Line5	DelayA: DelayB: (no values)	high
+func	07d982	CTestPageOat_IconDtor	Destructor	high
+func	07d9a4	CTestPageOat_LineDtor	Destructor	high
+func	07d9c6	CTestInput_dtor	Destructor	high
+func	07d9e8	CTestInput_V2_Empty	Empty, method 2 of the class	high
+func	07d9ea	CTestPageOat_V14_Empty	Empty, method 14 of the class	high
+func	07d9ec	CTestPageOat_dtor	Destructor	high
+func	07da78	CTestPageOat_Line1	Dist-RC: wheel counter from clock RAM 0x13 as m/s	high
+func	07db08	CTestPageOat_Line2	Speed: whole km/h	high
+func	07db86	CTestPageOat_Line3	Coolant: C; Ice-Enable: ON/OFF (EEPROM 0x15 bit 5)	high
+func	07dc66	CTestPageOat_Line4	Sensor: outside temperature unfiltered, 0.5 C; Ice-Active: ON/OFF	high
+func	07dd9a	CTestPageOat_Line5	Display: shown temperature; Ice-Ack: ON/OFF	high
+func	07dece	CTestPageOat_GetDistRate	Distance count of the last 500 ms, x2 / 100	high
+func	07df52	CTestPageOat_GetSpeed	Speed in km/h	high
+func	07dfa0	CTestPageOat_GetCoolant	Coolant in C	high
+func	07dfe4	CTestPageOat_GetIceFlags	Enable, active, acknowledged	high
+func	07e05a	CTestPageOat_GetSensor	Outside temperature in 0.1 C, rounded to 0.5	high
+func	07e132	CTestPageBc_IconDtor	Destructor	high
+func	07e154	CTestPageBc_LineDtor	Destructor	high
+func	07e176	CTestPageBc_V14_Empty	Empty, method 14 of the class	high
+func	07e178	CTestPageBc_dtor	Destructor	high
+func	07e204	CTestPageBc_Line1	Inj-RC: injected fuel in ml/s; Range: calculated range without the low-fuel dashes, km	high
+func	07e2dc	CTestPageBc_GetInjectionRate	Injection rate, integer and 3 decimals	high
+func	07e332	CTestPageBc_Line2	TC-Inst: tank content now (l); RC-Inst: consumption now (l/100km)	high
+func	07e41c	CTestPageBc_Line3	TC-Time, RC-Time: time-averaged values	high
+func	07e506	CTestPageBc_Line4	TC-Dist, RC-Dist: distance-averaged values	high
+func	07e5f0	CTestPageBc_Line5	FCO: fuel cut-off, RFC: refill check, CSD: cold start distance	high
+func	07e72a	CTestPageBc_IsFuelCutOff	Fuel cut-off flag	high
+func	07e750	CTestPageClock_IconDtor	Destructor	high
+func	07e772	CTestPageClock_LineDtor	Destructor	high
+func	07e794	CTestPageClock_V14_Empty	Empty, method 14 of the class	high
+func	07e796	CTestPageClock_dtor	Destructor	high
+func	07e822	CTestPageClock_Line1	GPS: time or N/A, Set: YES/NO, Corr: ON/OFF	high
+func	07e93c	CTestPageClock_Line2	RDS: time, Set: YES/NO, CorrRDS: ON/OFF	high
+func	07ea46	CTestPageClock_Line3	Local-Offset, PI-Radio (country digit)	high
+func	07eb62	CTestPageClock_Line4	RDS-Max-Diff in minutes, PI-Prog	high
+func	07ec08	CTestPageClock_Line5	Empty	high
+func	07ec22	CTestPageCc_IconDtor	Destructor	high
+func	07ec44	CTestPageCc_LineDtor	Destructor	high
+func	07ec66	CTestPageCc_dtor	Destructor	high
+func	07ecf2	CTestPageCc_Prepare	Reads the 7 timing bytes of the check control	high
+func	07ed0a	CTestPageCc_PrintLine	Name, 7 bytes of a warning bit field in hex, and debounce time n (x 25 ms... printed as 0.1 s x 25); inferred: read in the code, not tried in the emulator	med
+func	07eea4	CTestPageCc_Line1	Bus: warnings on the bus	high
+func	07eed0	CTestPageCc_Line2	Warn: warnings active after debounce	high
+func	07eefc	CTestPageCc_Line3	Ack: acknowledged warnings	high
+func	07ef28	CTestPageCc_Line4	Store: stored warnings	high
+func	07ef54	CTestPageCc_Line5	Debounce times 5-8	high
+func	07f16c	CTestPageCc_ToSeconds	Units of 2.5 s to s and 0.1 s	high
+func	07f196	CBcTimer_Init	Loads the three times; a running timer keeps running	high
+func	07f1f6	CBcTimer_Start	Starts, first second after 1000 ms	high
+func	07f22a	CBcTimer_Stop	Stops	high
+func	07f244	CBcTimer_Reset	Sets all three times to 0 and stops	high
+func	07f278	CBcTimer_Execute	Every second while running: mode 1 counts only above 0 km/h, mode 2 with display on, mode 3 always (time while the GID slept is added from the clock)	high
+func	07f39c	CBcTimer_GetTime	Splits into days, hours, minutes, seconds	high
+func	07f418	CBcTimer_RefreshScreen	Redraws the open page	high
+func	07f458	CBcTimer_ReadSnapshotValues	Clock RAM 0x29, 0x2D, 0x31, 0x35, 0x39; 0 after a cold start	high
+func	07f54a	CBcTimer_WriteSnapshotValues	Stores the times, time stamp and running flag	high
+func	07f628	CBcTimer_LimitRollover	Back to 0 after 86399999 s (999 days)	high
+func	07f640	CBcTimer_IsEnabled	EEPROM 0x15 bit 4	high
+func	07f688	CTimerIconItem_dtor	Destructor	high
+func	07f6aa	CTimerTextItem_V2_Return0	Returns 0, method 2 of the class	high
+func	07f6b0	CTimerTextItem_V5_Return0	Returns 0, method 5 of the class	high
+func	07f6b6	CTimerTextItem_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	07f6c2	CTimerTextItem_dtor	Destructor	high
+func	07f6e4	CTimerButtonItem_dtor	Destructor	high
+func	07f706	CTimerButtonItem_V2_Return0	Returns 0, method 2 of the class	high
+func	07f70c	CTimerButtonItem_V3_Return0	Returns 0, method 3 of the class	high
+func	07f712	CTimerPage_dtor	Destructor	high
+func	07f742	CTimerPage_V3_Return0	Returns 0, method 3 of the class	high
+func	07f748	CTimerPage_ctor	Page template 0x31: days, h:m:s, Start/Stop, Reset, Options	high
+func	07fbd4	CTimerPage_BuildUpdate	Default update	high
+func	07fc00	CTimerPage_OnItemSelected	7 start or stop, 8 reset, 9 options page, 0 back, 0xFE main page	high
+func	07fce0	CTimerPage_Refresh	Writes days and time; days hidden when 0; Start or Stop text; running icon	high
+func	07fe0a	CTimerPage_PrintDays	%d and a space	high
+func	07fe6c	CTimerPage_PrintTime	hh:mm:ss	high
+func	07ff96	CTimerPage_OnClose	Marks the page as changed	high
+func	07ffae	CTimerPage_LoadMode	Mode from clock RAM 0x3A, 1 after a cold start	high
+func	07fff2	CTimerPage_SetTexts	Start, Reset, Options in the present language	high
+func	080028	CTimerPage_SetMode	Stores mode 0-2 in clock RAM 0x3A	high
+func	080062	CRange_V8_Empty	Empty, method 8 of the class	high
+func	080064	CRange_SetErrorDisplayable	Setter	high
+func	08006a	CRange_CounterDtor	Destructor of the counters	high
+func	08008c	CRange_dtor	Destructor	high
+func	0800e0	CRange_V15_Return4	Returns 4, method 15 of the class	high
+func	0800e6	CRange_V4_Empty	Empty, method 4 of the class	high
+func	0800e8	CRange_V12_Empty	Empty, method 12 of the class	high
+func	0800ea	CRange_get_config	Reads EEPROM 0x1E-0x3D, 0x14/0x15, 0xD2/0xD3; cold start uses the typical consumption (0x35)	high
+func	080516	CRange_GetUnitText	Unit text km or miles	high
+func	08055e	CRange_GetName	Word "Range", empty when disabled	high
+func	08059c	CRange_GetTestText	Range text without the low-fuel dashes	high
+func	0805a4	CRange_GetConfigData	Table D6BB8	high
+func	0805ce	CRange_build_dpid	DPID 11 and 12	high
+func	080998	CRange_PrintValue	Number up to 1500, --- in the low-fuel range, miles for units 2 and 3	high
+func	080ab0	CRange_PrintValueString	Value, F or --- depending on state and init phase	high
+func	080c46	CRange_CalculateFunction	One step per 500 ms: tank, consumption, range, warnings	high
+func	080d22	CRange_StartInit	Ignition off or signals back: state RANGE_INIT, counters restarted, averaging starts again	high
+func	080da6	CRange_GetInputSignalsOk	Tank and consumption inputs valid	high
+func	080e18	CRange_ReadSnapshotValues	Clock RAM 0x3D, 0x3E, 0x42, 0x46, 0x4A, 0x4E	high
+func	080f4a	CRange_WriteSnapshotValues	Same places, at ignition off	high
+func	08107a	CRange_LimitValue	Max 1500 km	high
+func	0810ac	CRange_calc_range	TC-Dist / RC-Dist, rounded, max 1500 km	high
+func	081164	CRange_round_hysteresis	Rising: rounds down; falling: rounds half up; same whole km: keeps the last decision; inferred: read in the code, not tried in the emulator	med
+func	081296	CRange_LimitConsumption	Consumption between 0.005 and 0.398 l/km	high
+func	081318	CRange_Execute	State machine with the extra state 9 RANGE_INIT	high
+func	081780	CRange_GetTestValue	Values for DPID 11/12 and the test page: 0 tank now, 1 TC-Time, 2 TC-Dist, 3 consumption now, 4 RC-Time, 5 RC-Dist, 6 RFC, 7 cold start distance	high
+func	0819da	CRange_FirstOrder	new = target - (target - old) * exp(-step / constant)	high
+func	081aa0	CRange_IsColdStart	Once per start: true when the clock RAM had lost its contents	high
+func	081b04	CRange_RFC	Tank averaging per 0.5 s and per 125 m, refill check (RFC) below EEPROM 0x32 until above 0x33 litres	high
+func	081daa	CRange_calc_tank_content	Fuel sensor value to litres by the 8-point line EEPROM 0x1E-0x2D	high
+func	081f7a	CRange_MaximumTankContentChangeCheck	Tank value may change at most EEPROM 0x30 x 0.5 l per step	high
+func	082080	CRange_TankInputsOk	Fuel counter, speed and fuel sensor all valid	high
+func	082104	CRange_AutoRefillRecognition	After ignition on: wait 1 s, average EEPROM 0x3C samples, compare with the stored tank content, take over EEPROM 0x3D samples if it moved by EEPROM 0x31 or more	high
+func	0823fe	CRange_HandleIPCRefillRecognition	Refill message: takes the tank value at once if it differs by EEPROM 0x31 or more	high
+func	08250e	CRange_AverageSamples	Mean of the collected tank samples	high
+func	082588	CRange_CalcDistTimeAveragedRangeConsumption	Consumption averaging per 0.5 s and per 125 m; pauses during the cold start distance	high
+func	082742	CRange_ConsumptionInputsOk	Fuel counter and instantaneous consumption valid	high
+func	0827c2	CRange_SetColdStartDistanceState	Ends the cold start distance after EEPROM 0x36 x 125 m	high
+func	08284c	CRange_DistAvgConst	Averaging distance 1/2/3 by tank content: above EEPROM 0x37+5 l, below 0x37, below 0x39; stores the consumption when leaving 1	high
+func	082a02	CRange_RangeWarningDeactivateCheck	Ends warnings when the range is in an error state	high
+func	082a8c	CRange_UpdateRangeWarnings	Critical warning first, then the normal one	high
+func	082ae0	CRange_SetRangeWarningState	On at EEPROM 0xD2 km or less, off at 2 km more or ignition off	high
+func	082bae	CRange_SetRangeCriticalWarningState	On at EEPROM 0xD3 km or less, off at ignition off or refill	high
+func	082c86	CRange_AcknowledgeWarning	State 2 = acknowledged; the critical one also acknowledges the normal one	high
+func	082caa	CRange_RestartAverages	Averages start from the typical consumption EEPROM 0x35 (ml/km)	high
+func	082d2e	CRange_StoreFlag	Clock RAM 0x3B: bit 0 = refill check running	high
+func	082dc4	CRange_UpdateUnitText	km, miles or empty when disabled	high
+func	082e10	CRange_PublishToCan	MS frame buffer 1044ee8: range, warning flag, invalid flag	high
+func	082f08	CRange_IsNotReady	Inputs missing or still in error; inferred: read in the code, not tried in the emulator	med
+func	082f68	CRangeIconItem_dtor	Destructor	high
+func	082f8a	CRangeItem_Return0a	Returns 0	high
+func	082f90	CRangeItem_Return0b	Returns 0	high
+func	082f96	CRangeItem_GetId	Item number	high
+func	082fa2	CRangeItem_dtor	Destructor	high
+func	082fc4	CRangeItem_Return0c	Returns 0	high
+func	082fca	CRangeItem_Empty	Empty	high
+func	082fcc	CRangePopup_dtor	Destructor	high
+func	082ffc	CRangePopup_Return0	Returns 0	high
+func	083002	CRangePopup_ctor	Range warning popup, layout 2, 7 items, tone item every 2000 ms	high
+func	083368	CRangePopup_BuildUpdate	Text 41, 43 and 42 (fuel station question) or OK only; inferred: read in the code, not tried in the emulator	med
+func	08354e	CRangePopup_OnKey	Yes or OK: acknowledge and post 0x107 with 1 (search a fuel station) or 0; inferred: read in the code, not tried in the emulator	med
+func	083642	CRangePopupItemB_dtor	Destructor	high
+func	083664	CTimerOptTone_V2_Return0	Returns 0, method 2 of the class	high
+func	08366a	CTimerOptTone_V5_Return0	Returns 0, method 5 of the class	high
+func	083670	CTimerOptTone_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	08367c	CTimerOptItem_ctor	Constructor	high
+func	0836d2	CTimerOptItem_dtor	Destructor	high
+func	0836f4	CTimerOptTone_dtor	Destructor	high
+func	083716	CTimerOptTone_V1_Return0	Returns 0, method 1 of the class	high
+func	08371c	CTimerOptTitle_dtor	Destructor	high
+func	08373e	CTimerOptTitle_V1_Return0	Returns 0, method 1 of the class	high
+func	083744	CTimerOptMenuEntry_ctor	Constructor	high
+func	0837ca	CTimerOptMenuEntry_dtor	Destructor	high
+func	0837ec	CTimerOptMenuEntry_V3_Return0	Returns 0, method 3 of the class	high
+func	0837f2	CTimerOptMenu_dtor	Destructor	high
+func	083846	CTimerOptMenu_V3_Return0	Returns 0, method 3 of the class	high
+func	08384c	CTimerOptPage_dtor	Destructor	high
+func	0838ae	CTimerOptPage_V3_Return0	Returns 0, method 3 of the class	high
+func	0838b4	CTimerOptScreen_dtor	Destructor	high
+func	083940	CTimerOptScreen_V2_Empty	Empty, method 2 of the class	high
+func	083942	CTimerOptScreen_ctor	Screen 4: page, menu, title text 8 (Options), tone item every 2000 ms	high
+func	083ac6	CTimerOptScreen_Execute	Redraw every 500 ms while open	high
+func	083b22	CTimerOptScreen_SetTexts	Texts in the present language	high
+func	083b4c	CTimerOptScreen_BuildUpdate	Screen data plus title and tone item on opening and every 2000 ms	high
+func	083c2e	CTimerOptMenu_ctor	Constructor	high
+func	083cda	CTimerOptMenu_OnItemSelected	Back goes to the main page	high
+func	083d30	CTimerOptMenu_OnBack	Leaves the menu level; inferred: read in the code, not tried in the emulator	med
+func	083d64	CTimerOptPage_ctor	Page template 0x16 with three check boxes (items 6-8)	high
+func	084034	CTimerOptPage_SetTexts	Texts 11 driving time excl. stops, 12 incl. stops, 13 travel time	high
+func	084076	CTimerOptPage_BuildUpdate	Marks the active mode on opening	high
+func	08410e	CTimerOptPage_OnItemSelected	0 back to the timer page, 0xFE main page, 6-8 choose the mode	high
+func	08417a	CTimerOptPage_OnClose	Cursor to 1	high
+func	084192	CTimerOptPage_SetMode	Stores the mode and moves the mark (attribute bit 3)	high
+func	084236	CCcMonitor_dtor	Destructor	high
+func	084258	CCcMonitor_Init	Clears latch, override and the ran flag	high
+func	08427e	CCcMonitor_IsLatched	1 = warning active after debounce	high
+func	08428a	CCcMonitor_ClearRanFlag	Clears the ran flag	high
+func	084290	CCcMon_BrakeLightSwitch_dtor	Destructor	high
+func	0842b2	CCcMon_PowerSteeringOil_dtor	Destructor	high
+func	0842d4	CCcMon_AccWindscreen_dtor	Destructor	high
+func	0842f6	CCcMon_RemoteBattery_dtor	Destructor	high
+func	084318	CCcMon_RemoteBattery_V6_Empty	Empty, method 6 of the class	high
+func	08431a	CCcMon_CoolantLevel_dtor	Destructor	high
+func	08433c	CCcBitMonitor_dtor	Destructor	high
+func	08436c	CCcMon_Safeguard_dtor	Destructor	high
+func	08439c	CCcMon_WasherFluid_dtor	Destructor	high
+func	0843cc	CCcMon_BrakePads_dtor	Destructor	high
+func	0843fc	CCcMon_FrontFogLeft_dtor	Destructor	high
+func	08442c	CCcMon_FrontFogRight_dtor	Destructor	high
+func	08445c	CCcMon_HighBeamRight_dtor	Destructor	high
+func	08448c	CCcMon_HighBeamLeft_dtor	Destructor	high
+func	0844bc	CCcMon_TurnFrontLeft_dtor	Destructor	high
+func	0844ec	CCcMon_TurnFrontRight_dtor	Destructor	high
+func	08451c	CCcMon_LowBeamLeft_dtor	Destructor	high
+func	08454c	CCcMon_LowBeamRight_dtor	Destructor	high
+func	08457c	CCcMon_ParkingLeft_dtor	Destructor	high
+func	0845ac	CCcMon_ParkingRight_dtor	Destructor	high
+func	0845dc	CCcMon_BrakeLightLeft_dtor	Destructor	high
+func	08460c	CCcMon_BrakeLightRight_dtor	Destructor	high
+func	08463c	CCcMon_ReverseRight_dtor	Destructor	high
+func	08466c	CCcMon_ReverseLeft_dtor	Destructor	high
+func	08469c	CCcMon_TurnRearLeft_dtor	Destructor	high
+func	0846cc	CCcMon_TurnRearRight_dtor	Destructor	high
+func	0846fc	CCcMon_RearFogLeft_dtor	Destructor	high
+func	08472c	CCcMon_RearFogRight_dtor	Destructor	high
+func	08475c	CCcMon_TailLeft_dtor	Destructor	high
+func	08478c	CCcMon_TailRight_dtor	Destructor	high
+func	0847bc	CCcMon_ThirdBrakeLight_dtor	Destructor	high
+func	0847ec	CCcMon_TrailerBrakeLight_dtor	Destructor	high
+func	08481c	CCcMon_TrailerReverse_dtor	Destructor	high
+func	08484c	CCcMon_TrailerTurnLeft_dtor	Destructor	high
+func	08487c	CCcMon_TrailerTurnRight_dtor	Destructor	high
+func	0848ac	CCcMon_TrailerRearFog_dtor	Destructor	high
+func	0848dc	CCcMon_TrailerTail_dtor	Destructor	high
+func	08490c	Obj_8490c_dtor	Destructor	high
+func	08492e	CCcMon_TyreLossFL_dtor	Destructor	high
+func	084950	CCcMon_TyreLossFR_dtor	Destructor	high
+func	084972	CCcMon_TyreLossRL_dtor	Destructor	high
+func	084994	CCcMon_TyreLossRR_dtor	Destructor	high
+func	0849b6	CCcMon_TyreLowFL_dtor	Destructor	high
+func	0849d8	CCcMon_TyreLowFR_dtor	Destructor	high
+func	0849fa	CCcMon_TyreLowRL_dtor	Destructor	high
+func	084a1c	CCcMon_TyreLowRR_dtor	Destructor	high
+func	084a3e	CCcMon_TyreCheck_dtor	Destructor	high
+func	084a60	CCcMon_TyreAxleFront_dtor	Destructor	high
+func	084a82	CCcMon_TyreAxleRear_dtor	Destructor	high
+func	084aa4	CCcMonitor_Clear	Counter 0, not latched, signal = inactive	high
+func	084ab8	CCcMonitor_Reset	Same as Clear	high
+func	084ace	CCcMonitor_LoadDebounceTimes	EEPROM 0x06-0x0D: debounce class 1-8, unit 2.5 s, kept as 500 ms counts	high
+func	084b52	CCcMonitor_GetDebounceTimes	Classes 1-4 (selector 9) or 5-8 (selector 10) for the test page and DPID	high
+func	084c12	CCcMonitor_Execute	Every 500 ms: counts while the signal is active, latches after the debounce time, unlatches 60 s later at the earliest	high
+func	084d24	CCcMonitor_GetTestBit	Sets the message bit in the 7-byte field: 5 = signal, 6 = latched	high
+func	084e16	CCcMon_BrakeLightSwitch_StartDelay	No brake light switch warning for 3000 ms after ignition on	high
+func	084e30	CFuCC_GetIgnitionState	0 = on (0x170 power mode 2 or 3), 1 = off, 2 = no signal	high
+func	084e6e	CCcMon_BrakeLightSwitch_GetSignal	0x115 byte 0 bit 6 or bit 7 set (switch signal faulty)	high
+func	084ee8	CCcMon_BrakeLightSwitch_IsPressed	Brake switch value for the test bit	high
+func	084f66	CCcMon_BrakeLightSwitch_GetTestBit	As the base, and bit 6 of the same byte = pedal pressed	high
+func	085046	CCcMon_PowerSteeringOil_GetSignal	0x145 byte 1 bit 6	high
+func	08508e	CCcMon_AccWindscreen_V7_Return1	Returns 1, method 7 of the class	high
+func	085096	CCcMon_RemoteBattery_Init	Reads the last state from clock RAM 0x9B	high
+func	08511c	CCcMon_RemoteBattery_Reset	Keeps the state over ignition off	high
+func	085140	CCcMon_RemoteBattery_Update	Reads the signals and stores them in clock RAM 0x9B	high
+func	0851a0	CCcMon_RemoteBattery_Execute	Latches at once, no debounce	high
+func	085226	CCcMon_RemoteBattery_GetSignal	0x160 byte 0 bit 3 (key) or 0x165 byte 0 bit 3 (keyless); inferred: read in the code, not tried in the emulator	med
+func	0852d6	CCcMon_CoolantLevel_GetSignal	0x350 byte 1 bit 3	high
+func	085318	CCcBitMonitor_GetSignal	Active when the getter returns 1 and the frame has not timed out	high
+func	085394	CCcMon_Safeguard_Init	Message 5: signal none (never used)	high
+func	0853ba	CCcMon_WasherFluid_Init	Message 6: signal sig_ls_350_b0_7	high
+func	0853ea	CCcMon_BrakePads_Init	Message 7: signal sig_ls_350_b1_4	high
+func	08541a	CCcMon_FrontFogLeft_Init	Message 9: signal sig_ls_340_b0_5	high
+func	08544a	CCcMon_FrontFogRight_Init	Message 10: signal sig_ls_340_b0_4	high
+func	08547a	CCcMon_HighBeamLeft_Init	Message 13: signal sig_ls_340_b0_3	high
+func	0854aa	CCcMon_HighBeamRight_Init	Message 14: signal sig_ls_340_b0_2	high
+func	0854da	CCcMon_TurnFrontLeft_Init	Message 11: signal sig_ls_340_b0_7	high
+func	08550a	CCcMon_TurnFrontRight_Init	Message 12: signal sig_ls_340_b0_6	high
+func	08553a	CCcMon_LowBeamLeft_Init	Message 15: signal sig_ls_340_b0_1	high
+func	08556a	CCcMon_LowBeamRight_Init	Message 16: signal sig_ls_340_b0_0	high
+func	08559a	CCcMon_ParkingLeft_Init	Message 17: signal sig_ls_340_b1_7	high
+func	0855ca	CCcMon_ParkingRight_Init	Message 18: signal sig_ls_340_b1_6	high
+func	0855fa	CCcMon_BrakeLightLeft_Init	Message 19: signal sig_ls_360_b0_7	high
+func	08562a	CCcMon_BrakeLightRight_Init	Message 20: signal sig_ls_360_b0_6	high
+func	08565a	CCcMon_ReverseRight_Init	Message 23: signal sig_ls_360_b0_2	high
+func	08568a	CCcMon_ReverseLeft_Init	Message 22: signal sig_ls_360_b0_3	high
+func	0856ba	CCcMon_TurnRearLeft_Init	Message 25: signal sig_ls_360_b0_5	high
+func	0856ea	CCcMon_TurnRearRight_Init	Message 26: signal sig_ls_360_b0_4	high
+func	08571a	CCcMon_RearFogRight_Init	Message 29: signal sig_ls_360_b2_7	high
+func	08574a	CCcMon_RearFogLeft_Init	Message 30: signal sig_ls_360_b1_0	high
+func	08577a	CCcMon_TailLeft_Init	Message 32: signal sig_ls_360_b0_1	high
+func	0857aa	CCcMon_TailRight_Init	Message 33: signal sig_ls_360_b0_0	high
+func	0857da	CCcMon_ThirdBrakeLight_Init	Message 35: signal sig_ls_360_b1_7	high
+func	08580a	CCcMon_TrailerBrakeLight_Init	Message 21: signal sig_ls_360_b1_6	high
+func	08583a	CCcMon_TrailerReverse_Init	Message 24: signal sig_ls_360_b1_4	high
+func	08586a	CCcMon_TrailerTurnLeft_Init	Message 27: signal sig_ls_360_b1_2	high
+func	08589a	CCcMon_TrailerTurnRight_Init	Message 28: signal sig_ls_360_b1_1	high
+func	0858ca	CCcMon_TrailerRearFog_Init	Message 31: signal sig_ls_360_b1_5	high
+func	0858fa	CCcMon_TrailerTail_Init	Message 34: signal sig_ls_360_b1_3	high
+func	08592a	CTyreData_Instance	Tyre data object (single instance)	high
+func	08596e	CTyreData_GetPressure	Wheel 0 FL, 1 FR, 2 RL, 3 RR: raw byte x 4 = kPa	high
+func	085a0a	CTyreData_IsPressureValid	Received, not timed out, not marked invalid	high
+func	085ac8	CTyreData_IsWheelValid	Tyre system present and pressure valid	high
+func	085b1a	CTyreData_IsSystemPresent	0x530 byte 7 bit 5	high
+func	085b6e	CCcMon_TyreLossFL_GetSignal	State 2 of the front left wheel (0x530 byte 0 bits 4-6)	high
+func	085bd6	CCcMon_TyreLossFR_GetSignal	State 2 of the front right wheel	high
+func	085c3e	CCcMon_TyreLossRL_GetSignal	State 2 of the rear left wheel	high
+func	085ca6	CCcMon_TyreLossRR_GetSignal	State 2 of the rear right wheel	high
+func	085d0e	CCcMon_TyreLowFL_GetSignal	State 3 of the front left wheel	high
+func	085d76	CCcMon_TyreLowFR_GetSignal	State 3 of the front right wheel	high
+func	085dde	CCcMon_TyreLowRL_GetSignal	State 3 of the rear left wheel	high
+func	085e46	CCcMon_TyreLowRR_GetSignal	State 3 of the rear right wheel	high
+func	085eae	CCcMon_TyreAxleFront_GetSignal	0x530 byte 6 bits 5-6 = 2	high
+func	085f2e	CCcMon_TyreAxleRear_GetSignal	0x530 byte 6 bits 3-4 = 2	high
+func	085fae	CCcMon_TyreCheck_GetSignal	0x530 byte 7 bits 0-3 = 5, 6 or 10	high
+func	086006	Obj_86006_dtor	Destructor	high
+func	086036	Obj_86036_dtor	Destructor	high
+func	086066	Obj_86066_dtor	Destructor	high
+func	086096	Obj_86096_dtor	Destructor	high
+func	0860c6	CCcMessage_dtor	Destructor	high
+func	0860f6	CCcMessageTyre_dtor	Destructor	high
+func	086126	CCcMessageAxle_dtor	Destructor	high
+func	086156	CCcMessage_Setup	Takes priority class, priority, popup and display number of message 1-46 from the tables	high
+func	0861ec	CCcMessage_SetWheelData	Keeps pressure text digits and unit of one wheel	high
+func	086256	CCcMessage_PressureText	%d.%d, or -.- / --.- without a value	high
+func	0862d0	CCcMessage_PreparePopup	Gives the popup the display number	high
+func	08631a	CCcMessage_StoreError	Sets the EEPROM bit 0xDB-0xE1 and the healing counter to 20	high
+func	08636c	CCcMessage_Heal	Counter - 1 per ignition cycle without the error, bit cleared at 0	high
+func	0863d2	CCcMessageTyre_Setup	Also keeps the wheel number	high
+func	08640e	CCcMessageTyre_PreparePopup	Writes the pressure; US and UK units use the psi texts (display number + 11 or + 10)	high
+func	086516	CCcMessageAxle_Setup	Also keeps the axle number	high
+func	086552	CCcMessageAxle_PreparePopup	Writes both pressures of the axle; psi texts = display number + 10	high
+func	086688	CCcPopup_StaticInit	Builds the four popups	high
+func	0866e6	CCcPopupItemA_dtor	Destructor	high
+func	086708	CCcPopupTyre_V7_Empty	Empty, method 7 of the class	high
+func	08670a	CCcPopupItemB_V2_Return0	Returns 0, method 2 of the class	high
+func	086710	CCcPopupItemB_V5_Return0	Returns 0, method 5 of the class	high
+func	086716	CCcPopupItemB_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	086722	CCcPopupItemB_dtor	Destructor	high
+func	086744	CCcPopupItemB_V1_Return0	Returns 0, method 1 of the class	high
+func	08674a	CCcPopupBase_dtor	Destructor	high
+func	08677a	CCcPopupTyre_V3_Return0	Returns 0, method 3 of the class	high
+func	086780	CCcPopupTyreCheck_dtor	Destructor	high
+func	0867b0	CCcPopupText_dtor	Destructor	high
+func	0867e0	CCcPopupTyre_dtor	Destructor	high
+func	086810	CCcPopupAxle_dtor	Destructor	high
+func	086840	CCcPopup_ctor	Popup: title, OK button, two text items	high
+func	086a3a	CCcPopup_OnKey	OK posts CC_DEACTIVE_BY_USER (0x105)	high
+func	086ab0	CCcPopupTyreCheck_ctor	Layout 3, four more pressure items (10-13)	high
+func	086bf6	CCcPopup_BuildUpdate	Icon, title and text of the display number; tone item on opening and every 2000 ms	high
+func	086d48	CCcPopupText_ctor	Layout 5	high
+func	086d8a	CCcPopupText_BuildUpdate	Icon, title and text of the display number; tone item on opening and every 2000 ms	high
+func	086edc	CCcPopupTyre_ctor	One pressure at the wheel's place	high
+func	086f4c	CCcPopupTyre_SetPressure	Shows only the item of this wheel	high
+func	08707c	CCcPopupAxle_ctor	Two pressures	high
+func	0870ec	CCcPopupAxle_SetPressures	Shows both items of the axle	high
+func	0871f6	CCcMessage_GetTestBitPlace	Byte and mask of message 1-46 in the 7-byte fields	high
+func	08724a	CCcMessage_ReadEepromMasked	EEPROM byte with mask, logs only the first error	high
+func	087334	CCheckControlMessage_SetErrorOccurred	Sets or clears a stored error bit in EEPROM 0xDB-0xE1	high
+func	0873f8	CTyreData_ToBar	(kPa + 5) / 10 = bar tenths	high
+func	08742c	CTyreData_ToPsi	kPa x 0.14503 rounded = psi, two digits; inferred: read in the code, not tried in the emulator	med
+func	087472	CFuCC_BaseCtor	Function unit base: number 0x0B, name bit 0x10	high
+func	087530	CFuCC_V2_Empty	Empty, method 2 of the class	high
+func	087532	CFuCC_V4_Empty	Empty, method 4 of the class	high
+func	087534	CFuCC_V5_Empty	Empty, method 5 of the class	high
+func	087536	CFuCC_V6_Return0	Returns 0, method 6 of the class	high
+func	08753c	CFuCC_V7_Return0	Returns 0, method 7 of the class	high
+func	087542	CFuCC_V8_Empty	Empty, method 8 of the class	high
+func	087544	CFuCC_V9_Empty	Empty, method 9 of the class	high
+func	087546	CFuCC_V10_Empty	Empty, method 10 of the class	high
+func	087548	CFuCC_V11_Empty	Empty, method 11 of the class	high
+func	08754a	CFuCC_V13_Empty	Empty, method 13 of the class	high
+func	08754c	CFuCC_V14_Empty	Empty, method 14 of the class	high
+func	08754e	CCcMessage_ctor	Constructor; class 70, no repeat	high
+func	08759e	CCcMessage_dtor2	Destructor for arrays	high
+func	0875ce	CCcMessageTyre_ctor	Constructor	high
+func	087628	CCcMessageTyre_dtor2	Destructor for arrays	high
+func	087658	CCcMessageAxle_ctor	Constructor	high
+func	0876b2	CCcMessageAxle_dtor2	Destructor for arrays	high
+func	0876e2	Obj_876e2_dtor	Destructor	high
+func	087704	CFuCC_dtor	Destructor	high
+func	08795e	CFuCC_Subscribe	Messages 0x105, 0x5B, 0x4A, 0x70, 0x3B on task 8	high
+func	0879aa	CFuCC_OnMessage	0x19 every 500 ms work, 0x3B power state, 0x5B and 0x70 display answers, 0x105 OK key	high
+func	087a7e	CFuCC_Task	Start and message loop	high
+func	087a9a	CFuCC_Instance	Single instance 1036460 with all monitors and messages	high
+func	0893d4	CFuCC_Init	EEPROM 0xA1-0xA5 enable bits (0xA1 bit 0 = check control), 0x97 bit 3 tyres; links messages and monitors	high
+func	089a0a	CFuCC_V1_Empty	Empty, method 1 of the class	high
+func	089a0c	CFuCC_Execute	Ignition, monitors, message choice, screen, tyre data	high
+func	089ac8	CFuCC_RequestDisplay	Asks the main screen for the popup with priority 0x46 or 0xBE	high
+func	089aec	CFuCC_ReleaseDisplay	Gives the popup back	high
+func	089b0c	CFuCC_OnDisplayState	Display given: draws and starts 10 s; taken away: waits again	high
+func	089b88	CFuCC_DrawPopup	Builds and sends the popup	high
+func	089bf0	CFuCC_GetEntry	Entry of message 1-46	high
+func	089c18	CFuCC_ReadIgnition	Stores the ignition state	high
+func	089c3c	CFuCC_IsEntryOver	Not latched, or acknowledged and the signal is gone	high
+func	089ca8	CFuCC_GetTestData	Selector 4 enable bits, 5 signals, 6 latched, 7 acknowledged, 8 stored, 9 and 10 debounce times	high
+func	089e64	CFuCC_SetOverride	Diagnosis: forces message 1-46 on	high
+func	089eda	dpid_vehicle_data	7 bytes of check control test data for selector 4-10	high
+func	089f18	CFuCC_GetEnableBits	Selector 4	high
+func	089f30	CFuCC_GetSignalBits	Selector 5	high
+func	089f48	CFuCC_GetLatchedBits	Selector 6	high
+func	089f60	CFuCC_GetAcknowledgedBits	Selector 7	high
+func	089f78	CFuCC_GetStoredBits	Selector 8	high
+func	089f90	CFuCC_GetDebounce1to4	Selector 9	high
+func	089fa8	CFuCC_GetDebounce5to8	Selector 10	high
+func	089fc0	CFuCC_ProcessSelfRestoring	End of an ignition cycle: clears all entries, heals stored errors	high
+func	08a114	CFuCC_ClearStoredErrors	Clears everything and EEPROM 0xDB-0xE1	high
+func	08a196	CFuCC_OnPowerState	State 5: load healing counters; state 4: end of cycle	high
+func	08a25e	CFuCC_LoadHealCounters	EEPROM 0x304-0x323, six 5-bit counters per 32 bits	high
+func	08a462	CFuCC_StoreHealCounters	Writes them back	high
+func	08a6ac	CFuCC_ClearAcknowledged	Clears all acknowledged flags	high
+func	08a6e4	CFuCC_WheelText	Pressure text for the board computer page Tyres	high
+func	08a792	CFuCC_OnIgnitionChange	Ignition on: 60 s and 3 s waiting times start	high
+func	08a7e8	CFuCC_AfterIgnition60s	60 s after ignition on: acknowledged messages that are over may come again	high
+func	08a870	CFuCC_RunMonitors	Runs all 46 entries; ignition off clears them	high
+func	08aa16	CFuCC_UpdateEntry	Entry states 0 idle, 1 waiting, 2 shown, 3 acknowledged; counts them per class	high
+func	08ac92	CFuCC_SelectNext	Next message: class 190 before 70, waiting before shown, then the smallest priority number	high
+func	08ae88	CFuCC_UpdateDisplay	Display states 0 none, 1 asked, 2 showing; first message 10 s, later ones 5 s	high
+func	08b0de	CFuCC_PublishTyreData	Converts four pressures and posts 0x10D	high
+func	08b27a	CWodItem_dtor	Destructor	high
+func	08b29c	CWodItem_V2_Return0	Returns 0, method 2 of the class	high
+func	08b2a2	CWodItem_V5_Return0	Returns 0, method 5 of the class	high
+func	08b2a8	CWodItem_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	08b2b4	CWodRawItem_dtor	Destructor	high
+func	08b2d6	CWodTextItem_dtor	Destructor	high
+func	08b2f8	CWodSliderItem_dtor	Destructor	high
+func	08b31a	CWodSliderItem_V2_Return0	Returns 0, method 2 of the class	high
+func	08b320	CWodSpeller_dtor	Destructor	high
+func	08b342	CWodSpeller_V2_Return0	Returns 0, method 2 of the class	high
+func	08b348	CWodList_dtor	Destructor	high
+func	08b3bc	CWodMenuEntry_dtor	Destructor	high
+func	08b3de	CWodItem_SetAttribute	16-bit attribute, marks the item as changed	high
+func	08b3f6	CBcTitleItem_V3_Return0	Returns 0, method 3 of the class	high
+func	08b3fc	CBcTitleItem_V4_Return0	Returns 0, method 4 of the class	high
+func	08b402	CWodItem_IsChanged	Changed flag	high
+func	08b40e	CWodItem_SetChanged	Changed flag	high
+func	08b416	CWodRawItem_Build	Number, attribute, length, data; modes 1 and 8 always, 3 and 9 only if changed	high
+func	08b536	CWodItem_SetTwoBytesA	Data = two bytes	high
+func	08b558	CWodItem_SetIcon	Data = icon code and variant	high
+func	08b57a	CWodItem_SetIconCode	Data = icon code, variant 0	high
+func	08b59a	CWodTextItem_SetText	UTF-16 text and length, up to 128 characters	high
+func	08b624	CWodTextItem_SetTextZ	Text up to the zero	high
+func	08b656	CWodTextItem_SetTextId	Text number in the present language	high
+func	08b696	CWodTextItem_AppendTextId	Appends a text number	high
+func	08b6c4	CWodTextItem_AppendNewline	Appends the constant at D8912 (line break)	high
+func	08b6e0	CWodTextItem_GetText	Pointer and length	high
+func	08b6f0	CWodTextItem_SetNumber	Extra number byte used with attribute 0x20	high
+func	08b6f8	CWodTextItem_Build	As the raw item; attribute 0x20 puts the number byte in front	high
+func	08b8ae	CWodTextItem_AsciiToUtf16	Copies up to 128 characters	high
+func	08b8e6	CWodTextItem_AppendUtf16	Appends UTF-16	high
+func	08b94c	CWodTextItem_AppendAscii	Appends ASCII	high
+func	08b9c2	CWodTextItem_AppendUtf16Z	Appends up to the zero	high
+func	08ba1e	CWodTextItem_AppendUtf16Checked	Appends with room check, never called	high
+func	08baa0	CWodTextItem_AppendSpacing	Appends an ESC sequence: move by n x 3 pixels; inferred: read in the code, not tried in the emulator	med
+func	08bc4c	CWodTextItem_AppendAlign	Appends an ESC sequence: alignment 0, 1 or 2	high
+func	08bce6	CWodTitleItem_SetText	Title text up to 255 characters	high
+func	08bd70	CWodTitleItem_SetTextZ	Text up to the zero	high
+func	08bda2	CWodTitleItem_AppendAscii	Appends ASCII	high
+func	08be18	CWodTitleItem_AppendUtf16Z	Appends UTF-16	high
+func	08be6e	CWodTitleItem_AppendTextId	Appends a text number	high
+func	08be9c	CWodTitleItem_SetTextId	Text number in the present language	high
+func	08bedc	CWodTitleItem_AppendAlign	Appends an alignment sequence	high
+func	08bf76	CWodTitleItem_AsciiToUtf16	Copies	high
+func	08bfa2	CWodTitleItem_Build	Element 0x40 (update) or 0xC0 (new): function unit, line, text	high
+func	08c11c	CWodToneItem_Build	Element 0x50: icon or tone data; inferred: read in the code, not tried in the emulator	med
+func	08c1e6	CWodSlider_SetFlag0	Flag bit 0	high
+func	08c272	CWodSlider_SetValue	16-bit value	high
+func	08c2e6	CWodSlider_GetValue	16-bit value	high
+func	08c314	CWodSlider_SetFlag6	Flag bit 6	high
+func	08c3a0	CWodSlider_SetFlag7	Flag bit 7	high
+func	08c42c	CWodSlider_SetStep	Step byte; inferred: read in the code, not tried in the emulator	med
+func	08c45a	CWodSlider_GetMin	16-bit minimum; inferred: read in the code, not tried in the emulator	med
+func	08c490	CWodSlider_SetMin	16-bit minimum; inferred: read in the code, not tried in the emulator	med
+func	08c500	CWodSlider_GetMax	16-bit maximum; inferred: read in the code, not tried in the emulator	med
+func	08c536	CWodSlider_SetMax	16-bit maximum; inferred: read in the code, not tried in the emulator	med
+func	08c5a6	CWodSlider_OnValue	Takes the new value from the display manager	high
+func	08c5d2	CWodSlider_Build	Number, attribute, value, minimum, maximum, flags, step; inferred: read in the code, not tried in the emulator	med
+func	08c7da	CWodSpeller_SetValue	16-bit value	high
+func	08c7f2	CWodSpeller_GetValue	16-bit value	high
+func	08c7fe	CWodSpeller_SetMin	Word at +0xDA; inferred: read in the code, not tried in the emulator	med
+func	08c806	CWodSpeller_SetMax	Word at +0xD8; inferred: read in the code, not tried in the emulator	med
+func	08c80e	CWodSpeller_SetStep	Low byte of +0xD6; inferred: read in the code, not tried in the emulator	med
+func	08c828	CWodSpeller_SetFlag8	Flag bit 8	high
+func	08c858	CWodSpeller_SetFlag15	Flag bit 15	high
+func	08c888	CWodSpeller_SetText1	Text before the value; inferred: read in the code, not tried in the emulator	med
+func	08c90e	CWodSpeller_SetText2	Text after the value; inferred: read in the code, not tried in the emulator	med
+func	08c994	CWodSpeller_OnValue	Takes the new value from the display manager	high
+func	08c9c0	CWodSpeller_Build	Value, limits, flags and both texts; updates send only the value	high
+func	08cbfe	CWodList_AddRow	One more row, up to 25	high
+func	08cc28	CWodList_Clear	Empties all rows	high
+func	08ccc8	CWodList_MarkMoved	Never called	high
+func	08ccd0	CWodList_SetSelection	Selected row; inferred: read in the code, not tried in the emulator	med
+func	08cce8	CWodList_GetFirst	Getter	high
+func	08ccf4	CWodList_SetListId	List number	high
+func	08cd0c	CWodList_SetCursor	Cursor row	high
+func	08cd1a	CWodList_SetVisibleRows	0-11, otherwise 6	high
+func	08cd38	CWodList_AppendAlign	Alignment in a cell	high
+func	08cd9a	CWodList_AppendSpacing	Spacing in a cell	high
+func	08ce08	CWodList_AppendUtf16	Text in a cell	high
+func	08ce76	CWodList_SetRowAttribute	Attribute of a row	high
+func	08ced6	CWodList_AppendAscii	Text in a cell	high
+func	08cf38	CWodList_AppendUtf16Z	Text in a cell	high
+func	08cfc4	CWodList_SetAscii	Replaces the text of a cell	high
+func	08d066	CWodList_OnRequest	Display manager asks for rows: answers with element 0x30	high
+func	08d16a	CWodList_Build	Elements 0x30 rows, 0x31 first page, 0x32 one row, 0x33 invalid	high
+func	08db52	CWodMenuEntry_Build	Entry text or its sub-page	high
+func	08dcb6	CWodMenuEntry_SetPage	Links a page to the entry	high
+func	08dcda	CWodMenuBase_dtor	Destructor	high
+func	08dcfc	CWodMenu_dtor	Destructor	high
+func	08dd1e	CWodMenu_ctor	Constructor	high
+func	08dd90	CWodMenu_AddEntry	Up to 6 entries	high
+func	08ddc2	CWodMenu_SetAttribute	16-bit attribute	high
+func	08ddda	menu_set_cursor	Cursor of a menu	high
+func	08ddee	CWodMenu_GetCursor	Cursor	high
+func	08ddfa	CWodMenu_Build	Menu data; mode 1 and 3 only the open entry	high
+func	08e186	CWodMenu_SetOpenEntry	Attribute bits 3-5 = open entry	high
+func	08e1b8	CWodMenu_GetOpenEntry	Attribute bits 3-5	high
+func	08e1d2	CWodMenu_OnItemSelected	Passes the selection to the entry or its page	high
+func	08e2de	CWodMenu_OnValue	Passes a value to the page	high
+func	08e416	CWodMenu_OnLongPress	Passes method 4 on; inferred: read in the code, not tried in the emulator	med
+func	08e4f6	CWodMenu_OnListRequest	Asks each page	high
+func	08e5a0	CWodMenu_OnCursor	Cursor moved	high
+func	08e65c	CWodPageBase_dtor	Destructor	high
+func	08e67e	CWodPage_dtor	Destructor	high
+func	08e6ae	CWodPage_V7_Empty	Empty, method 7 of the class	high
+func	08e6b0	CWodPopup_dtor	Destructor	high
+func	08e6e0	CWodPage_AddItem	Up to 30 items	high
+func	08e714	CWodPage_ReplaceItem	Replaces the item with this number or adds it	high
+func	08e7da	CWodPage_RemoveItem	Takes the item out	high
+func	08e8b4	CWodPage_SetEntryBit	Remembers the menu entry that shows it	high
+func	08e8dc	CWodPage_SetSize	Byte +0xD; inferred: read in the code, not tried in the emulator	med
+func	08e8f4	CWodPage_SetCursor	Cursor item	high
+func	08e908	CWodPage_GetCursor	Cursor item	high
+func	08e914	CWodPage_SetAttribute	16-bit attribute	high
+func	08e92c	CWodPage_Build	Head of 6 bytes and all items; update without changes = nothing	high
+func	08ebac	CWodPage_OnItemSelected	Sets the cursor and calls the item	high
+func	08ec92	CWodPage_OnValue	Calls the item with a value	high
+func	08ed94	CWodPage_OnLongPress	Calls method 4 of the item; inferred: read in the code, not tried in the emulator	med
+func	08ee96	CWodPage_OnListRequest	Asks each item	high
+func	08ef3a	CWodPage_OnCursor	Cursor moved	high
+func	08ef5c	CWodPopup_ctor	Popup of a function unit	high
+func	08efd6	CWodPopup_Build	Message 0x14 (new) or 0x15 (update)	high
+func	08f23c	CWodPopup_OnCursor	Cursor moved	high
+func	08f25e	CWodScreen_dtor	Destructor	high
+func	08f28e	CWodScreen_V2_Empty	Empty, method 2 of the class	high
+func	08f290	CWodScreen_Refresh	Calls method 2	high
+func	08f2be	CWodScreen_Build	Messages 0x10 menu, 0x11 menu update, 0x12 page, 0x13 page update	high
+func	08f52e	CWodScreen_SetOpenEntry	Open entry of the menu	high
+func	08f556	CWodScreen_OnItemSelected	Passes on to the menu	high
+func	08f5c6	CWodScreen_OnLongPress	Passes method 5 on to the menu; inferred: read in the code, not tried in the emulator	med
+func	08f65c	CWodScreen_OnValue	Passes on to the menu	high
+func	08f6f2	CWodScreen_OnListRequest	Passes on to the menu	high
+func	08f774	CWodScreen_OnCursor	Passes on to the menu	high
+func	08f7ca	CFuBase_dtor	Destructor	high
+func	08f7fe	CFuBase_V1_Empty	Empty, method 1 of the class	high
+func	08f800	CFuBase_V2_Empty	Empty, method 2 of the class	high
+func	08f802	CFuBase_V3_Empty	Empty, method 3 of the class	high
+func	08f804	CFuBase_V4_Empty	Empty, method 4 of the class	high
+func	08f806	CFuBase_V5_Empty	Empty, method 5 of the class	high
+func	08f808	CFuBase_V6_Return0	Returns 0, method 6 of the class	high
+func	08f80e	CFuBase_V7_Return0	Returns 0, method 7 of the class	high
+func	08f814	CFuBase_V8_Empty	Empty, method 8 of the class	high
+func	08f816	CFuBase_V9_Empty	Empty, method 9 of the class	high
+func	08f818	CFuBase_V10_Empty	Empty, method 10 of the class	high
+func	08f81a	CFuBase_V11_Empty	Empty, method 11 of the class	high
+func	08f81c	CFuBase_V13_Empty	Empty, method 13 of the class	high
+func	08f81e	CFuBase_V14_Empty	Empty, method 14 of the class	high
+func	08f820	CFuBase_HasRequest	Is a display request with this priority standing (4 places)	high
+func	08f84a	fu_request_display	Asks for the screen with a priority; up to 4 standing requests	high
+func	08f93e	CFuBase_RequestPopup	FURUCOM_DISPLAY_REQUEST kind 0x10, or 0x12 when it replaces an old priority	high
+func	08f9d2	CFuBase_ReleasePopup	Kind 0x14	high
+func	08fa20	CFuBase_ReleaseDisplay	Kind 4: takes a standing request back	high
+func	08fa9e	CFuBase_RefuseFocus	Answer 0x81 to an unanswered 0x80	high
+func	08fb5c	CFuBase_RefuseSetting	Answer 0x01 to an unanswered 0x00	high
+func	08fbfe	CFuBase_RequestDataExchange	Sends data to another function unit, waits 400 ms, 3 repeats, up to 6 bytes	high
+func	08fdd8	CFuBase_ShowScreen	Sends a complete screen, up to 4096 bytes	high
+func	090008	CFuBase_ShowPopup	Sends a complete popup	high
+func	0900b4	CFuBase_UpdatePopup	Sends only the changed popup items	high
+func	090164	CFuBase_UpdateScreen	Sends only the changed screen parts	high
+func	090364	CFuBase_OnDisplayEvent	Events: 0x80 selected, 0x82/0x83/0xA3 value, 0x90 cursor, 0xB0 list rows wanted, 0xBF menu entry opened, below 0x17 screen answer	high
+func	090904	CFuBase_ProcessDataExchange	Answers and repeats of the data exchange	high
+func	090c12	CFuBase_OnMenuEntryOpened	One-hot entry number 1-6, draws that entry	high
+func	090cbe	CFuBase_SetDisplayOwner	Calls method 2 screen given or taken, method 3 popup given or taken	high
+func	090de8	CFuBase_ReleaseBuffer	Returns an unused message buffer	high
+func	090e08	CFuBase_HandleBaseMessage	0x26 key, 0x4E display event, 0x5F data exchange, 0x70 display owner, 0xFC timeout, others to method 14	high
+func	090fac	CFuBase_IsShown	0 screen, 1 popup	high
+func	090fc4	CMainItemBase_dtor	Destructor	high
+func	090fe6	CMainTone_V2_Return0	Returns 0, method 2 of the class	high
+func	090fec	CMainTone_V5_Return0	Returns 0, method 5 of the class	high
+func	090ff2	CMainTone_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	090ffe	CMainItem_dtor2	Destructor	high
+func	091020	CMainItem_ctor	Constructor	high
+func	091086	CMainTone_dtor	Destructor	high
+func	0910a8	CMainTone_V1_Return0	Returns 0, method 1 of the class	high
+func	0910ae	CMainTitle_dtor	Destructor	high
+func	0910d0	CMainTitle_V1_Return0	Returns 0, method 1 of the class	high
+func	0910d6	CMainItem_dtor3	Destructor	high
+func	0910f8	CMainPageBase_V7_Empty	Empty, method 7 of the class	high
+func	0910fa	CMainPageBase_dtor	Destructor	high
+func	09115c	CMainScreen_ctor	Main screen with all page kinds	high
+func	091dfe	CFuMain_BaseCtor	Function unit 0x0C	high
+func	091ebc	CFuMain_V1_Empty	Empty, method 1 of the class	high
+func	091ebe	CFuMain_V4_Empty	Empty, method 4 of the class	high
+func	091ec0	CFuMain_V9_Empty	Empty, method 9 of the class	high
+func	091ec2	CFuMain_V11_Empty	Empty, method 11 of the class	high
+func	091ec4	CFuMain_V14_Empty	Empty, method 14 of the class	high
+func	091ec6	CallbackTimer_Call	Runs the callback of a timer message	high
+func	091eee	CFuMain_dtor	Destructor	high
+func	092048	CFuMain_OnMessage	All messages of the main screen task (task 9)	high
+func	092770	FuMain_get	Single instance of the main unit	high
+func	0927b4	CFuMain_HandlePMStateChanges	5 screen on, 4 off, 3 ignition off with bus awake	high
+func	0929d0	CFuMain_HandleInternalReset	Language set back to 0x37FF and sent to the others	high
+func	092ade	CFuMain_OnSettingsChanged	Redraws, puts the language in MS frame byte 1044f06	high
+func	092b86	CFuMain_Subscribe	Messages of task 9	high
+func	092c9e	CFuMain_Task	Start and message loop	high
+func	092cba	FuMain_ctor	Function unit 0x0C	high
+func	092d5a	CFuMain_Init	Start: black screen, clock line, tab list, EEPROM 0x84 must be 0x5A	high
+func	092f8e	CFuMain_SetBlankPage	Radio menu: blank page with clock on or off (messages 0xF9, 0xFA); inferred: read in the code, not tried in the emulator	med
+func	093010	CFuMain_OnRadioWantsMain	Message 0xFB: shows the audio page; inferred: read in the code, not tried in the emulator	med
+func	09305a	CFuMain_OnScreenGiven	Draws the main screen	high
+func	0930b8	CFuMain_OnPopupGiven	Popup given: display safe popup or the second popup; the old name is wrong	high
+func	09312a	CFuMain_SendTestMode	Posts HMI_SYSTEM_SETTINGS_TEST_MODE, not called	high
+func	09317e	CFuMain_DrawScreen	Draws and restarts the 2000 ms refresh	high
+func	09320e	CFuMain_DrawPopup	Draws the popup of the main unit	high
+func	093268	CFuMain_OnKey	0xE0 (main) and 0xFF (settings: asks function unit 0x0D for the display)	high
+func	0932e8	CFuMain_UpdateNow	Clock, date and changes, not called	high
+func	09337c	CFuMain_OnRefreshTimer	Every 2000 ms: clock, date and changed items	high
+func	093422	CFuMain_OnStartupTimeout	4000 ms after start: PM_FU_MAIN_COMPLETE	high
+func	09345a	CFuMain_OnShutdownTimeout	1500 ms after shut-down: PM_FU_MAIN_COMPLETE	high
+func	093492	FuMain_on_data_exchange	0x00 language change, 0x10/0x12 language set, 0x80 display request	high
+func	093810	CFuMain_OnPreSendDataExchange	Fills the bytes of 0x80 and 0x81	high
+func	09389a	CFuMain_OnDataExchangeSent	After 0x81 takes the display back with priority 200	high
+func	0938c2	CFuMain_OnItemSelected	Tab pressed: gives the display to its unit; without a unit to the board computer	high
+func	09398c	CFuMain_HasStartPage	Radio on and audio active, or the radio type shows its own page; inferred: read in the code, not tried in the emulator	med
+func	093a06	CFuMain_GetStartTab	Tab to open: phone, board computer or audio; inferred: read in the code, not tried in the emulator	med
+func	093a96	CFuMain_HandleActiveAudio	Message 0x38: audio active	high
+func	093b3a	CFuMain_HandleEhuHmiActive	Message 0x39: radio display bit	high
+func	093bfe	CFuMain_OnCursor	Remembers the last tab	high
+func	093c26	CMainMenuEntry_ctor	Constructor	high
+func	093c8e	CMainScreen_Refresh	Calls method 2	high
+func	093cbc	CMainMenuEntry_dtor2	Destructor	high
+func	093cde	CMainMenuEntry_dtor3	Destructor	high
+func	093d00	CMainScreen_dtor	Destructor	high
+func	093e2c	CMainScreen_BuildStandbyMenu	Menu with one page, clock line and date line	high
+func	093eb8	FuMain_rebuild_main_page	Back to the one-page menu with the last tab	high
+func	093ef0	CMainScreen_BuildSecondMenu	Menu with one page (index 2); inferred: read in the code, not tried in the emulator	med
+func	093f4e	CMainScreen_ShowSecondMenu	Not called	high
+func	093f6e	CMainScreen_ShowTabs	Switches to the tab menu	high
+func	093f78	FuMain_build_tab_list	Tabs by the kind of radio	high
+func	094510	CMainScreen_SetBlankPage	Tab menu or blank page	high
+func	09452c	CMainScreen_UpdateClock	Time %2d:%02d (! instead of : without sync) and date %02d.%02d.20%02d	high
+func	09466a	FuMain_select_tab	Cursor of the tab menu	high
+func	09468a	CMainScreen_GetTab	Present tab	high
+func	0946a8	CMainScreen_SendClock	Sends time and date	high
+func	094726	CMainScreen_Build	Screen, time, date and the icon of the blank page	high
+func	0947d0	CMainScreen_SetActiveFus	Tab grey (0x4000) or usable (0x8000) by the active function unit bits	high
+func	094b06	CMainScreen_TabToFu	Function unit of tab 1-4	high
+func	094b32	FuMain_fu_to_tab	Tab of a function unit, 0 = none	high
+func	094b6e	FuMain_store_last_tab	Remembers the tab	high
+func	094b96	CMainPageItem_dtor	Destructor	high
+func	094bb8	CMainPage_V7_Empty	Empty, method 7 of the class	high
+func	094bba	CMainPage_dtor	Destructor	high
+func	094bea	CMainPage_ctor	Six items: outside temperature, four climate items, time; inferred: read in the code, not tried in the emulator	med
+func	094ed2	CMainPageAudio_V7_Empty	Empty, method 7 of the class	high
+func	094ed4	CMainPageAudio_dtor	Destructor	high
+func	094f04	CMainPageAudio_Setup	Page 1 audio: icons of TA, TP, CD, RDS, items 7-17; inferred: read in the code, not tried in the emulator	med
+func	09510c	CMainPageAudio_BuildUpdate	Default	high
+func	095138	CMainPageBc_V7_Empty	Empty, method 7 of the class	high
+func	09513a	CMainPageBc_dtor	Destructor	high
+func	09516a	CMainPageBc_Setup	Page 5 with range, distance and consumption (names, values, units), or page 1 with the date when none is configured	high
+func	0953b2	CMainPageBc_BuildUpdate	Default	high
+func	0953de	CMainPagePhoneItem_dtor	Destructor	high
+func	095400	CMainPagePhone_V7_Empty	Empty, method 7 of the class	high
+func	095402	CMainPagePhone_dtor	Destructor	high
+func	095432	CMainPagePhone_ctor	Page 2 phone; inferred: read in the code, not tried in the emulator	med
+func	09575c	CMainPagePhone_BuildUpdate	Default	high
+func	095788	CMainPageNaviItem_dtor	Destructor	high
+func	0957aa	CMainPageNavi_V7_Empty	Empty, method 7 of the class	high
+func	0957ac	CMainPageNavi_dtor	Destructor	high
+func	0957dc	CMainPageNavi_ctor	Page 4 navigation; inferred: read in the code, not tried in the emulator	med
+func	095b0a	CMainPageNavi_BuildUpdate	Default	high
+func	095b36	CMainPageStandbyItem_dtor	Destructor	high
+func	095b58	CMainPageStandby_V7_Empty	Empty, method 7 of the class	high
+func	095b5a	CMainPageStandby_dtor	Destructor	high
+func	095b8a	CMainPageStandby_ctor	Page 0: temperature, climate, time and date; inferred: read in the code, not tried in the emulator	med
+func	095ef8	CMainPageStandby_BuildUpdate	Default	high
+func	095f24	CMainPageStandby2Item_dtor	Destructor	high
+func	095f46	CMainPageStandby2_V7_Empty	Empty, method 7 of the class	high
+func	095f48	CMainPageStandby2_dtor	Destructor	high
+func	095f78	CMainPageStandby2_ctor	Page 0x0F: the same without the date; inferred: read in the code, not tried in the emulator	med
+func	096280	CMainPageStandby2_BuildUpdate	Default	high
+func	0962ac	CMainPageComboItem_dtor	Destructor	high
+func	0962ce	CMainPageComboItem_dtor2	Destructor	high
+func	0962f0	CMainPageComboItem_ctor	Constructor	high
+func	096356	CMainPageCombo_V7_Empty	Empty, method 7 of the class	high
+func	096358	CMainPageCombo_dtor	Destructor	high
+func	0963bc	CMainPageCombo_ctor	Constructor	high
+func	096412	CMainPageCombo_Setup	Page 0x90 (board computer values), 0x91 (date) or 0x92 (phone and board computer type radio); inferred: read in the code, not tried in the emulator	med
+func	096a6c	CMainPageCombo_SetAudioActive	Page 0x90: audio line or date line	high
+func	096aac	CMainPageBlank_Setup	Page 0x93: blank page with header; inferred: read in the code, not tried in the emulator	med
+func	096cb4	CMainPageDriving_V7_Empty	Empty, method 7 of the class	high
+func	096cb6	CMainPageDriving_dtor	Destructor	high
+func	096ce6	CMainPageDriving_Setup	Same items as the board computer page, used for radio type 8	high
+func	096f2e	CMainPageDriving_BuildUpdate	Default	high
+func	096f5a	CDisplaySafePopupItem_dtor	Destructor	high
+func	096f7c	CDisplaySafePopup_V7_Empty	Empty, method 7 of the class	high
+func	096f7e	CDisplaySafePopup_dtor	Destructor	high
+func	096fae	CDisplaySafePopup_ctor	Popup layout 0x12 with one text	high
+func	09708c	CDisplaySafePopup_SetKind	0 only program, 1 with the word SAFE	high
+func	097094	CDisplaySafePopup_BuildUpdate	Texts 44 Display SAFE and 45 Program Display, centred	high
+func	09714c	CSettingsItem_dtor	Destructor	high
+func	09716e	CFuSettings_BaseCtor	Function unit 0x0D	high
+func	09722c	CFuSettings_V1_Empty	Empty, method 1 of the class	high
+func	09722e	CFuSettings_V3_Empty	Empty, method 3 of the class	high
+func	097230	CFuSettings_V4_Empty	Empty, method 4 of the class	high
+func	097232	CFuSettings_V9_Empty	Empty, method 9 of the class	high
+func	097234	CFuSettings_V11_Empty	Empty, method 11 of the class	high
+func	097236	CFuSettings_V13_Empty	Empty, method 13 of the class	high
+func	097238	CFuSettings_V14_Empty	Empty, method 14 of the class	high
+func	09723a	CSettingsTone_V2_Return0	Returns 0, method 2 of the class	high
+func	097240	CSettingsTone_V5_Return0	Returns 0, method 5 of the class	high
+func	097246	CSettingsTone_V6_Get	Getter: byte (object + 4), method 6 of the class	high
+func	097252	CSettingsItem_ctor	Constructor	high
+func	0972a8	CSettingsItem_dtor2	Destructor	high
+func	0972ca	CSettingsTone_dtor	Destructor	high
+func	0972ec	CSettingsTone_V1_Return0	Returns 0, method 1 of the class	high
+func	0972f2	CSettingsTitle_dtor	Destructor	high
+func	097314	CSettingsTitle_V1_Return0	Returns 0, method 1 of the class	high
+func	09731a	CFuSettings_dtor	Destructor	high
+func	09744c	CFuSettings_OnMessage	Messages of task 10	high
+func	097636	CFuSettings_Instance	Single instance 1039a1c	high
+func	099ebc	CFuSettings_Subscribe	Messages 0x54, 0x65, 0x70, 0x26, 0x9E, 0x109, 0x8D, 0xE5	high
+func	099f26	CFuSettings_Task	Start and message loop	high
+func	099f42	CFuSettings_Init	Settings database, both screens, 300 ms alarm	high
+func	099fb0	CFuSettings_OnScreenGiven	Opens the settings menu	high
+func	09a06c	CFuSettings_DrawScreen	Draws a screen	high
+func	09a0ae	CFuSettings_OpenScreen	Resets all pages, opens the menu with the cursor on its start entry	high
+func	09a1da	CFuSettings_SendTestMode	Posts HMI_SYSTEM_SETTINGS_TEST_MODE with 1 or 0	high
+func	09a1fa	CFuSettings_OnKey	0xFF long: test mode on or off; 0xFF short: back, then main screen; 0xE0: main screen	high
+func	09a308	CFuSettings_OnItemSelected	Selection in the settings	high
+func	09a4cc	CFuSettings_OnDataExchange	Main screen gives the display	high
+func	09a554	CFuSettings_OnPreSendDataExchange	Fills the bytes of 0x80 and 0x81	high
+func	09a5de	CFuSettings_OnDataExchangeSent	After 0x81 takes the display with priority 200	high
+func	09a612	CFuSettings_GoToMain	Asks function unit 0x0C to take the display	high
+func	09a656	CFuSettings_SendHeader	Header line refresh	high
+func	09a6e8	CFuSettings_OnSettingsChanged	Puts ignition logic in MS frame byte 1044f08 bit 0, refreshes marks and texts	high
+func	09a750	CFuSettings_Execute	Every 300 ms while shown: clock and changes	high
+func	09a7a2	CSetTimePage_dtor	Destructor	high
+func	09a7d2	CSetTimePage_OnValue	Default	high
+func	09a802	CSetTimePage_Setup	Page 0x50: time, date, automatic sync, five number fields with limits	high
+func	09abd8	CSetTimePage_LoadTime	Clock time into the fields unless they are being set	high
+func	09ac28	CSetTimePage_LoadDate	Clock date into the fields unless they are being set	high
+func	09ac90	CSetTimePage_BuildUpdate	Refreshes the fields	high
+func	09adba	CSetTimePage_OnItemSelected	5 time, 7 date, 9 automatic sync, 11 hour, 13 minute, 21 day, 23 month, 25 year	high
+func	09b126	CSetTimePage_Refresh	Empty	high
+func	09b128	CSetTimePage_OnClose	Back to the closed look	high
+func	09b13e	CSetTimePage_IsOpen	State not 0	high
+func	09b150	CSetTimePage_Close	Texts grey, state 0	high
+func	09b25c	CSetTimePage_Open	Usable texts, sync mark; entry 9 greyed without a sync source	high
+func	09b41a	CSetUnitsPage_dtor	Destructor	high
+func	09b44a	CSetUnitsPage_V3_Return0	Returns 0, method 3 of the class	high
+func	09b450	CSetUnitsPage_Setup	Page 0x16 with four choices	high
+func	09b594	CSetUnitsPage_Choose	Sets the units	high
+func	09b5b8	CSetUnitsPage_OnSettingsChanged	Moves the mark	high
+func	09b6c6	CSetUnitsPage_BuildUpdate	Refresh	high
+func	09b75c	CSetUnitsPage_OnItemSelected	6 Europe SI, 7 Japan, 8 Great Britain, 9 USA	high
+func	09b816	CSetUnitsPage_Refresh	Empty	high
+func	09b818	CSetUnitsPage_OnClose	Closed look	high
+func	09b82e	CSetUnitsPage_IsOpen	State	high
+func	09b83a	CSetUnitsPage_Close	Closed look	high
+func	09b926	CSetUnitsPage_Open	Usable texts	high
+func	09ba2c	CSetLanguageItem_dtor	Destructor	high
+func	09ba4e	CSetLanguagePage_dtor	Destructor	high
+func	09bad0	CSetLanguagePage_Setup	Page 0x12 with a list	high
+func	09bbf6	CSetLanguagePage_GetCount	Number of languages offered	high
+func	09bc02	CSetLanguagePage_FillList	Languages of the language set (EEPROM 0x336), the present one with a mark	high
+func	09befe	CSetLanguagePage_BuildUpdate	Refresh	high
+func	09bf8e	CSetLanguagePage_Open	Opens the list on the present language	high
+func	09bfd0	CSetLanguagePage_Close	Closed look	high
+func	09bff8	CSetLanguagePage_IsOpen	State	high
+func	09c004	CSetLanguagePage_GetChoice	Last chosen row, 0xFF = back	high
+func	09c010	CSetLanguagePage_OnValue	Row chosen: sets the language; 0xFF back to the menu	high
+func	09c0e8	CSetLanguagePage_OnSettingsChanged	Fills the list again	high
+func	09c124	CSetLanguagePage_OnItemSelected	Back and main page	high
+func	09c184	CSetLanguagePage_Refresh	Empty	high
+func	09c186	CSetLanguagePage_OnClose	Fills again if the language set changed	high
+func	09c1bc	CSetDayNightPage_dtor	Destructor	high
+func	09c1ec	CSetDayNightPage_V3_Return0	Returns 0, method 3 of the class	high
+func	09c1f2	CSetDayNightPage_Setup	Page 0x16 with three choices	high
+func	09c32c	CSetDayNightPage_OnSettingsChanged	Moves the mark	high
+func	09c362	CSetDayNightPage_SetMark	0 day, 1 night, 2 automatic	high
+func	09c424	CSetDayNightPage_BuildUpdate	Refresh	high
+func	09c4ba	CSetDayNightPage_OnItemSelected	6 automatic, 7 always day, 8 always night	high
+func	09c568	CSetDayNightPage_Refresh	Empty	high
+func	09c56a	CSetDayNightPage_IsOpen	State	high
+func	09c576	CSetDayNightPage_Close	Short texts 33, 34, 35	high
+func	09c62e	CSetDayNightPage_Open	Long texts 37, 38, 39	high
+func	09c6fc	CSetDayNightPage_OnClose	Closed look	high
+func	09c712	CSetIgnitionPage_V7_Empty	Empty, method 7 of the class	high
+func	09c714	CSetIgnitionPage_dtor	Destructor	high
+func	09c744	CSetIgnitionPage_V3_Return0	Returns 0, method 3 of the class	high
+func	09c74a	CSetIgnitionPage_Setup	Page 0x16 with explaining text only	high
+func	09c89a	CSetIgnitionPage_SetTexts	Off: texts 125-127; on: texts 121-124	high
+func	09c9b2	CSetIgnitionPage_BuildUpdate	Refresh with the texts	high
+func	09cb4c	CSetIgnitionPage_OnItemSelected	Only back and main page	high
+func	09cb6a	CSetIgnitionPage_Refresh	Empty	high
+func	09cb6c	CSetContrastPage_dtor	Destructor	high
+func	09cb9c	CSetContrastPage_V3_Return0	Returns 0, method 3 of the class	high
+func	09cba2	CSetContrastPage_Setup	Number field -12 to +12	high
+func	09cd7e	CSetContrastPage_OnClose	Closed look	high
+func	09cd94	CSetContrastPage_BuildUpdate	Refresh of the value	high
+func	09ce56	CSetContrastPage_OnItemSelected	Back and main page	high
+func	09cec4	CSetContrastPage_OnNumber	Value turned: sets the contrast at once	high
+func	09cf28	CSetContrastPage_OnSettingsChanged	Takes the value over	high
+func	09cf64	CSetContrastPage_Refresh	Empty	high
+func	09cf66	CSetContrastPage_IsOpen	State	high
+func	09cf72	CSetContrastPage_Close	Page 0x16 with texts 118-120	high
+func	09d07a	CSetContrastPage_Open	Page 0x54 with the number field	high
+func	09d102	CAudioSettingsPage_V7_Empty	Empty, method 7 of the class	high
+func	09d104	CAudioSettingsPage_dtor	Destructor	high
+func	09d134	CAudioSettingsPage_V3_Return0	Returns 0, method 3 of the class	high
+func	09d13a	CSystemSettingsPage_dtor	Destructor	high
+func	09d16a	CSystemSettingsPage_V3_Return0	Returns 0, method 3 of the class	high
+func	09d170	CAudioSettingsPage_Setup	Page 0x16 with six lines	high
+func	09d2d8	CAudioSettingsPage_SetTexts	Fixed English texts: Fader, Balance; Sound; TA, SDVC; External In Volume; On Volume; PTY	high
+func	09d3d4	CAudioSettingsPage_BuildUpdate	Refresh	high
+func	09d45c	CAudioSettingsPage_OnItemSelected	Only back and main page	high
+func	09d47a	CAudioSettingsPage_Refresh	Empty	high
+func	09d47c	CSystemSettingsPage_Setup	Page 0x16 with six lines	high
+func	09d5e4	CSystemSettingsPage_SetTexts	Texts 18-23	high
+func	09d6d4	CSystemSettingsPage_BuildUpdate	Refresh	high
+func	09d782	CSystemSettingsPage_OnItemSelected	Only back and main page	high
+func	09d7a0	CSystemSettingsPage_Refresh	Empty	high
+func	09d7a2	CSettingsRootScreen_dtor	Destructor	high
+func	09d7fc	CSettingsRootScreen_Refresh	Texts and clock	high
+func	09d822	CSettingsRootScreen_Execute	Refresh and send	high
+func	09d85a	CSettingsRootScreen_SendHeader	Header line	high
+func	09d87e	CSettingsRootScreen_Reset	Header Audio Settings, menu level	high
+func	09d8bc	CSettingsRootScreen_Build	Screen, header, icon, clock	high
+func	09d9c6	CSettingsRootScreen_Setup	Menu Audio and System, only for the EHU2 kind of radio	high
+func	09db6e	CSettingsRootScreen_OnItemSelected	Back to the menu level	high
+func	09dbbe	CSettingsRootScreen_UpdateClock	Clock text	high
+func	09dc50	CSettingsMenuEntry_dtor	Destructor	high
+func	09dc72	CSettingsScreen_dtor	Destructor	high
+func	09dd48	CSettingsScreen_Refresh	Clock and all pages	high
+func	09dd96	CSettingsScreen_Execute	Refresh and send	high
+func	09ddce	CSettingsScreen_SendHeader	Header line	high
+func	09ddf2	CSettingsScreen_Reset	Closes all pages, texts 18-23, header Settings	high
+func	09dea6	CSettingsScreen_Build	Screen, header, icons, clock	high
+func	09dff4	CSettingsScreen_GetPage	Menu entry 1-6 to page number 0 time, 1 language, 2 units, 3 contrast, 5 day/night, 4 ignition logic	high
+func	09e09e	CSettingsScreen_Setup	Menu with 6 entries; without ignition logic for radio type 8	high
+func	09e352	CSettingsScreen_OnItemSelected	Opens the page of the entry or passes the selection to it; entry 6 switches at once	high
+func	09e6de	CSettingsScreen_OnSettingsChanged	Marks and texts	high
+func	09e7d2	CSettingsScreen_UpdateClock	Clock text	high
+func	09e864	SettingsDB_Instance	Single instance 10413b4	high
+func	09e8a4	SettingsDB_ctor	Start values: contrast 0, language 1, units 0, ignition logic 0, day/night 2	high
+func	09e902	SettingsDB_dtor	Destructor	high
+func	09e924	SettingsDB_GetContrast	-12 to 12	high
+func	09e930	SettingsDB_GetLanguage	0-13	high
+func	09e938	SettingsDB_GetUnits	0 Europe SI, 1 Japan, 2 Great Britain, 3 USA	high
+func	09e940	SettingsDB_GetIgnitionLogic	1 = radio follows the ignition	high
+func	09e94c	SettingsDB_GetDayNight	0 day, 1 night, 2 automatic	high
+func	09e954	SettingsDB_ChangeContrast	Sets, announces, stores	high
+func	09e974	SetContrast	Contrast -12 to 12	high
+func	09e9e6	SettingsDB_ChangeLanguage	Sets, announces, stores	high
+func	09ea02	SetLanguage	Language and text tables	high
+func	09eaa0	SettingsDB_ChangeUnits	Sets, announces, stores	high
+func	09eabc	SetUnits	Units, also in MS frame byte 1044f07 bits 0-1	high
+func	09eb54	SettingsDB_ChangeIgnitionLogic	Sets, announces, stores	high
+func	09eb74	SetIgnitionLogic	0 or 1	high
+func	09ebe6	SettingsDB_ChangeDayNight	Sets, announces, stores	high
+func	09ec02	SetDayNightMode	0, 1, 2	high
+func	09ec72	SettingsDB_Init	Last key number from clock RAM 0x9C, loads its place; after a cold start key 0	high
+func	09ed04	SettingsDB_OnPersonalisation	0x425: command 1 store, 2 recall, for key 0-5	high
+func	09ee70	SettingsDB_StoreForKey	Message 0x8D: stores for the last key	high
+func	09ee94	SettingsDB_StorePacked	EEPROM 0x324 + 3 x key	high
+func	09eefa	SettingsDB_LoadPacked	Loads, or start values when bit 17 is missing	high
+func	09efe6	RetrieveDefaultValues	Night, contrast 0, ignition logic on, language EEPROM 0x85 bits 0-3, units EEPROM 0x86 bits 0-1	high
+func	09f160	SettingsDB_AnnounceChanges	SETTINGS_CHANGED with bits 0 contrast, 1 language, 2 units, 3 ignition logic, 4 day/night	high
+func	09f25e	SettingsDB_IsValid	Bit 17	high
+func	09f274	SettingsDB_Unpack	Bits 0-7 contrast, 8-11 language, 12-13 units, 14 ignition logic, 15-16 day/night	high
+func	09f34e	SettingsDB_Pack	Same with bit 17 set	high
+func	09f392	SetLastKnownKey	Clock RAM 0x9C	high
+func	09f3e6	SettingsDB_EraseAll	All six places 0	high
+func	09f426	SettingsDB_GetDefaults	EEPROM 0x85 and 0x86 for a DPID	high
+func	09f496	SettingsDB_AccessDefaultLanguage	EEPROM 0x85 read or write by diagnosis	high
+func	09f508	SettingsDB_AccessDefaultUnits	EEPROM 0x86 read or write by diagnosis	high
+func	09f590	Gateway_Task	Waits for event 0x100, runs the handler of every new LS frame	high
+func	09f626	Gateway_MarkFrame	Frame has news	high
+func	09f640	Gateway_SetHandlers	Handler and indication function of a place 0-16	high
+func	09f66e	Gateway_OnCanIndication	Message 0xBF	high
+func	09f6e8	Gateway_Init	Handler table	high
+func	09f736	Gateway_TakeMark	Reads and clears the mark	high
+func	09f76c	Gateway_FillTable	All 17 handlers	high
+func	09f8ae	Gateway_Handle110	Distance counters to MS frame	high
+func	09fa2e	Gateway_Handle188	0x188 (12-bit value and validity) to MS frame 0x189 (the fuel counter 0x130 is not passed on)	high
+func	09fade	Gateway_Handle170	Power mode and key bits to MS frame	high
+func	09fc80	Gateway_Handle235	Dimming to MS frame	high
+func	09fd0a	Gateway_Handle425	Personalisation to MS frame	high
+func	09fd8a	Gateway_Handle108	Rpm, speed, engine state to MS frame	high
+func	09ff2c	Gateway_Handle145	Coolant temperature to MS frame	high
+func	09ffbc	Gateway_Handle155	Climate load signals to MS frame	high
+func	0a0156	Gateway_Handle305	Three bits of 0x305 to MS frame	high
+func	0a028e	Gateway_Handle350	Outside temperature to MS frame	high
+func	0a03b8	Gateway_Handle175	0x175 byte 0 bit 2 to MS frame	high
+func	0a0458	Gateway_Handle230	0x230 to MS frame	high
+func	0a0514	Gateway_Handle450	0x450 to MS frame	high
+func	0a0628	Gateway_Handle090	0x090 to MS frame; inferred: read in the code, not tried in the emulator	med
+func	0a0758	Gateway_Handle11a	Reverse gear signal; inferred: read in the code, not tried in the emulator	med
+func	0a076a	Gateway_Handle470	LS 0x470 byte 0 bits 0-2 to MS frame 0x4F2, only when that frame is received	high
+func	0a0824	Gateway_Handle4e0	Module presence and status of the display itself; inferred: read in the code, not tried in the emulator	med
+func	0a0974	Gateway_Indicate110	Mark 0	high
+func	0a0990	Gateway_Indicate188	Mark 1, frame 0x188	high
+func	0a09ac	Gateway_Indicate170	Mark 2	high
+func	0a09c8	Gateway_Indicate235	Mark 4	high
+func	0a09e4	Gateway_Indicate425	Mark 5	high
+func	0a0a00	Gateway_Indicate108	Mark 6; a changed engine data bit also marks 0, 7, 8	high
+func	0a0a5a	Gateway_Indicate145	Mark 7; a changed gate bit also marks 1	high
+func	0a0aac	Gateway_Indicate155	Mark 8	high
+func	0a0ac8	Gateway_Indicate305	Mark 9	high
+func	0a0ae4	Gateway_Indicate350	Mark 10	high
+func	0a0b00	Gateway_Indicate175	Mark 11	high
+func	0a0b1c	Gateway_Indicate230	Mark 12	high
+func	0a0b38	Gateway_Indicate090	Mark 14; inferred: read in the code, not tried in the emulator	med
+func	0a0b54	Gateway_Indicate450	Mark 13	high
+func	0a0b70	Gateway_Indicate11a	Mark 3; a changed gate bit also marks 6; inferred: read in the code, not tried in the emulator	med
+func	0a0bc2	Gateway_Indicate470	Mark 15, frame 0x470	high
+func	0a0bde	Gateway_IndicatePlace16	Mark 16	high
+func	0a0bfc	Gateway_UpdateReverse	Reverse from 0x350 byte 0 bit 4 or gear 8 of 0x11A	high
+func	0a0d0e	Isf_Task	Start and message loop	high
+func	0a0d24	Isf_Subscribe	Messages 0xE4, 0xD8, 0xDC, 0xDD	high
+func	0a0d86	Isf_OnMessage	Timer and GPS time exchange with radio (0x41) and climate (0x48)	high
+func	0a0f7e	Isf_OnFrame	Service 0x46 answers and requests: 01 02 GPS time, 03 00/02/03 timers	high
+func	0a1352	Isf_Empty	Empty	high
+func	0a1354	Isf_OnRadioSendError	Transfer to the radio failed	high
+func	0a13c8	Isf_OnClimateSendError	Transfer to the climate unit failed	high
+func	0a140e	Isf_Init	Two alarms	high
+func	0a144c	Isf_SetAlarm	Waiting time per partner	high
+func	0a14b4	Isf_CancelAlarm	Stops it	high
+func	0a1516	Isf_ExecuteTimeout	Answer 5 to the clock	high
+func	0a1594	Isf_SendError	Refusal with a reason	high
+func	0a1654	Isf_SendTimerAnswer	Answer to set or delete timer	high
+func	0a177c	Isf_SendTimerNotification	Timer time reached	high
+func	0a1898	Isf_SetState	State per partner	high
+func	0a18d0	Isf_GetState	State per partner	high
+func	0a1902	Isf_PartnerIndex	0x41 = 0, 0x48 = 1	high
+func	0a1962	Isf_IsKnownPartner	0x41 or 0x48	high
+func	0a1988	Key_Subscribe	Messages of the key handler (task 13)	high
+func	0a1a1a	Key_Task	Start and message loop	high
+func	0a1a30	Key_Init	Key table, steering wheel table, key groups	high
+func	0a1c7c	Key_OnMessage	Messages of task 13	high
+func	0a1e14	Key_GetTestBits	Three bytes with all keys seen since the last request (DPID)	high
+func	0a1e44	Key_OnFrame201	0x201 received: posts 3 bytes	high
+func	0a1e9e	Key_ProcessGroupRequest	A local function unit wants a key group	high
+func	0a2026	Key_ProcessGroupRelease	Gives it back	high
+func	0a210a	Key_ProcessGroupTransfer	Hands it to another unit	high
+func	0a2206	Key_ProcessGroupAllow	Mask who may take it	high
+func	0a22e8	Key_ProcessGroupLock	Locks it	high
+func	0a23e2	Key_ProcessPriorityState	Display owner changed: knob and steering wheel keys follow the owner	high
+func	0a24dc	Key_HandleKeyEventFrame	3 bytes: state and kind, key code, hold count or clicks	high
+func	0a2908	Key_HandleFudeFrame	Key group messages 0x90-0x95 from other units	high
+func	0a3034	Key_HandleGroupAlarm	No answer within 250 ms	high
+func	0a318e	Key_HandleEcuLost	Unit gone: its key groups return to the start state	high
+func	0a3372	Key_SendPushButton	Message 0x26: unit, key, 0 pressed, 1 long, 2 released, 3 cancelled	high
+func	0a345c	Key_SendRotary	Message 0x27: unit, key, clicks	high
+func	0a354c	Key_SendGroupRequest	0x90	high
+func	0a3582	Key_SendGroupGrant	0x92	high
+func	0a35b8	Key_SendGroupRefused	0x93	high
+func	0a35d6	Key_SendGroupTransfer	0x91	high
+func	0a360c	Key_SendTransferGrant	0x94	high
+func	0a3640	Key_SendTransferRefused	0x95	high
+func	0a365e	Key_SendGroupFude	46 source destination type group 00	high
+func	0a376a	Key_NotifyGroupUser	Message 0x2E	high
+func	0a37d6	Key_SendRequestResponse	Message 0x28	high
+func	0a385c	Key_SendTransferResponse	Message 0x2C	high
+func	0a38cc	Key_MayTakeGroup	Tests the allow mask	high
+func	0a3924	Key_FindIndex	Key code to place 0-31, or -1	high
+func	0a3a04	Key_RememberForTest	Sets the DPID bit of the key	high
+func	0a3c0c	Swc_BuildEvent	Steering wheel button as a 0x201-like event; count of 100 ms; stuck after 600	high
+func	0a3d9e	Swc_SendToMs	Sends the event on MS-CAN	high
+func	0a3e42	Swc_Handle	Buttons every 100 ms; rollers every (EEPROM 0x81 + 1)th frame	high
+func	0a3fa6	Swc_OnRoller	Signed 5-bit value	high
+func	0a4034	Swc_OnButton	Counts while pressed	high
+func	0a40ba	Swc_Dispatch	Roller or button	high
+func	0a410e	Swc_ReleaseAll	Sends released for every pressed button	high
+func	0a420c	Swc_OnFrame175	0x175 received: new, same or released button	high
+func	0a4354	Key_InjectFromConsole	Test console: roller 0x83 or press 0x84; inferred: read in the code, not tried in the emulator	med
+func	0a4414	Key_TranslateForEhu2	Other key codes for the EHU2 kind of radio; inferred: read in the code, not tried in the emulator	med
+func	0a44e0	Key_SetEhu2Mode	Frame bit and owner of group 3; inferred: read in the code, not tried in the emulator	med
+func	0a4546	Key_GetEhu2Mode	Reads the bit	high
+func	0a4560	Swc_ReadButton	0x175 byte 5 high nibble 3/4/5, byte 6, byte 5 low nibble 4/5, byte 7 to key code	high
+func	0a4642	Swc_ButtonIndex	0x81-0x84 to 0-3, 0x91-0x93 to 4-6	high
+func	0a46a0	Swc_OnRepeatAlarm	Every 100 ms while pressed	high
+func	0a46fc	Swc_OnSupervisionAlarm	No frame for 250 ms: all released	high
+func	0a4718	CLanguage_ctor	Start values: language 1, language set 0x37FF	high
+class	0d3008	CBcTextItem_vt	Item with a text of a board computer value	high
+class	0d3028	CBcValueItem_vt	Item with a value and its unit	high
+class	0d30fc	CAverageSpeed_vt	Average speed	high
+class	0d32d8	CBcFunction_vt	Base of all board computer values	high
+class	0d33b0	CRollingCounter_vt	16-bit counter from the bus	high
+class	0d33d8	DistanceCounter_vt	0x110 distance counter	high
+class	0d3400	FuelCounter_vt	0x130 fuel counter	high
+class	0d3428	ParkHeaterCounter_vt	Fuel counter of the park heater	high
+class	0d345c	CBcMenuItemBase_vt	Item base	high
+class	0d3474	CBcTitleItem_vt	Title item	high
+class	0d34b4	CBcPopupItemBase_vt	Item base	high
+class	0d34e4	CBcPopupIcon_vt	Icon item	high
+class	0d352c	CBcPopupText_vt	Text item	high
+class	0d3a00	FuBC_vt	Function unit 0x04 board computer	high
+class	0d3b2c	CTripDistance_vt	Distance	high
+class	0d3bf8	CParkHeaterCounter_vt	Counter of the park heater	high
+class	0d3c10	CConsumptionBase_vt	Consumption base	high
+class	0d4090	IC_vt	Instantaneous consumption	high
+class	0d4908	OAT_vt	Outside temperature	high
+class	0d49c0	CIceWarningStringItem_vt	Item	high
+class	0d49d8	CIceWarningTextItem_vt	Item	high
+class	0d4a18	CIceWarningPopup_vt	Popup slippery road	high
+class	0d4af8	CAbsConsumption_vt	Fuel used	high
+class	0d4be0	CAvgConsumption_vt	Average consumption	high
+class	0d4cb0	CBcResetItemBase_vt	Item base	high
+class	0d4cd4	CBcResetAllItem_vt	Item All values	high
+class	0d4d1c	CBcMenuPage_vt	Page BC 1 or BC 2	high
+class	0d4d64	CTyrePressurePage_vt	Page tyres	high
+class	0d4db8	CTextItem256_vt	Item with a long text	high
+class	0d4ddc	CBcFunctionNameItem_vt	Item with a name	high
+class	0d4e6c	CBCFunctionItem_vt	Item with a value	high
+class	0d4eb4	CBcResetNameItem_vt	Item with a name that can be reset	high
+class	0d4efc	CBcListItem_vt	Item	high
+class	0d4f14	CBcSubmenuItem_vt	Menu entry	high
+class	0d4f5c	CBcMainMenu_vt	Menu board computer	high
+class	0d4f9c	CBcScreenItem_vt	Item	high
+class	0d4fb4	CBcScreenIcon_vt	Icon item	high
+class	0d4ff4	CBcScreenTitle_vt	Title item	high
+class	0d5034	CBcScreenResetText_vt	Text item	high
+class	0d507c	CBcScreen_vt	Screen board computer	high
+class	0d50cc	CInputEngineOn_vt	Input engine running	high
+class	0d50ec	CInputPowerMode_vt	Input power mode	high
+class	0d510c	CInputSpeed_vt	Input speed	high
+class	0d512c	CInputFuelCutOff_vt	Input fuel cut-off	high
+class	0d514c	CInputParticleFilter_vt	Input particle filter	high
+class	0d516c	CInputOutsideTemp_vt	Input outside temperature	high
+class	0d518c	CInputCoolant_vt	Input coolant temperature	high
+class	0d51ac	CInputFuelSensor_vt	Input tank sensor	high
+class	0d51cc	CCounterDistance_vt	Distance since the last reading	high
+class	0d5214	CCounterFuel_vt	Fuel since the last reading	high
+class	0d525c	CCounterParkHeater_vt	Park heater fuel since the last reading	high
+class	0d52a4	CTestTextItem_vt	Text line of a test page	high
+class	0d52bc	CTestHeaderItem_vt	Header of a test page	high
+class	0d5320	CTestPage_vt	Base of the test pages	high
+class	0d54f8	CTestPageHeater_vt	Test page Heater	high
+class	0d5648	CTestPageDimming_vt	Test page Dimming	high
+class	0d56c8	CTestInput_vt	Input of a test page	high
+class	0d57b0	CTestPageOat_vt	Test page OA Temp	high
+class	0d590c	CTestPageBc_vt	Test page BC	high
+class	0d5a64	CTestPageClock_vt	Test page Clock	high
+class	0d5b4c	CTestPageCc_vt	Test page CC	high
+class	0d5d48	CTimerIconItem_vt	Item	high
+class	0d5d60	CTimerTextItem_vt	Item	high
+class	0d5da8	CTimerButtonItem_vt	Item	high
+class	0d5e2c	CTimerPage_vt	Page timer	high
+class	0d6b10	CRange_vt	Range	high
+class	0d6bbc	CRangePopupItem_vt	Items of the range warning popup	high
+class	0d6bd4	CRangePopupTone_vt	Tone item	high
+class	0d6c14	CRangePopup_vt	Range warning popup	high
+class	0d6c5c	CTimerOptItem_vt	Items of the timer options page	high
+class	0d6c74	CTimerOptTone_vt	Tone item	high
+class	0d6cb4	CTimerOptTitle_vt	Title item	high
+class	0d6cf8	CTimerOptMenuEntry_vt	Menu entry	high
+class	0d6d40	CTimerOptMenu_vt	Menu with the title Timer	high
+class	0d6d80	CTimerOptPage_vt	Page with the three timer modes	high
+class	0d6dc8	CTimerOptScreen_vt	Screen timer options	high
+class	0d6f20	CCcMonitor_vt	Check control monitor base: signal, debounce, latch	high
+class	0d6f68	CCcMon_BrakeLightSwitch_vt	Monitor of check control message 1	high
+class	0d6fb0	CCcMon_PowerSteeringOil_vt	Monitor of check control message 2	high
+class	0d6ff8	CCcMon_AccWindscreen_vt	Monitor of check control message 3	high
+class	0d7040	CCcMon_RemoteBattery_vt	Monitor of check control message 4	high
+class	0d7088	CCcMon_CoolantLevel_vt	Monitor of check control message 8	high
+class	0d70d0	CCcBitMonitor_vt	Monitor of one CAN bit through a getter function	high
+class	0d7118	CCcMon_TyreLossFL_vt	Monitor of check control message 41	high
+class	0d7160	CCcMon_TyreLossFR_vt	Monitor of check control message 42	high
+class	0d71a8	CCcMon_TyreLossRL_vt	Monitor of check control message 43	high
+class	0d71f0	CCcMon_TyreLossRR_vt	Monitor of check control message 44	high
+class	0d7238	CCcMon_TyreLowFL_vt	Monitor of check control message 36	high
+class	0d7280	CCcMon_TyreLowFR_vt	Monitor of check control message 37	high
+class	0d72c8	CCcMon_TyreLowRL_vt	Monitor of check control message 38	high
+class	0d7310	CCcMon_TyreLowRR_vt	Monitor of check control message 39	high
+class	0d7358	CCcMon_TyreCheck_vt	Monitor of check control message 40	high
+class	0d73a0	CCcMon_TyreAxleFront_vt	Monitor of check control message 45	high
+class	0d73e8	CCcMon_TyreAxleRear_vt	Monitor of check control message 46	high
+class	0d7430	CCcMon_Safeguard_vt	Monitor of check control message 5	high
+class	0d7478	CCcMon_WasherFluid_vt	Monitor of check control message 6	high
+class	0d74c0	CCcMon_BrakePads_vt	Monitor of check control message 7	high
+class	0d7508	CCcMon_FrontFogLeft_vt	Monitor of check control message 9	high
+class	0d7550	CCcMon_FrontFogRight_vt	Monitor of check control message 10	high
+class	0d7598	CCcMon_HighBeamLeft_vt	Monitor of check control message 13	high
+class	0d75e0	CCcMon_HighBeamRight_vt	Monitor of check control message 14	high
+class	0d7628	CCcMon_TurnFrontLeft_vt	Monitor of check control message 11	high
+class	0d7670	CCcMon_TurnFrontRight_vt	Monitor of check control message 12	high
+class	0d76b8	CCcMon_LowBeamLeft_vt	Monitor of check control message 15	high
+class	0d7700	CCcMon_LowBeamRight_vt	Monitor of check control message 16	high
+class	0d7748	CCcMon_ParkingLeft_vt	Monitor of check control message 17	high
+class	0d7790	CCcMon_ParkingRight_vt	Monitor of check control message 18	high
+class	0d77d8	CCcMon_BrakeLightLeft_vt	Monitor of check control message 19	high
+class	0d7820	CCcMon_BrakeLightRight_vt	Monitor of check control message 20	high
+class	0d7868	CCcMon_ReverseRight_vt	Monitor of check control message 23	high
+class	0d78b0	CCcMon_ReverseLeft_vt	Monitor of check control message 22	high
+class	0d78f8	CCcMon_TurnRearLeft_vt	Monitor of check control message 25	high
+class	0d7940	CCcMon_TurnRearRight_vt	Monitor of check control message 26	high
+class	0d7988	CCcMon_RearFogRight_vt	Monitor of check control message 29	high
+class	0d79d0	CCcMon_RearFogLeft_vt	Monitor of check control message 30	high
+class	0d7a18	CCcMon_TailLeft_vt	Monitor of check control message 32	high
+class	0d7a60	CCcMon_TailRight_vt	Monitor of check control message 33	high
+class	0d7aa8	CCcMon_ThirdBrakeLight_vt	Monitor of check control message 35	high
+class	0d7af0	CCcMon_TrailerBrakeLight_vt	Monitor of check control message 21	high
+class	0d7b38	CCcMon_TrailerReverse_vt	Monitor of check control message 24	high
+class	0d7b80	CCcMon_TrailerTurnLeft_vt	Monitor of check control message 27	high
+class	0d7bc8	CCcMon_TrailerTurnRight_vt	Monitor of check control message 28	high
+class	0d7c10	CCcMon_TrailerRearFog_vt	Monitor of check control message 31	high
+class	0d7c58	CCcMon_TrailerTail_vt	Monitor of check control message 34	high
+class	0d7cfc	CCcMessage_vt	Check control message, text only	high
+class	0d7d1c	CCcMessageTyre_vt	Check control message with one tyre pressure	high
+class	0d7d3c	CCcMessageAxle_vt	Check control message with two tyre pressures	high
+class	0d8004	CCcPopupItemA_vt	Popup item	high
+class	0d801c	CCcPopupItemB_vt	Popup item	high
+class	0d805c	CCcPopupTyre_vt	Popup with one pressure	high
+class	0d80a4	CCcPopupAxle_vt	Popup with two pressures	high
+class	0d811c	CCcPopupBase_vt	Popup base	high
+class	0d8164	CCcPopupTyreCheck_vt	Popup tyre check	high
+class	0d81ac	CCcPopupText_vt	Popup with text only	high
+class	0d8868	CFuCC_vt	Function unit 0x0B check control	high
+class	0d891c	CWodItem_vt	Item base: number, attribute, data	high
+class	0d895c	CWodRawItem_vt	Item with raw data	high
+class	0d899c	CWodSliderItem_vt	Item with an 8-byte value field	high
+class	0d89dc	CWodSpeller_vt	Item with value and two texts	high
+class	0d8a1c	CWodTextItem_vt	Item with a text	high
+class	0d8a64	CWodList_vt	List item, up to 25 rows	high
+class	0d8aac	CWodMenuEntry_vt	Menu entry with sub-page	high
+class	0d8af4	CWodMenuBase_vt	Menu base	high
+class	0d8b0c	CWodMenu_vt	Menu, up to 6 entries	high
+class	0d8b4c	CWodPageBase_vt	Page base	high
+class	0d8b64	CWodPage_vt	Page, up to 30 items	high
+class	0d8bac	CWodPopup_vt	Popup, message types 0x14/0x15	high
+class	0d8bf4	CWodScreen_vt	Screen of one function unit	high
+class	0d8e20	CFuBase_vt	Function unit base	high
+class	0d8ea0	CMainItemBase_vt	Item base of the main screen	high
+class	0d8eb8	CMainTone_vt	Icon item of the blank page	high
+class	0d8ef8	CMainTitle_vt	Time and date line	high
+class	0d8f38	CMainPageBase_vt	Page base of the main screen	high
+class	0d96a8	CFuMain_vt	Function unit 0x0C main screen	high
+class	0d9858	CMainScreen_vt	Main screen with tabs	high
+class	0d98a8	CMainPageItem_vt	Item	high
+class	0d98c0	CMainPage_vt	Page with six items	high
+class	0d9908	CMainPageAudio_vt	Page audio	high
+class	0d9950	CMainPageBc_vt	Page board computer	high
+class	0d9998	CMainPagePhoneItem_vt	Item	high
+class	0d99b0	CMainPagePhone_vt	Page phone	high
+class	0d99f8	CMainPageNaviItem_vt	Item	high
+class	0d9a10	CMainPageNavi_vt	Page navigation	high
+class	0d9a58	CMainPageStandbyItem_vt	Item	high
+class	0d9a70	CMainPageStandby_vt	Page standby with date	high
+class	0d9ab8	CMainPageStandby2Item_vt	Item	high
+class	0d9ad0	CMainPageStandby2_vt	Page standby without date	high
+class	0d9b18	CMainPageComboItem_vt	Item	high
+class	0d9b30	CMainPageCombo_vt	Combined page	high
+class	0d9b78	CMainPageDriving_vt	Page board computer for radio type 8	high
+class	0d9bc0	CDisplaySafePopupItem_vt	Item	high
+class	0d9bd8	CDisplaySafePopup_vt	Popup when the display is not programmed	high
+class	0d9c20	CSettingsItem_vt	Item	high
+class	0d9c38	CSettingsTone_vt	Icon item	high
+class	0d9c78	CSettingsTitle_vt	Header item	high
+class	0d9df4	CFuSettings_vt	Function unit 0x0D settings	high
+class	0d9e78	CSetTimePage_vt	Page time and date	high
+class	0d9ec0	CSetUnitsPage_vt	Page units	high
+class	0d9f0c	CSetLanguagePage_vt	Page language	high
+class	0d9f54	CSetDayNightPage_vt	Page day and night	high
+class	0d9fa0	CSetIgnitionPage_vt	Page ignition logic	high
+class	0d9fec	CSetContrastPage_vt	Page contrast	high
+class	0da07c	CAudioSettingsPage_vt	Page audio, information only	high
+class	0da0c4	CSystemSettingsPage_vt	Page system, information only	high
+class	0da158	CSettingsRootScreen_vt	Settings menu for the EHU2 kind of radio	high
+class	0da1c4	CSettingsScreen_vt	Settings menu	high
+eeprom	000006	ee_cc_debounce	8 bytes: debounce time of check control class 1-8, unit 2.5 s; all 0 on this car	high
+eeprom	00000e	ee_oat_rise_slow	Outside temperature rising below 10 km/h: time constant, bits 0-5 x 1, 4, 32, 256 s by bits 6-7 (CE = 3584 s)	high
+eeprom	00000f	ee_oat_rise_mid	Same from 13 to 60 km/h (89 = 288 s)	high
+eeprom	000010	ee_oat_rise_fast	Same from 60 km/h or with cold engine (3C = 60 s)	high
+eeprom	000011	ee_oat_hold	Seconds the value is held after driving off (3C = 60 s)	high
+eeprom	000012	ee_oat_offset	Subtracted from the displayed temperature, 0.5 C steps	high
+eeprom	000013	ee_oat_wakeups	Number of 15-minute wake-ups while parked, FF = no limit	high
+eeprom	000014	ee_bc_enable1	Bit 0 board computer, 1 fuel used BC1, 2 instantaneous consumption, 3 average consumption BC1, 4 distance BC1, 5 average speed BC1, 6 park heater counter, 7 range	high
+eeprom	000015	ee_bc_enable2	Bit 0 distance BC2, 1 average consumption BC2, 2 fuel used BC2, 3 average speed BC2, 4 timer, 5 ice warning, 6 range warnings	high
+eeprom	000016	ee_bc1_avg_dist	Average consumption BC1: km, 16 bit, written at ignition off	high
+eeprom	000018	ee_bc1_avg_fuel	Average consumption BC1: fuel in 50 ml, 16 bit	high
+eeprom	00001a	ee_bc2_avg_dist	Same for BC2	high
+eeprom	00001c	ee_bc2_avg_fuel	Same for BC2	high
+eeprom	00001e	ee_tank_sensor	8 sensor values of the tank curve	high
+eeprom	000026	ee_tank_litres	8 tank contents in 0.5 l for these sensor values	high
+eeprom	00002e	ee_range_tc_time	Tank content filter: time constant in steps of 500 ms	high
+eeprom	00002f	ee_range_tc_dist	Tank content filter: distance constant in km	high
+eeprom	000030	ee_range_tc_step	Largest change of the tank content per step, 0.5 l	high
+eeprom	000031	ee_range_refill_diff	Refuelling is recognised from this difference, 0.5 l	high
+eeprom	000032	ee_range_rfc_on	Refill check starts below this content, 0.5 l	high
+eeprom	000033	ee_range_rfc_off	Refill check ends above this content, 0.5 l	high
+eeprom	000034	ee_range_rc_time	Consumption filter: time constant in steps of 500 ms	high
+eeprom	000035	ee_range_rc_stored	Stored consumption in ml/km, at least 5	high
+eeprom	000036	ee_range_cold_dist	Distance after a cold start that does not count, 125 m	high
+eeprom	000037	ee_range_level_mid	Below this content (0.5 l) distance constant 2 counts	high
+eeprom	000038	ee_range_dist1	Distance constant 1 in km (full tank)	high
+eeprom	000039	ee_range_level_low	Below this content (0.5 l) distance constant 3 counts	high
+eeprom	00003a	ee_range_dist2	Distance constant 2 in km	high
+eeprom	00003b	ee_range_dist3	Distance constant 3 in km	high
+eeprom	00003c	ee_range_refill_n1	Samples for the refuelling comparison	high
+eeprom	00003d	ee_range_refill_n2	Samples for the new tank content	high
+eeprom	000081	ee_swc_roller_div	Only every (n+1)th roller frame of the steering wheel is used	high
+eeprom	000084	ee_programmed	5A = display is programmed, else the popup Program Display; not the language	high
+eeprom	000085	ee_default_language	Bits 0-3 start value of the language, bit 7 choice of the names BC 1 / BC 2	high
+eeprom	000086	ee_default_units	Bits 0-1 start value of the units	high
+eeprom	000096	ee_radio_kind	Bits 0 radio, 1 telephone, 2 navigation, 3 board computer: tabs of the main page; low half 8 = display without radio	high
+eeprom	000097	ee_tyres	Bit 3: tyre pressure system fitted	high
+eeprom	0000a1	ee_cc_enable	5 bytes: one enable bit per check control group, byte 0 bit 0 = check control	high
+eeprom	0000d2	ee_range_warn	Range warning at this many km	high
+eeprom	0000d3	ee_range_critical	Second warning and --- at this many km	high
+eeprom	0000db	ee_cc_stored	7 bytes: stored check control errors, bit n-1 = message n	high
+eeprom	000304	ee_cc_heal	32 bytes: healing counters, six of 5 bits per 32 bits	high
+eeprom	000324	ee_key_settings	Six places of 3 bytes, one per key: bits 0-7 contrast, 8-11 language, 12-13 units, 14 ignition logic, 15-16 day/night, 17 valid	high
+eeprom	000336	ee_language_set	Bit list of the languages in the menu	high
+table	0d31a4	bc_speed_cfg	Average speed BC1, BC2: {EEPROM byte, bit mask, clock RAM distance, clock RAM time} 16 bit each	high
+table	0d3bcc	bc_distance_cfg	Distance BC1, BC2: {EEPROM byte, bit mask, clock RAM rest, clock RAM distance}	high
+table	0d4bb0	bc_fuel_cfg	Fuel used BC1, BC2: {EEPROM byte, bit mask, clock RAM counter, clock RAM rest}	high
+table	0d4c98	bc_avg_cfg	Average consumption BC1, BC2: {EEPROM byte, bit mask, EEPROM distance, EEPROM fuel}	high
+table	0d4148	bc_inst_cfg	Instantaneous consumption: EEPROM byte 0x14, bit mask 4	high
+table	0d6bb8	bc_range_cfg	Range: EEPROM byte 0x14, bit mask 0x80	high
+table	0d49b0	oat_cfg	EEPROM addresses 0E-13 and clock RAM addresses 61-67 of the outside temperature	high
+table	0da7f0	key_table	Key codes: code, kind, rotary, fixed unit, group	high
+table	0daa70	key_groups	Key groups	high
+ram	102a2ec	fubc	Board computer unit, one instance	high
+ram	1036460	fucc	Check control unit; entries of 0x18 bytes at +0x5B0 (state at +4), display state at +0x5A8, shown entry at +0xA00	high
+ram	10413b4	settings_db	Settings: contrast, +4 language, +8 units, +0xC ignition logic, +0x10 day/night	high
+ram	10347a4	distance_counter	Pointer to the distance counter	high
+ram	10347a8	fuel_counter	Pointer to the fuel counter	high
+ram	10347a0	oat_hold_end	Time at which the outside temperature may rise again after driving off	high
+ram	10023b0	oat_moving	Hysteresis 10 / 13 km/h	high
+ram	10418a8	language_now	Language of the texts	high
+ram	10418ac	language_set_now	Bit list of the languages offered	high
+ram	10418b0	units_now	Units used by the board computer	high
+ram	10347b8	cc_debounce_ticks	Debounce times in 500 ms	high
+ram	10414b4	isf_state	State of the clock and timer exchange per partner	high
+ram	1041774	key_group_state	Key group arrays start here; inferred: one entry per group	med
+ram	10414eb	swc_event	Steering wheel event for MS 0x206: state, code, count	high
+ram	10414ee	key_seen_bits	Three bytes, keys seen since the last request	high
+ram	1045029	swc_buttons	LS 0x175 byte 5	high
+ram	104502a	swc_left_roller	LS 0x175 byte 6	high
+ram	1039a18	fumain_ready	1 = main screen object exists	high
+ram	103479c	fubc_ready	1 = board computer object exists	high

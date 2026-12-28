@@ -1,0 +1,98 @@
+// FUN_ram_00056946 @ ram:00056946  (200 bytes)
+
+void FUN_ram_00056946(int param_1)
+
+{
+  short sVar1;
+  int iVar2;
+  uint uVar3;
+  
+  *(undefined1 *)(param_1 + 0x914) = 1;
+  *(undefined1 *)(param_1 + 0x918) = 0;
+  *(undefined1 *)(param_1 + 0x68) = 0;
+  *(undefined1 *)(param_1 + 0x69) = 1;
+  *(undefined1 *)(param_1 + 0x6a) = 0;
+  *(undefined1 *)(param_1 + 0x71) = 0;
+  *(undefined4 *)(param_1 + 0x6c) = 0;
+  *(undefined1 *)(param_1 + 0x70) = 0;
+  *(undefined1 *)(param_1 + 0xd) = 0;
+  *(undefined1 *)(param_1 + 0x73) = 0;
+  sVar1 = *(short *)(*(int *)(param_1 + 0x124) + 0x18);
+  *(undefined1 *)(param_1 + 0x74) = 0;
+  (**(code **)(*(int *)(param_1 + 0x124) + 0x1c))(param_1 + 0xf8 + (int)sVar1);
+  for (uVar3 = 0; uVar3 < *(byte *)(param_1 + 0x1d9); uVar3 = uVar3 + 1 & 0xff) {
+    iVar2 = *(int *)(uVar3 * 0xd8 + param_1 + 0x208);
+    (**(code **)(iVar2 + 0xf4))((int)*(short *)(iVar2 + 0xf0) + uVar3 * 0xd8 + param_1 + 0x1dc);
+  }
+  FUN_ram_00054850(param_1 + 0x6ec);
+  *(undefined1 *)(param_1 + 0xd9) = 0;
+  *(undefined1 *)(param_1 + 0xc9) = 0;
+  FUN_ram_00054ff0(param_1 + 0x7c,0);
+  FUN_ram_000550a8(param_1 + 0x7c,0);
+  *(undefined1 *)(param_1 + 0xde) = 0;
+  return;
+}
+
+
+/* ---- disassembly ----
+ram:00056946  add -0xc,sp
+ram:00056948  st.w lp,0x8[sp]
+ram:0005694c  mov 0x1,r17
+ram:0005694e  st.w r28,0x4[sp]
+ram:00056952  st.w r29,0x0[sp]
+ram:00056956  mov r6,r29
+ram:00056958  st.b r17,0x914[r29]
+ram:0005695c  st.b r0,0x918[r29]
+ram:00056960  st.b r0,0x68[r29]
+ram:00056964  mov 0x1,r16
+ram:00056966  st.b r16,0x69[r29]
+ram:0005696a  st.b r0,0x6a[r29]
+ram:0005696e  st.b r0,0x71[r29]
+ram:00056972  st.w r0,0x6c[r29]
+ram:00056976  ld.w 0x124[r29],r10
+ram:0005697a  st.b r0,0x70[r29]
+ram:0005697e  st.b r0,0xd[r29]
+ram:00056982  st.b r0,0x73[r29]
+ram:00056986  ld.h 0x18[r10],r14
+ram:0005698a  st.b r0,0x74[r29]
+ram:0005698e  ld.w 0x1c[r10],r12
+ram:00056992  movea 0xf8,r29,r6
+ram:00056996  add r14,r6
+ram:00056998  mov 0x569a0,lp
+ram:0005699e  jmp [r12]
+ram:000569a0  mov 0x0,r28
+ram:000569a2  br 0x000569ce
+ram:000569a4  LAB_ram_000569a4: mulhi 0xd8,r28,r17
+ram:000569a8  mov r17,r11
+ram:000569aa  add r29,r11
+ram:000569ac  ld.w 0x208[r11],r10
+ram:000569b0  movea 0x1dc,r29,r16
+ram:000569b4  ld.h 0xf0[r10],r14
+ram:000569b8  ld.w 0xf4[r10],r13
+ram:000569bc  add r16,r17
+ram:000569be  mov 0x569ca,lp
+ram:000569c4  mov r14,r6
+ram:000569c6  add r17,r6
+ram:000569c8  jmp [r13]
+ram:000569ca  add 0x1,r28
+ram:000569cc  zxb r28
+ram:000569ce  LAB_ram_000569ce: ld.bu 0x1d9[r29],r11
+ram:000569d2  cmp r11,r28
+ram:000569d4  bc 0x000569a4
+ram:000569d6  movea 0x6ec,r29,r6
+ram:000569da  jarl 0x00054850,lp
+ram:000569de  st.b r0,0xd9[r29]
+ram:000569e2  st.b r0,0xc9[r29]
+ram:000569e6  movea 0x7c,r29,r6
+ram:000569ea  mov 0x0,r7
+ram:000569ec  jarl 0x00054ff0,lp
+ram:000569f0  movea 0x7c,r29,r6
+ram:000569f4  mov 0x0,r7
+ram:000569f6  jarl 0x000550a8,lp
+ram:000569fa  st.b r0,0xde[r29]
+ram:000569fe  ld.w 0x4[sp],r28
+ram:00056a02  ld.w 0x0[sp],r29
+ram:00056a06  ld.w 0x8[sp],lp
+ram:00056a0a  add 0xc,sp
+ram:00056a0c  jmp [lp]
+*/

@@ -1,0 +1,1490 @@
+func	00897c	os_idle_hook_low	Empty idle hook	high
+func	00897e	os_stack_overflow_hook	Empty; called from idle with the number of the task whose stack guard word was overwritten	high
+func	008980	os_make_ready	(task) Marks a task ready and sets its bit in the ready mask 0x1002AA0	high
+func	0089ce	os_first_set	(mask) Index of the highest set bit = the highest-priority ready task (19 = CAN is the highest, 0 = idle the lowest); 20 = none	high
+func	0089ea	os_current_task	Number of the running task	high
+func	0089f6	os_task_state	(task) State byte: 0 dormant, 1 ready, 2 running, 3 sleeping, 4 waiting for mail, 5 waiting for event flags, 6 waiting for semaphore, 7 = bad number	high
+func	008a18	os_schedule	Switches to the highest-priority ready task unless in an interrupt or the scheduler is locked	high
+func	008b7c	os_is_locked	Scheduler locked?	high
+func	008b94	os_lock	Scheduler lock count + 1	high
+func	008ba6	os_unlock	Scheduler lock count - 1, then schedule	high
+func	008bd4	os_exit_task	Running task ends itself (state 0)	high
+func	008c1c	os_start_task	(task) Builds the stack from the task table 0xC076C and makes the task ready; error 4 for number >= 20	high
+func	008c92	os_in_interrupt	True inside an interrupt	high
+func	008caa	os_block	(state) Running task leaves the ready mask with this state	high
+func	008cf2	os_sleep_forever	Running task to state 3 without a timer	high
+func	008d16	os_sleep	(ms) Running task sleeps; 0 = only yield	high
+func	008d56	os_tick_timers	Every 1 ms: counts the OS time 0x1044DE0 and wakes tasks whose timer is due; reloads periodic timers	high
+func	008e38	os_set_timer	(first ms, period ms) Timer of the running task	high
+func	008e6a	os_timer_left	(task) Remaining ms of a task's timer	high
+func	008eb4	os_clear_timer	(task) Stops a task's timer unless it sleeps	high
+func	008efe	os_clear_oneshot	(task) Clears the timer when it has no period	high
+func	008f2c	os_sem_try	(sem) Counter - 1, or error 7 when 0	high
+func	008f68	os_sem_poll	(sem) Schedule, then os_sem_try	high
+func	008f8e	os_sem_reset	(sem) Counter = 0	high
+func	008fc2	os_sem_wait	(sem, timeout ms) 0 = got it, 7 = timeout, 15 = called in an interrupt	high
+func	0090a0	os_sem_post	(sem) Counter + 1 up to the maximum in 0xC0759; hands it to the best waiting task	high
+func	00919a	os_mail_take	Takes the first entry out of the running task's mailbox; error 10 = empty	high
+func	009228	os_mail_wait	(&msg, timeout ms) Waits for mail in the running task's own box; error 10 = nothing came	high
+func	0092a8	os_mail_send	(task, msg) Puts a pointer into another task's mailbox; error 11 = full (counted at 0x1000000)	high
+func	009380	os_flag_set	(mask) Sets global event flags (only bits 0x11F exist) and wakes tasks waiting for all of theirs	high
+func	00940a	os_flag_clear	(mask) Clears global event flags	high
+func	009440	os_flag_get	Current event flags	high
+func	00944c	os_flag_wait	(mask, timeout ms) Waits until all flags in mask are set; 7 = timeout	high
+func	0094f4	os_init	Clears all task blocks, semaphore start values from 0xC0758, starts task 0	high
+func	0095c2	os_start	Picks the first task and switches to it; never returns	high
+func	00964c	task_idle	Task 0, lowest priority: checks the stack guard words, resets when the OS time nears overflow (0xFE488BFF ms = 49 days), HALT until the next interrupt	high
+func	00969e	os_check_stack_guards	Number of the task whose guard word is no longer 0x12345678, else 0	high
+func	0096d4	os_repair_ready_mask	Puts tasks marked ready but missing in the mask back	high
+func	009742	os_stack_error_flag	Runs the guard check and latches a flag at 0x1000004	high
+func	009766	concat16	Joins two 16-bit values	high
+func	009792	can_task_init	Set-up of the periodic task: IVLAN services, diagnostics, DTC self-test, device controls, watchdog alive table	high
+func	0097c2	can_task_every_5ms	Each 5 ms slot of the periodic task: alive mark, one step of the ADC converter	high
+func	0097dc	can_task_10ms	Every 10 ms: IVLAN timers, CAN stack (can_periodic_task), diagnostics, DTC self-test, theft protection step, console	high
+func	00984e	can_task_20ms	Every 20 ms: only toggles a debug pin	high
+func	009894	can_task_40ms	Every 40 ms: only toggles a debug pin	high
+func	0098da	can_task_80ms	Every 80 ms: only toggles a debug pin	high
+func	009920	can_task_160ms	Every 160 ms: cyclic messages of class 0x40	high
+func	009986	can_task_320ms	Every 320 ms: cyclic messages of class 0x80, key bookkeeping 0x6EB82	high
+func	0099f0	can_task_640ms	Every 640 ms: cyclic messages of class 0x100	high
+func	009a06	can_task_1280ms	Every 1.28 s: empty	high
+func	009a08	can_task_2560ms	Every 2.56 s: empty	high
+func	009a0a	can_task_5120ms	Every 5.12 s: empty	high
+func	009a0c	can_task_10240ms	Every 10.24 s: logs "Timestamp[hh:mm:ss]" from the clock	high
+func	009a46	can_task_20480ms	Every 20.5 s: empty	high
+func	009a48	can_task_40960ms	Every 41 s: empty	high
+func	009a4a	can_task_81920ms	Every 82 s: empty	high
+func	009a4c	task_can	Periodic task: waits for semaphore 7 (every 5 ms), counts, and runs the slot of the lowest set bit of the counter: odd counts = 10 ms slot, then 20, 40 ... 82 s	high
+func	009b52	can_task_tick	From the 1 ms interrupt: every 5th call posts semaphore 7	high
+func	009b8a	can_task_tick_reset	Clears the divide-by-5 counter	high
+func	009ba8	nm_app_init	Clears the MS-CAN network management interface block 0x1044DE4	high
+func	009c56	nm_config_differs	(config) Differs from the last reported node list?	high
+func	009c72	nm_config_changed_bits	(config) XOR with the last reported node list	high
+func	009c92	nm_config_lost	(config) Nodes that were in the last list and are gone	high
+func	009cc4	nm_config_new	(config) Nodes that are new; the binary reads an uninitialised register, unused	high
+func	009cf0	nm_on_config	(config) For each node that vanished: message 0x30 with 0x40 + node; clears the stored system status bytes of node 1, 7 and 8 (0x691/0x697/0x698)	high
+func	009dc4	nm_request_bus	"ApifRequestCan": request counter + 1; first request sets the bus active	high
+func	009e10	nm_release_bus	"ApifReleaseCan": request counter - 1; last release sets sleep indication	high
+func	009e68	nm_app_step	Every 10 ms: keeps the bus active while IVLAN state > 2 or a remote request (0x506 b3 bit 2) is present, otherwise indicates sleep; posts messages 0x116 (limp home) and 0x118 (new node list)	high
+func	009f50	nm_set_active	"ApifSetActive": request state 0 = active	high
+func	009f8c	nm_set_sleep_ind	"ApifSetSleepInd": request state 2 = ready to sleep	high
+func	009fcc	nm_set_node_request	(mask) Nodes whose bus activity we ask for; sent as type 1 in 0x506	high
+func	009fe8	nm_set_status_request	(byte) Status byte asked from the others	high
+func	00a004	nm_on_node_lost	(mask) "Node disappeared": logs and tells the DTC part and the module watch 0x2447A / 0x24868	high
+func	00a046	nm_on_config_changed	"NM Config changed": starts or stops the MS-CAN gateway frames depending on the own bit 0x40, repeats the diagnosis wake reply, message 0x104 = radio (node 1) present or not	high
+func	00a0d6	nm_on_remote	(flag) "ApplNmRemoteChanged": other node asks us to stay awake: message 0x84 / 0x85 and a bus request	high
+func	00a130	nm_on_bus_on	MS-CAN came up: tells the theft protection	high
+func	00a142	nm_on_bus_sleep	MS-CAN went to sleep: message 0x87	high
+func	00a15c	nm_on_bus_off	MS-CAN bus-off: nodes of EEPROM 0x92 are treated as gone, then DTC flag on	high
+func	00a19c	nm_on_bus_off_end	MS-CAN bus-off over: DTC flag off	high
+func	00a1c4	ms_transceiver_on	Port P7.4 high (enable), P3.2 low pulse; message 0x96 = 1	high
+func	00a228	ms_transceiver_off	Port P7.4 low; message 0x96 = 0	high
+func	00a264	cpu_get_psw	Reads PSW	high
+func	00a26a	can_stub_1	Empty	high
+func	00a26c	can_irq_disable	(channel) Masks the CAN interrupts of a channel, counted	high
+func	00a3f0	can_irq_enable	(channel) Restores them	high
+func	00a526	can_global_irq_restore	End of a critical section	high
+func	00a558	can_global_irq_disable	Start of a critical section, nested	high
+func	00a592	can_reset_memory	Resets the FCAN module and clears all 32 message buffers	high
+func	00a68c	can_init_power_on	Clears driver state, initialises both channels	high
+func	00a812	can_init	(channel, config) Loads bit timing, masks and message buffers of one channel from the 0x2C-byte records at 0xC14B4; config 1 of channel 1 = 83 kbit/s high-speed mode	high
+func	00af22	can_del_queue	(channel) Drops all queued frames	high
+func	00afe6	can_transmit	(tx index) Puts a frame into one of two hardware buffers or marks it as queued; 1 = accepted	high
+func	00b192	can_copy_and_start	Fills identifier, length and data, runs the pre-transmit function, starts sending	high
+func	00b424	can_irq_tx_ms	MS-CAN transmit interrupt	high
+func	00b47c	can_irq_tx_ls	LS-CAN transmit interrupt	high
+func	00b4d4	can_tx_done	(channel) Sets the confirmation flag, calls the confirmation function, sends the next queued frame	high
+func	00b71a	can_send_queued	Sends the waiting frame with the highest table index (= lowest identifier)	high
+func	00b892	can_read_buffer	Copies a received frame out of the hardware	high
+func	00bb20	can_handle_rx	(channel, rx number) Length check, pre-copy function, copy to RAM, indication function	high
+func	00bcf4	can_rx_search	Finds the frame in the range filter (0x500-0x51F on MS, 0x620-0x63F on LS) or the identifier table	high
+func	00bedc	can_find_rx_buffer	Next hardware buffer with new data	high
+func	00bf34	can_irq_rx_ms	MS-CAN receive interrupt	high
+func	00bf8c	can_irq_rx_ls	LS-CAN receive interrupt	high
+func	00bfe4	can_rx_loop	(channel) Handles all filled buffers	high
+func	00c0c4	can_irq_err_ms	MS-CAN error interrupt	high
+func	00c0d8	can_irq_err_ls	LS-CAN error interrupt	high
+func	00c0ec	can_error	(channel) Bus-off and wake-up from the error interrupt	high
+func	00c1ac	can_online	(channel) Sending allowed	high
+func	00c1c2	can_offline	(channel) Sending blocked, queue dropped	high
+func	00c1ec	can_is_online	(channel) Sending allowed?	high
+func	00c216	can_sleep	(channel) Controller to sleep mode; 1 = done	high
+func	00c25c	can_wakeup	(channel) Controller out of sleep mode	high
+func	00c27c	can_wakeup_callback	(channel) Calls ApplCanWakeUp from 0xC1338	high
+func	00c2a6	can_busoff_callback	(channel) If really bus-off, calls 0xC1340	high
+func	00c304	can_dyn_get_id	Reads the identifier of a dynamic buffer; unused	high
+func	00c35c	can_dyn_set_id	Writes the identifier of a dynamic buffer; unused	high
+func	00c3e0	can_dyn_stop	Unused	high
+func	00c458	can_dyn_start	Unused	high
+func	00c4b2	can_stop	(channel) Controller off	high
+func	00c534	can_start	(channel) Controller on again	high
+func	00c592	can_cancel	(tx index) Takes a frame out of the queue	high
+func	00c700	can_rx_error_counter	(channel) Receive error counter	high
+func	00c72a	can_tx_error_counter	(channel) Transmit error counter	high
+func	00c754	can_init_after_busoff	(channel) Leaves the init state so that the controller recovers	high
+func	00c772	vn_all_off	(channel) Ends all virtual networks at once	high
+func	00c8e6	vn_check_wakeup	(channel, phase) After a wake-up: phase 1 re-announces, phase 2 starts the initially active networks	high
+func	00cc38	vn_wake_controller	(channel) Wakes the LS controller and transceiver if asleep, bus-awake time 8 s	high
+func	00ccc8	vn_set_state	(channel, state) LS-CAN bus state: 1 sleep, 2 awake without networks, 3 communication off (diagnosis), 4 normal, 5 high speed starting, 6 high speed settling, 7 bus-off	high
+func	00d1ce	vn_send_wakeup	(channel) Sends the high-voltage wake-up frame 0x100 (at most every 4.5 s)	high
+func	00d3f4	tx_100_pre	Before 0x100: transceiver to high-voltage wake-up mode	high
+func	00d446	tx_100_conf	0x100 is out: transceiver back to normal, networks may be announced 100 ms later	high
+func	00d564	rx_100_pre	Wake-up frame 0x100 received (both buses): bus stays awake, own pending wake-up is cancelled	high
+func	00d64e	vn_retry_after_error	Announces networks again whose frame was not confirmed	high
+func	00d718	vn_nmf_confirmed	0x626 is out: the networks in it are active now	high
+func	00d902	vn_nmf_fill	Fills 0x626: b0 = 1 start / 0 continue, b1-b2 the networks (0xC1940), rest 0	high
+func	00da48	vn_nmf_received	Frame 0x620-0x63F: b0 bit 0 = start / continue, b1 and b2 network bits; restarts each network's 8 s timer	high
+func	00dbf0	vn_status	(channel) Status byte 0x100307C	high
+func	00dc0c	vn_time_left	(network) Remaining time in ms	high
+func	00dc66	vn_init	(channel) All networks off, bus state 2	high
+func	00dec0	vn_timers	Every 10 ms: network timers; at 1 s left the receive timeouts stop, at 0 the network ends	high
+func	00e22a	vn_process	Applies received and requested network changes	high
+func	00e6c4	vn_task	(channel) Every 10 ms: LS-CAN virtual network management (bus sleep, wake-up, 0x626 every 3 s, bus-off). Not ISO-TP, as gid_symbols.tsv says	high
+func	00f37e	vn_activate	(channel, network) Starts a network: 0 ok, 1 already, 2 not allowed, -1 high-speed mode, -3 communication off	high
+func	00f706	vn_deactivate	(channel, network) Gives a network up; it ends 8 s after the last 0x626	high
+func	00f830	vn_is_active	(channel, network) Network running?	high
+func	00f86c	vn_copy_active	(channel, buffer) Bit list of the running networks	high
+func	00f922	vn_high_speed_start	(channel) LS-CAN to 83 kbit/s (diagnosis service A5)	high
+func	00f96c	vn_high_speed_stop	(channel) End of high-speed mode requested	high
+func	00f982	vn_comm_off	(channel) Diagnosis service 28: normal frames off	high
+func	00f9b6	vn_comm_on	(channel) Normal frames on again	high
+func	00fa40	vn_start_can	(channel) Controller and transceiver to normal	high
+func	00fa8c	vn_on_wakeup	LS-CAN woke up by bus activity	high
+func	00fb5c	vn_on_busoff	LS-CAN bus-off: state 7, retry after 2 s	high
+func	00fc24	bits_clear_range_le	Clears bits from..to, bit 0 first	high
+func	00fcc6	bits_clear_range_be	Clears bits from..to, bit 7 first	high
+func	00fd68	il_copy_rom	Copies default data	high
+func	00fd8e	il_copy_ram	Copies data; unused	high
+func	00fdb4	il_clear	Clears bytes	high
+func	00fdd0	il_send_now	(signal frame) Sends one gateway frame, keeps the send flag if the driver refuses	high
+func	00fe5e	il_init_all	Gateway frames of both buses to defaults	high
+func	00fe82	il_init	(channel) Receive buffers = defaults of 0xC1588, transmit buffers = 0, all timers stopped	high
+func	010362	il_rx_start	(channel) Receiving on: all timeouts reloaded, old change flags cleared	high
+func	0106f0	il_tx_start	(channel) Sending on: every cyclic frame gets its start delay	high
+func	0108a8	il_rx_stop	(channel) Receiving off	high
+func	010940	il_tx_stop	(channel) Sending off	high
+func	01096e	il_rx_wait	(channel) Pause receiving; unused	high
+func	0109ae	il_tx_wait	(channel) Pause sending; unused	high
+func	0109ee	il_rx_release	(channel) Continue receiving; unused	high
+func	010afc	il_tx_release	(channel) Continue sending; unused	high
+func	010b3c	il_status	(channel) State bits: 1 tx wait, 2 tx run, 4 rx wait, 8 rx run	high
+func	010b54	il_rx_task	(channel) Every 10 ms	high
+func	010b78	il_rx_task_1	Empty	high
+func	010b7a	il_rx_timeouts	(channel) Every 10 ms: a frame that stays away for its time (0xC16DC, x 10 ms) triggers its timeout function once. Counts only while the frame's network is active	high
+func	010d32	il_tx_task	(channel) Every 10 ms	high
+func	010d56	il_tx_confirm	(channel) After a frame went out: minimum pause from 0xC1B18	high
+func	010e8a	il_tx_cyclic	(channel) Every 10 ms: counts the cycle times and sends frames marked as due	high
+func	011094	il_tx_cancelled	Frame was dropped by the driver: may be sent again	high
+func	011106	il_rx_allowed	Frame belongs to an active network?	high
+func	011176	il_tx_connect	(channel, network) Network started: its frames begin	high
+func	011390	il_rx_timeout_connect	(channel, network) Network started: its timeouts begin	high
+func	01159c	il_rx_connect	(channel, network) Network started: its frames are accepted	high
+func	0116b2	il_tx_disconnect	(channel, network) Network ended: frames no other network needs stop	high
+func	011912	il_rx_disconnect	(channel, network) Network ended: its frames are ignored	high
+func	011afa	il_rx_timeout_disconnect	(channel, network) Network ended: its timeouts stop	high
+func	011d54	il_connect	Unused	high
+func	011d8c	il_tx_connect_remote	A network was started by another module: frames of mask 0xC1B60 are sent at once	high
+func	011ec0	il_tx_enable	(frame, on) Frame on or off; unused	high
+func	011f46	il_rx_enable	(frame, on) Unused	high
+func	011fc0	il_stub_1	Returns -3	high
+func	011fc6	il_stub_2	Returns 3	high
+func	011fd4	il_tx_clear_unconnected	After communication-off: forgets send requests of frames without a network	high
+func	0120a4	il_send	(frame) Marks a gateway frame as due now	high
+func	0120b8	il_tx_resend	(channel) After bus-off: frames that were under way are due again	high
+func	012160	il_tx_state	Unused	high
+func	01219e	il_rx_new_flag	Reads and clears a signal's new flag; unused	high
+func	012244	il_clear_timeout_flags	(channel) Clears the timeout flags	high
+func	0122b4	nm_reset	MS-CAN network management to start values	high
+func	012476	nm_reset_app	Node lists cleared, ready to sleep	high
+func	0124b8	nm_run	State 5: inputs, timers, node list, own token, status to the application	high
+func	0124e4	nm_inputs	Applies events: 1 bus event, 2 application request, 4 frame received, 8 frame sent	high
+func	01252a	nm_outputs	Sends the token when due and copies the status out	high
+func	012582	nm_next_node	(after, config) Next present node after ours: 7..15, then 0..5, else ourselves (6)	high
+func	0125fe	nm_config_task	A successor that did not answer twice is struck from the node list; reports list changes; own bit 0x40 is off while asleep	high
+func	012850	nm_send_token	Builds and sends 0x506	high
+func	012b38	nm_status_to_app	Copies the state into 0x1044DE4	high
+func	012c26	nm_bus_status_to_app	Copies the state into 0x1044DF4	high
+func	012c68	nm_token_content	Bytes 5-7 of 0x506 in turn: 1 nodes we need awake, 2 nodes that vanished, 4 byte 7 = running LS networks (0x245FC)	high
+func	012e2a	nm_go_sleep	Everybody is ready to sleep: network management stops	high
+func	012f18	nm_on_sent	Own token is out, or must be repeated	high
+func	012f48	nm_on_bus_event	Takes over bus state from the controller	high
+func	012ff6	nm_on_app_request	Takes over the application's wish: 0 active, 1 active and wait, 2 ready to sleep	high
+func	0130ca	nm_on_token	Evaluates a received token frame 0x500-0x50F	high
+func	0134e2	nm_timer_events	Starts and evaluates the token timers (90, 140, 120 ms, 2 s, 10 s)	high
+func	013948	nm_timers	Every 10 ms: counts the network management timers	high
+func	013ab8	nm_stop_timers	All timers off	high
+func	013b72	nm_task	Every 10 ms: MS-CAN token ring state machine 0x1003100	high
+func	013dea	nm_event_bus	Event 1	high
+func	013df4	nm_event_app	Event 2	high
+func	013dfe	nm_rx_token	Copies a received token frame, event 4	high
+func	013e8e	nm_tx_token_conf	0x506 is out: event 8; if we are alone the frame counts as received too	high
+func	013f8a	nm_tx_token_pre	Copies the 8 bytes into the hardware	high
+func	013fda	nm_comm_off	Diagnosis service 28: network management stands still (state 6), all nodes count as gone	high
+func	01402c	nm_comm_on	End of it: starts again at state 0	high
+func	014056	ms_bus_init	Transceiver on, driver initialised, bus state 2 (going to sleep in 0.5 s)	high
+func	0140ca	ms_bus_task	Every 10 ms: MS-CAN bus state 0x1003130: 0 asleep, 1 on, 2 off in 0.5 s, 3 bus-off pause	high
+func	0143d4	ms_bus_msg_lost	Receive buffer overrun: status bit	high
+func	0143fa	ms_bus_off	MS-CAN bus-off: pause of level x 100 ms; level 0x1044DF5 goes 0,1,2,4 ... 0x40, so at most 6.4 s	high
+func	014466	ms_bus_wakeup	MS-CAN woke up by bus activity	high
+func	01449c	nm_rx	Range filter hit: bus 0 token frame, bus 1 network frame 0x62x	high
+func	0144d2	nm_tx_conf	Confirmation of 0x506 / 0x626	high
+func	01450a	can_on_wakeup	(channel) Wake-up by bus activity	high
+func	01452c	can_on_busoff	(channel) Bus-off	high
+func	01454e	nm_tx_pre	Fills 0x506 / 0x626	high
+func	0145b0	can_stack_init	Network management, both buses and the gateway frames; starts the MS network	high
+func	0145d6	can_stack_init_channel	(channel) Unused	high
+func	0145fa	ms_gateway_rx_off	Own node not in the ring: receiving off	high
+func	01460e	ms_gateway_tx_off	Own node not in the ring: gateway frames off	high
+func	014622	ms_gateway_rx_on	Own node in the ring: receiving on	high
+func	01463e	ms_gateway_tx_on	Own node in the ring: gateway frames on	high
+func	01465a	il_stub_3	Empty, six table entries	high
+func	01465c	tx_696_conf	Frame 696 has left: clears its send request	high
+func	014698	tx_683_conf	Frame 683 has left: clears its send request	high
+func	0146b2	tx_682_conf	Frame 682 has left: clears its send request	high
+func	0146cc	tx_681_conf	Frame 681 has left: clears its send request	high
+func	0146fc	tx_680_conf	Frame 680 has left: clears its send request	high
+func	01472c	tx_4f2_conf	Frame 4F2 has left: clears its send request	high
+func	01475c	tx_4f1_conf	Frame 4F1 has left: clears its send request	high
+func	014776	tx_4f0_conf	Frame 4F0 has left: clears its send request	high
+func	0147a2	tx_4ee_conf	Frame 4EE has left: clears its send request	high
+func	0147cc	tx_4ec_conf	Frame 4EC has left: clears its send request	high
+func	0147fc	tx_4e8_conf	Frame 4E8 has left: clears its send request	high
+func	014828	tx_454_conf	Frame 454 has left: clears its send request	high
+func	014842	tx_452_conf	Frame 452 has left: clears its send request	high
+func	01486c	tx_450_conf	Frame 450 has left: clears its send request	high
+func	01489c	tx_2b0_conf	Frame 2B0 has left: clears its send request	high
+func	0148cc	tx_18a_conf	Frame 18A has left: clears its send request	high
+func	0148e6	tx_189_conf	Frame 189 has left: clears its send request	high
+func	014900	tx_188_conf	Frame 188 has left: clears its send request	high
+func	014930	tx_180_conf	Frame 180 has left: clears its send request	high
+func	01495c	tx_ls_546_conf	Frame LS-CAN 546 has left: clears its send request	high
+func	014988	tx_ls_445_conf	Frame LS-CAN 445 has left: clears its send request	high
+func	01499c	tx_ls_440_conf	Frame LS-CAN 440 has left: clears its send request	high
+func	0149c6	tx_ls_400_conf	Frame LS-CAN 400 has left: clears its send request	high
+func	0149e0	tx_ls_276_conf	Frame LS-CAN 276 has left: clears its send request	high
+func	0149fa	rx_ms_69f_changed	MS-CAN 69F received: marks the signals whose value changed	high
+func	014aa0	rx_ms_69e_changed	MS-CAN 69E received: marks the signals whose value changed	high
+func	014b46	rx_ms_69d_changed	MS-CAN 69D received: marks the signals whose value changed	high
+func	014c04	rx_ms_69c_changed	MS-CAN 69C received: marks the signals whose value changed	high
+func	014cc2	rx_ms_69b_changed	MS-CAN 69B received: marks the signals whose value changed	high
+func	014d80	rx_ms_69a_changed	MS-CAN 69A received: marks the signals whose value changed	high
+func	014e3e	rx_ms_699_changed	MS-CAN 699 received: marks the signals whose value changed	high
+func	014efc	rx_ms_698_changed	MS-CAN 698 received: marks the signals whose value changed	high
+func	015014	rx_ms_697_changed	MS-CAN 697 received: marks the signals whose value changed	high
+func	01512c	rx_ms_695_changed	MS-CAN 695 received: marks the signals whose value changed	high
+func	0151ea	rx_ms_694_changed	MS-CAN 694 received: marks the signals whose value changed	high
+func	0152a8	rx_ms_693_changed	MS-CAN 693 received: marks the signals whose value changed	high
+func	015366	rx_ms_692_changed	MS-CAN 692 received: marks the signals whose value changed	high
+func	015424	rx_ms_691_changed	MS-CAN 691 received: marks the signals whose value changed	high
+func	01556c	rx_ms_4e0_changed	MS-CAN 4E0 received: marks the signals whose value changed	high
+func	0157b4	rx_ms_46b_changed	MS-CAN 46B received: marks the signals whose value changed	high
+func	015822	rx_ms_462_changed	MS-CAN 462 received: marks the signals whose value changed	high
+func	015864	rx_ls_530_changed	LS-CAN 530 received: marks the signals whose value changed	high
+func	015b8e	rx_ls_470_changed	LS-CAN 470 received: marks the signals whose value changed	high
+func	015c18	rx_ls_450_changed	LS-CAN 450 received: marks the signals whose value changed	high
+func	015cc4	rx_ls_425_changed	LS-CAN 425 received: marks the signals whose value changed	high
+func	015d6c	rx_ls_375_changed	LS-CAN 375 received: marks the signals whose value changed	high
+func	015dee	rx_ls_360_changed	LS-CAN 360 received: marks the signals whose value changed	high
+func	01616a	rx_ls_350_changed	LS-CAN 350 received: marks the signals whose value changed	high
+func	0163c4	rx_ls_340_changed	LS-CAN 340 received: marks the signals whose value changed	high
+func	0165e2	rx_ls_305_changed	LS-CAN 305 received: marks the signals whose value changed	high
+func	016770	rx_ls_235_changed	LS-CAN 235 received: marks the signals whose value changed	high
+func	0167f8	rx_ls_230_changed	LS-CAN 230 received: marks the signals whose value changed	high
+func	0169ba	rx_ls_188_changed	LS-CAN 188 received: marks the signals whose value changed	high
+func	016a86	rx_ls_175_changed	LS-CAN 175 received: marks the signals whose value changed	high
+func	016bb0	rx_ls_170_changed	LS-CAN 170 received: marks the signals whose value changed	high
+func	016cda	rx_ls_165_changed	LS-CAN 165 received: marks the signals whose value changed	high
+func	016d28	rx_ls_160_changed	LS-CAN 160 received: marks the signals whose value changed	high
+func	016d86	rx_ls_155_changed	LS-CAN 155 received: marks the signals whose value changed	high
+func	016e72	rx_ls_145_changed	LS-CAN 145 received: marks the signals whose value changed	high
+func	016f90	rx_ls_130_changed	LS-CAN 130 received: marks the signals whose value changed	high
+func	0170b8	rx_ls_11a_changed	LS-CAN 11A received: marks the signals whose value changed	high
+func	01717a	rx_ls_115_changed	LS-CAN 115 received: marks the signals whose value changed	high
+func	01726e	rx_ls_110_changed	LS-CAN 110 received: marks the signals whose value changed	high
+func	017418	rx_ls_108_changed	LS-CAN 108 received: marks the signals whose value changed	high
+func	0175c2	rx_ls_090_changed	LS-CAN 090 received: marks the signals whose value changed	high
+func	017652	il_clear_indication_flags	(channel) Clears the driver's receive flags	high
+func	017714	rx_ms_69f_ind	MS-CAN 69F received: signals valid, tells the application	high
+func	01775a	rx_ms_69e_ind	MS-CAN 69E received: signals valid, tells the application	high
+func	0177a0	rx_ms_69d_ind	MS-CAN 69D received: signals valid, tells the application	high
+func	0177ee	rx_ms_69c_ind	MS-CAN 69C received: signals valid, tells the application	high
+func	01783c	rx_ms_69b_ind	MS-CAN 69B received: signals valid, tells the application	high
+func	01788a	rx_ms_69a_ind	MS-CAN 69A received: signals valid, tells the application	high
+func	0178d8	rx_ms_699_ind	MS-CAN 699 received: signals valid, tells the application	high
+func	017926	rx_ms_698_ind	MS-CAN 698 received: signals valid, tells the application	high
+func	017994	rx_ms_697_ind	MS-CAN 697 received: signals valid, tells the application	high
+func	0179e2	rx_ms_695_ind	MS-CAN 695 received: signals valid, tells the application	high
+func	017a5c	rx_ms_694_ind	MS-CAN 694 received: signals valid, tells the application	high
+func	017aaa	rx_ms_693_ind	MS-CAN 693 received: signals valid, tells the application	high
+func	017b24	rx_ms_692_ind	MS-CAN 692 received: signals valid, tells the application	high
+func	017b72	rx_ms_691_ind	MS-CAN 691 received: signals valid, tells the application	high
+func	017bec	rx_ms_4e0_ind	MS-CAN 4E0 received: signals valid, tells the application	high
+func	017c5e	rx_ms_46b_ind	MS-CAN 46B received: signals valid, tells the application	high
+func	017c8e	rx_ms_462_ind	MS-CAN 462 received: signals valid, tells the application	high
+func	017cb2	rx_ls_530_ind	LS-CAN 530 received: signals valid, tells the application	high
+func	017d48	rx_ls_530_timeout	LS-CAN 530 missing: signals set to their time-out values, tells the application	high
+func	017e2c	rx_ls_470_ind	LS-CAN 470 received: signals valid, tells the application	high
+func	017e84	rx_ls_470_timeout	LS-CAN 470 missing: signals set to their time-out values, tells the application	high
+func	017ed2	rx_ls_450_ind	LS-CAN 450 received: signals valid, tells the application	high
+func	017f36	rx_ls_450_timeout	LS-CAN 450 missing: signals set to their time-out values, tells the application	high
+func	017f94	rx_ls_425_ind	LS-CAN 425 received: signals valid, tells the application	high
+func	017ff8	rx_ls_425_timeout	LS-CAN 425 missing: signals set to their time-out values, tells the application	high
+func	01803a	rx_ls_375_ind	LS-CAN 375 received: signals valid, tells the application	high
+func	018092	rx_ls_375_timeout	LS-CAN 375 missing: signals set to their time-out values, tells the application	high
+func	0180fc	rx_ls_360_ind	LS-CAN 360 received: signals valid, tells the application	high
+func	0181b6	rx_ls_360_timeout	LS-CAN 360 missing: signals set to their time-out values, tells the application	high
+func	018236	rx_ls_350_ind	LS-CAN 350 received: signals valid, tells the application	high
+func	0182dc	rx_ls_350_timeout	LS-CAN 350 missing: signals set to their time-out values, tells the application	high
+func	018398	rx_ls_340_ind	LS-CAN 340 received: signals valid, tells the application	high
+func	018420	rx_ls_340_timeout	LS-CAN 340 missing: signals set to their time-out values, tells the application	high
+func	018480	rx_ls_305_ind	LS-CAN 305 received: signals valid, tells the application	high
+func	018526	rx_ls_305_timeout	LS-CAN 305 missing: signals set to their time-out values, tells the application	high
+func	0185da	rx_ls_235_ind	LS-CAN 235 received: signals valid, tells the application	high
+func	018632	rx_ls_235_timeout	LS-CAN 235 missing: signals set to their time-out values, tells the application	high
+func	018678	rx_ls_230_ind	LS-CAN 230 received: signals valid, tells the application	high
+func	01871e	rx_ls_230_timeout	LS-CAN 230 missing: signals set to their time-out values, tells the application	high
+func	0187bc	rx_ls_188_ind	LS-CAN 188 received: signals valid, tells the application	high
+func	018814	rx_ls_188_timeout	LS-CAN 188 missing: signals set to their time-out values, tells the application	high
+func	01887e	rx_ls_175_ind	LS-CAN 175 received: signals valid, tells the application	high
+func	0188cc	rx_ls_175_timeout	LS-CAN 175 missing: signals set to their time-out values, tells the application	high
+func	01892e	rx_ls_170_ind	LS-CAN 170 received: signals valid, tells the application	high
+func	0189be	rx_ls_170_timeout	LS-CAN 170 missing: signals set to their time-out values, tells the application	high
+func	018a92	rx_ls_165_ind	LS-CAN 165 received: signals valid, tells the application	high
+func	018ab6	rx_ls_160_ind	LS-CAN 160 received: signals valid, tells the application	high
+func	018ada	rx_ls_160_timeout	LS-CAN 160 missing: signals set to their time-out values, tells the application	high
+func	018b02	rx_ls_155_ind	LS-CAN 155 received: signals valid, tells the application	high
+func	018b9c	rx_ls_155_timeout	LS-CAN 155 missing: signals set to their time-out values, tells the application	high
+func	018c06	rx_ls_145_ind	LS-CAN 145 received: signals valid, tells the application	high
+func	018c6a	rx_ls_145_timeout	LS-CAN 145 missing: signals set to their time-out values, tells the application	high
+func	018d10	rx_ls_130_ind	LS-CAN 130 received: signals valid, tells the application	high
+func	018daa	rx_ls_130_timeout	LS-CAN 130 missing: signals set to their time-out values, tells the application	high
+func	018dfc	rx_ls_11a_ind	LS-CAN 11A received: signals valid, tells the application	high
+func	018e60	rx_ls_11a_timeout	LS-CAN 11A missing: signals set to their time-out values, tells the application	high
+func	018eee	rx_ls_115_ind	LS-CAN 115 received: signals valid, tells the application	high
+func	018f34	rx_ls_115_timeout	LS-CAN 115 missing: signals set to their time-out values, tells the application	high
+func	018f84	rx_ls_110_ind	LS-CAN 110 received: signals valid, tells the application	high
+func	01901e	rx_ls_110_timeout	LS-CAN 110 missing: signals set to their time-out values, tells the application	high
+func	019082	rx_ls_108_ind	LS-CAN 108 received: signals valid, tells the application	high
+func	0190e6	rx_ls_108_timeout	LS-CAN 108 missing: signals set to their time-out values, tells the application	high
+func	019172	rx_ls_090_ind	LS-CAN 090 received: signals valid, tells the application	high
+func	0191d6	rx_ls_090_timeout	LS-CAN 090 missing: signals set to their time-out values, tells the application	high
+func	019218	raw_696_b6_7_set	Writes frame 696 byte 6, 7 with interrupts off: b6 = (undefined1)((param_1 & 0xffff) >> 8) b7 = (undefined1)(param_1 & 0xffff)	high
+func	019266	raw_696_b6_7_get	Reads frame 696 byte 6, 7 with interrupts off	high
+func	0192b2	raw_680_b4_5_set	Writes frame 680 byte 4, 5 with interrupts off: b4 = (undefined1)((param_1 & 0xffff) >> 8) b5 = (undefined1)(param_1 & 0xffff)	high
+func	019300	raw_680_b4_5_get	Reads frame 680 byte 4, 5 with interrupts off	high
+func	01934c	raw_4f0_b3_4_set	Writes frame 4F0 byte 3, 4 with interrupts off: b3 = (undefined1)(param_1 >> 8) b4 = (undefined1)param_1	high
+func	0193b2	raw_4f0_b3_4_get	Reads frame 4F0 byte 3, 4 with interrupts off	high
+func	0193fe	raw_4ee_b2_3_set	Writes frame 4EE byte 2, 3 with interrupts off: b2 = b2 & 0xf0 | (byte)((param_1 & 0xffff) >> 8) & 0xf b3 = (undefined1)(param_1 & 0xffff)	high
+func	019460	raw_4ee_b2_3_get	Reads frame 4EE byte 2, 3 with interrupts off	high
+func	0194b2	raw_4e8_b2_3_set	Writes frame 4E8 byte 2, 3 with interrupts off: b2 = (undefined1)((param_1 & 0xffff) >> 8) b3 = (undefined1)(param_1 & 0xffff)	high
+func	019500	raw_4e8_b4_5_set	Writes frame 4E8 byte 4, 5 with interrupts off: b4 = (undefined1)((param_1 & 0xffff) >> 8) b5 = (undefined1)(param_1 & 0xffff)	high
+func	019554	raw_4e8_b2_3_get	Reads frame 4E8 byte 2, 3 with interrupts off	high
+func	0195a0	raw_4e8_b4_5_get	Reads frame 4E8 byte 4, 5 with interrupts off	high
+func	0195ec	raw_18a_b2_3_4_5_set	Writes frame 18A byte 2, 3, 4, 5 with interrupts off: b2 = (undefined1)((uint)param_1 >> 0x18) b3 = (undefined1)((uint)param_1 >> 0x10) b4 = (undefined1)((uint)param_1 >> 8) b5 = (undefined1)param_1	high
+func	019666	raw_18a_b2_3_4_5_get	Reads frame 18A byte 2, 3, 4, 5 with interrupts off	high
+func	0196bc	raw_189_b2_3_set	Writes frame 189 byte 2, 3 with interrupts off: b2 = b2 & 0xf0 | (byte)((param_1 & 0xffff) >> 8) & 0xf b3 = (undefined1)(param_1 & 0xffff)	high
+func	019726	raw_189_b2_3_get	Reads frame 189 byte 2, 3 with interrupts off	high
+func	019778	raw_188_b2_3_set	Writes frame 188 byte 2, 3 with interrupts off: b2 = (undefined1)((param_1 & 0xffff) >> 8) b3 = (undefined1)(param_1 & 0xffff)	high
+func	0197c6	raw_188_b4_5_set	Writes frame 188 byte 4, 5 with interrupts off: b4 = (undefined1)((param_1 & 0xffff) >> 8) b5 = (undefined1)(param_1 & 0xffff)	high
+func	019814	raw_188_b2_3_get	Reads frame 188 byte 2, 3 with interrupts off	high
+func	019860	raw_188_b4_5_get	Reads frame 188 byte 4, 5 with interrupts off	high
+func	0198ac	raw_180_b4_5_set	Writes frame 180 byte 4, 5 with interrupts off: b4 = b4 & 0xf8 | (byte)((int)(uint)param_1 >> 2) & 7 b5 = b5 & 0x3f | param_1 << 6	high
+func	019924	raw_180_b4_5_get	Reads frame 180 byte 4, 5 with interrupts off	high
+func	019974	raw_ls_445_b0_1_set	Writes frame LS 445 byte 0, 1 with interrupts off: b0 = b0 & 0x7f | param_2 << 7 b1 = param_1	high
+func	0199cc	raw_ls_445_b0_1_get	Reads frame LS 445 byte 0, 1 with interrupts off: *param_1 = b1	high
+func	019a1c	raw_ls_400_b0_1_set	Writes frame LS 400 byte 0, 1 with interrupts off: b0 = b0 & 0xfe | param_2 & 1 b1 = param_1	high
+func	019a72	raw_ls_400_b3_4_set	Writes frame LS 400 byte 3, 4 with interrupts off: b3 = (undefined1)((param_1 & 0xffff) >> 8) b4 = (undefined1)(param_1 & 0xffff)	high
+func	019ac0	raw_ls_400_b0_1_get	Reads frame LS 400 byte 0, 1 with interrupts off: *param_1 = b1	high
+func	019b0c	raw_ls_400_b3_4_get	Reads frame LS 400 byte 3, 4 with interrupts off	high
+func	019b58	raw_698_b6_7_get	Reads frame 698 byte 6, 7 with interrupts off	high
+func	019ba4	raw_698_b6_7_set	Writes frame 698 byte 6, 7 with interrupts off: b6 = (undefined1)((param_1 & 0xffff) >> 8) b7 = (undefined1)(param_1 & 0xffff)	high
+func	019bf2	raw_697_b6_7_get	Reads frame 697 byte 6, 7 with interrupts off	high
+func	019c3e	raw_697_b6_7_set	Writes frame 697 byte 6, 7 with interrupts off: b6 = (undefined1)((param_1 & 0xffff) >> 8) b7 = (undefined1)(param_1 & 0xffff)	high
+func	019c8c	raw_691_b6_7_get	Reads frame 691 byte 6, 7 with interrupts off	high
+func	019cd8	raw_691_b6_7_set	Writes frame 691 byte 6, 7 with interrupts off: b6 = (undefined1)((param_1 & 0xffff) >> 8) b7 = (undefined1)(param_1 & 0xffff)	high
+func	019d26	raw_4e0_b5_6_get	Reads frame 4E0 byte 5, 6 with interrupts off	high
+func	019d72	raw_4e0_b5_6_set	Writes frame 4E0 byte 5, 6 with interrupts off: b5 = (undefined1)((param_1 & 0xffff) >> 8) b6 = (undefined1)(param_1 & 0xffff)	high
+func	019dc0	raw_ls_530_b0_2_get	Reads frame LS 530 byte 0, 2 with interrupts off: *param_1 = b2	high
+func	019e10	raw_ls_530_b0_3_get	Reads frame LS 530 byte 0, 3 with interrupts off: *param_1 = b3	high
+func	019e60	raw_ls_530_b1_4_get	Reads frame LS 530 byte 1, 4 with interrupts off: *param_1 = b4	high
+func	019eb0	raw_ls_530_b1_5_get	Reads frame LS 530 byte 1, 5 with interrupts off: *param_1 = b5	high
+func	019f00	raw_ls_530_b0_2_set	Writes frame LS 530 byte 0, 2 with interrupts off: b0 = b0 & 0x7f | param_2 << 7 b2 = param_1	high
+func	019f58	raw_ls_530_b0_3_set	Writes frame LS 530 byte 0, 3 with interrupts off: b0 = b0 & 0xf7 | (param_2 & 1) << 3 b3 = param_1	high
+func	019fb0	raw_ls_530_b1_4_set	Writes frame LS 530 byte 1, 4 with interrupts off: b1 = b1 & 0x7f | param_2 << 7 b4 = param_1	high
+func	01a008	raw_ls_530_b1_5_set	Writes frame LS 530 byte 1, 5 with interrupts off: b1 = b1 & 0xf7 | (param_2 & 1) << 3 b5 = param_1	high
+func	01a060	raw_ls_470_b0_get	Reads frame LS 470 byte 0 with interrupts off: *param_1 = b0 & 7	high
+func	01a0b4	raw_ls_470_b0_set	Writes frame LS 470 byte 0 with interrupts off: b0 = b0 & 0xf0 | (param_2 & 1) << 3 | param_1 & 7	high
+func	01a120	raw_ls_375_b0_1_get	Reads frame LS 375 byte 0, 1 with interrupts off: *param_1 = b1	high
+func	01a16c	raw_ls_375_b0_1_set	Writes frame LS 375 byte 0, 1 with interrupts off: b0 = b0 & 0xfe | param_2 & 1 b1 = param_1	high
+func	01a1c2	raw_ls_350_b0_get	Reads frame LS 350 byte 0 with interrupts off: *param_1 = (byte)(((uint)b0 << 0x1b) >> 0x1f)	high
+func	01a21a	raw_ls_350_b1_2_get	Reads frame LS 350 byte 1, 2 with interrupts off: *param_1 = ((short)(char)b1 & 3U) << 8 *param_1 = *param_1 | (ushort)b2	high
+func	01a290	raw_ls_350_b3_get	Reads frame LS 350 byte 3 with interrupts off: *param_1 = b3 & 3	high
+func	01a2e4	raw_ls_350_b0_set	Writes frame LS 350 byte 0 with interrupts off: b0 = b0 & 0xe7 | (param_2 & 1) << 3 | (param_1 & 1) << 4	high
+func	01a352	raw_ls_350_b1_2_set	Writes frame LS 350 byte 1, 2 with interrupts off: b2 = (undefined1)(param_1 & 0xffff)	high
+func	01a3e0	raw_ls_350_b3_set	Writes frame LS 350 byte 3 with interrupts off: b3 = b3 & 0xf8 | (param_2 & 1) << 2 | param_1 & 3	high
+func	01a44c	raw_ls_305_b0_2_get	Reads frame LS 305 byte 0, 2 with interrupts off: *param_1 = (byte)(((uint)b2 << 0x19) >> 0x1f)	high
+func	01a4a4	raw_ls_305_b5_get	Reads frame LS 305 byte 5 with interrupts off: *param_1 = (byte)(((uint)b5 << 0x1b) >> 0x1f)	high
+func	01a4fc	raw_ls_305_b0_2_set	Writes frame LS 305 byte 0, 2 with interrupts off: b0 = b0 & 0xbf | (param_2 & 1) << 6 b2 = b2 & 0xbf | (param_1 & 1) << 6	high
+func	01a56a	raw_ls_305_b5_set	Writes frame LS 305 byte 5 with interrupts off: b5 = b5 & 0xcf | (param_2 & 1) << 5 | (param_1 & 1) << 4	high
+func	01a5d8	raw_ls_235_b0_1_get	Reads frame LS 235 byte 0, 1 with interrupts off: *param_1 = b1	high
+func	01a628	raw_ls_235_b0_1_set	Writes frame LS 235 byte 0, 1 with interrupts off: b0 = b0 & 0x7f | param_2 << 7 b1 = param_1	high
+func	01a680	raw_ls_230_b3_4_get	Reads frame LS 230 byte 3, 4 with interrupts off	high
+func	01a6cc	raw_ls_230_b3_4_set	Writes frame LS 230 byte 3, 4 with interrupts off: b3 = (undefined1)((param_1 & 0xffff) >> 8) b4 = (undefined1)(param_1 & 0xffff)	high
+func	01a71a	raw_ls_188_b0_1_2_get	Reads frame LS 188 byte 0, 1, 2 with interrupts off: *param_1 = (ushort)b1 << 4 *param_1 = *param_1 | (ushort)(b2 >> 4)	high
+func	01a790	raw_ls_188_b0_1_2_set	Writes frame LS 188 byte 0, 1, 2 with interrupts off: b0 = b0 & 0xfe | param_2 & 1 b1 = (undefined1)((int)(param_1 & 0xffff) >> 4) b2 = b2 & 0xf | (byte)((param_1 & 0xf) << 4)	high
+func	01a81c	raw_ls_170_b0_get	Reads frame LS 170 byte 0 with interrupts off: *param_1 = (byte)(((uint)b0 << 0x19) >> 0x1f)	high
+func	01a874	raw_ls_170_b0_set	Writes frame LS 170 byte 0 with interrupts off: b0 = b0 & 0x3f | param_2 << 7 | (param_1 & 1) << 6	high
+func	01a8e2	raw_ls_155_b0_1_get	Reads frame LS 155 byte 0, 1 with interrupts off: *param_1 = b1	high
+func	01a92e	raw_ls_155_b0_1_set	Writes frame LS 155 byte 0, 1 with interrupts off: b0 = b0 & 0xfe | param_2 & 1 b1 = param_1	high
+func	01a984	raw_ls_145_b2_3_get	Reads frame LS 145 byte 2, 3 with interrupts off: *param_1 = b3	high
+func	01a9d0	raw_ls_145_b2_3_set	Writes frame LS 145 byte 2, 3 with interrupts off: b2 = b2 & 0xfe | param_2 & 1 b3 = param_1	high
+func	01aa26	raw_ls_130_b1_2_get	Reads frame LS 130 byte 1, 2 with interrupts off	high
+func	01aa72	raw_ls_130_b1_2_set	Writes frame LS 130 byte 1, 2 with interrupts off: b1 = (undefined1)((param_1 & 0xffff) >> 8) b2 = (undefined1)(param_1 & 0xffff)	high
+func	01aac0	raw_ls_11a_b0_1_get	Reads frame LS 11A byte 0, 1 with interrupts off: *param_1 = b1 >> 4	high
+func	01ab18	raw_ls_11a_b0_1_set	Writes frame LS 11A byte 0, 1 with interrupts off: b0 = b0 & 0x7f | param_2 << 7 b1 = b1 & 0xf | param_1 << 4	high
+func	01ab84	raw_ls_115_b0_get	Reads frame LS 115 byte 0 with interrupts off: *param_1 = (byte)(((uint)b0 << 0x1d) >> 0x1f)	high
+func	01abdc	raw_ls_115_b0_get_bdc	Reads frame LS 115 byte 0 with interrupts off: *param_1 = (byte)(((uint)b0 << 0x1c) >> 0x1f)	high
+func	01ac34	raw_ls_115_b0_set	Writes frame LS 115 byte 0 with interrupts off: b0 = b0 & 0xbb | (param_2 & 1) << 6 | (param_1 & 1) << 2	high
+func	01aca2	raw_ls_115_b0_set_ca2	Writes frame LS 115 byte 0 with interrupts off: b0 = b0 & 0x77 | param_2 << 7 | (param_1 & 1) << 3	high
+func	01ad10	raw_ls_110_b0_1_2_get	Reads frame LS 110 byte 0, 1, 2 with interrupts off: *param_1 = (ushort)b1 << 8 *param_1 = *param_1 | (ushort)b2	high
+func	01ad80	raw_ls_110_b0_3_4_get	Reads frame LS 110 byte 0, 3, 4 with interrupts off: *param_1 = (ushort)b3 << 8 *param_1 = *param_1 | (ushort)b4	high
+func	01adec	raw_ls_110_b0_1_2_set	Writes frame LS 110 byte 0, 1, 2 with interrupts off: b0 = b0 & 0xfd | (param_2 & 1) << 1 b1 = (undefined1)((param_1 & 0xffff) >> 8) b2 = (undefined1)(param_1 & 0xffff)	high
+func	01ae66	raw_ls_110_b0_3_4_set	Writes frame LS 110 byte 0, 3, 4 with interrupts off: b0 = b0 & 0xfe | param_2 & 1 b3 = (undefined1)((param_1 & 0xffff) >> 8) b4 = (undefined1)(param_1 & 0xffff)	high
+func	01aede	raw_ls_108_b0_1_2_get	Reads frame LS 108 byte 0, 1, 2 with interrupts off: *param_1 = (ushort)b1 << 8 *param_1 = *param_1 | (ushort)b2	high
+func	01af4e	raw_ls_108_b0_4_5_get	Reads frame LS 108 byte 0, 4, 5 with interrupts off: *param_1 = (ushort)b4 << 8 *param_1 = *param_1 | (ushort)b5	high
+func	01afbe	raw_ls_108_b0_1_2_set	Writes frame LS 108 byte 0, 1, 2 with interrupts off: b0 = b0 & 0x7f | param_2 << 7 b1 = (undefined1)((param_1 & 0xffff) >> 8) b2 = (undefined1)(param_1 & 0xffff)	high
+func	01b038	raw_ls_108_b0_4_5_set	Writes frame LS 108 byte 0, 4, 5 with interrupts off: b0 = b0 & 0xf7 | (param_2 & 1) << 3 b4 = (undefined1)((param_1 & 0xffff) >> 8) b5 = (undefined1)(param_1 & 0xffff)	high
+func	01b0b2	dtc_shadow_mark	Fault memory was changed: must be saved	high
+func	01b0be	dtc_shadow_is_marked	Unused	high
+func	01b0ce	dtc_shadow_unmark	Unused	high
+func	01b0d8	dtc_shadow_size	0x84 bytes	high
+func	01b0e0	dtc_shadow_read	(offset, len, dst) Fault memory copy in RAM for the EEPROM writer; clears the mark at offset 0	high
+func	01b12a	dtc_shadow_write	(offset, len, src) Fault memory loaded from the EEPROM	high
+func	01b196	diag_ms_init	Clears the diagnosis session; without a stored seed the unit counts as unlocked, otherwise 10 s wait	high
+func	01b324	diag_programming_done	Session after download; answers 0x74	high
+func	01b3be	diag_task	Every 10 ms: diagnosis session on MS-CAN 0x246/0x546/0x646	high
+func	01b49e	diag_tp_sent	Response is out	high
+func	01b4b2	diag_tp_received	Takes a request; a tester-present to all is dropped at once, other requests wait	high
+func	01b53c	diag_tp_rx_started	A long request begins	high
+func	01b55c	diag_uudt_sent	0x546 is out	high
+func	01b570	diag_uudt_fill	Fills 0x546	high
+func	01b5a4	diag_dtc_blocked	DTC setting is off while a diagnosis session with normal communication off runs	high
+func	01b5e0	diag_04_clear_dtc	Service 04: clears all fault codes; answer 44	high
+func	01b686	diag_10	Service 10: 02 = no new fault codes, 03 = let device controls run with fault codes on; answer 50	high
+func	01b734	diag_1A_read_did	Service 1A: DID from table 0xCAD38; 7F 1A 31 when unknown or locked	high
+func	01b8aa	diag_20	Service 20: back to normal; answer 60	high
+func	01b8e6	diag_23_read_memory	Service 23: 3-byte address, 2-byte length 1-251, only EEPROM addresses 0-0x3FF; 16 bytes per 10 ms, answers 7F 23 78 only if it takes long	high
+func	01bc0a	diag_27_security	Security access, not analysed. Locks services 34/36 and the items marked "locked" in the tables	high
+func	01be8e	diag_28	Service 28: normal frames off; answer 68	high
+func	01bf2c	diag_34	Service 34: request download; only in programming mode and unlocked	high
+func	01c07c	diag_36	Service 36: data block for the download	high
+func	01c24a	diag_3B_write_did	Service 3B: writes a DID; answer 7B DID	high
+func	01c3ce	diag_3E	Service 3E: tester present; keeps the session for 5.05 s; answer 7E only when addressed to the GID alone	high
+func	01c46a	diag_A2	Service A2: programming state; answer E2 xx	high
+func	01c4e8	diag_A5	Service A5: 01 request programming mode, 02 same with LS high speed, 03 go (no answer)	high
+func	01c65a	diag_A9_dtc	Service A9: 80 one code, 81 codes by mask, 82 count on change; answers on 0x546	high
+func	01c982	diag_AA_read_dpid	Service AA: 00 stop, 01 once, 02 slow 1 s, 03 medium 0.5 s, 04 fast 20 ms; up to 20 packets; 7F AA 81 when full	high
+func	01ccd6	diag_AE	Service AE: device control; answer EE id, or 7F AE E3 xx yy	high
+func	01cfae	diag_31	Service 31: engineering routine, accepted only after a fixed 6-byte pattern; content not analysed	high
+func	01d272	diag_wake_reply	The GID joined the ring while a write 3B 5E waited: answers 7B 5E	high
+func	01d290	diag_programming_active	Programming mode running?	high
+func	01d2a0	diag_take_event	(n) Reads and clears an event: 1 request or sent, 2 UUDT sent	high
+func	01d2ec	diag_set_event	(n)	high
+func	01d2fe	diag_uudt_task	Sends the prepared 0x546 frame, 100 ms timeout	high
+func	01d3ac	diag_release_request	Gives the request buffer back	high
+func	01d3f0	diag_next_request	Requests to the GID first, then requests to all	high
+func	01d446	diag_check_timeout_reply	Session ran out: sends 60 by itself	high
+func	01d49a	diag_check_wake_reply	Sends 7B 5E	high
+func	01d4ee	diag_dispatch	Finds the service in table 0xCAB18, runs it, sends 7F SID 78 when it takes longer	high
+func	01d7fe	diag_ms_stub_1	Empty	high
+func	01d800	dpid_list_clear	Empties the list of 20 periodic measuring packets	high
+func	01d832	dpid_list_timers	Every 10 ms: counts the packets' periods	high
+func	01d892	diag_end_device_control	Ends device controls when the session is over	high
+func	01d8e4	dpid_send_once	Next packet of a single request (AA 01)	high
+func	01d9da	dpid_send_periodic	Next due packet of the periodic list, in turn	high
+func	01dba2	dtc_count_on_change	Service A9 82: sends 82 hi lo when the number of matching codes changes	high
+func	01dc64	diag_session_end	End of session after 5.05 s without 3E or by service 20: packets, device controls and special modes off, answers 60; after programming mode: reset	high
+func	01dd6a	dtc_send_next	Service A9 81: next matching code as 81 c1 c2 c3 status, closing with zeros and 1E	high
+func	01de9e	diag_session_timer	505 x 10 ms, restarted by 3E	high
+func	01df24	diag_send_response	Hands the prepared response to the ISO-TP layer	high
+func	01df98	diag_negative	Prepares 7F SID code	high
+func	01dfde	diag_timers	Every 10 ms: the four other diagnosis timers	high
+func	01e088	diag_find_id	Binary search for a one-byte key in a sorted table	high
+func	01e12e	dtc_test_failed	(number) Test failed: counter + step from 0xCABB0; at the limit in 0xCABB2 the code is set (status bits 0x4A, 0x10)	high
+func	01e244	dtc_test_passed	(number) Test passed: counter - step; at 0 the code is no longer current; history clears after the number of clean ignition cycles in 0xCABB6	high
+func	01e3a4	dtc_status	(number) Status byte & 0x1E	high
+func	01e3ca	dtc_new_ignition_cycle	All codes: "tested in this cycle" bits reset	high
+func	01e42e	dtc_count	(mask) Number of codes with one of the status bits	high
+func	01e496	dtc_status_by_code	(3-byte code) Status of one code	high
+func	01e534	dtc_first	(mask) First matching code	high
+func	01e560	dtc_next	(mask) Next matching code	high
+func	01e680	dtc_clear_all	All 33 codes: status 0x24, counters 0	high
+func	01e6ac	dtc_clear_one	(number)	high
+func	01e710	dtc_find_code	Binary search for a 4-byte key	high
+func	01e7ae	dtc_shadow2_mark	Same as 0x1B0B2 for the LS-CAN copy; unused	high
+func	01e7ba	dtc_shadow2_is_marked	Unused	high
+func	01e7ca	dtc_shadow2_unmark	Unused	high
+func	01e7d4	dtc_shadow2_size	Unused; 0x84	high
+func	01e7dc	dtc_shadow2_read	Unused	high
+func	01e826	dtc_shadow2_write	Unused	high
+func	01e892	diag_ls_init	LS-CAN diagnosis: clears the session	high
+func	01ea0c	diag_ls_programming_done	LS-CAN: session after download, answers 0x74	high
+func	01eaa6	diag_ls_task	Every 10 ms: diagnosis session on LS-CAN 0x246/0x646/0x546	high
+func	01eb76	diag_ls_tp_sent	LS-CAN: response is out	high
+func	01eb8a	diag_ls_tp_received	LS-CAN: takes a request	high
+func	01ec14	diag_ls_tp_rx_started	LS-CAN: a long request begins	high
+func	01ec34	diag_ls_uudt_sent	LS-CAN 0x546 is out	high
+func	01ec48	diag_ls_uudt_fill	Fills LS-CAN 0x546	high
+func	01ec7c	diag_ls_no_new_codes	LS-CAN session has stopped new fault codes	high
+func	01ec8c	diag_ls_04_clear_dtc	LS-CAN service 04	high
+func	01ed32	diag_ls_1A_read_did	LS-CAN service 1A, table 0xCB1B0	high
+func	01eea8	diag_ls_20	LS-CAN service 20	high
+func	01eede	diag_ls_27_security	LS-CAN security access, not analysed	high
+func	01f162	diag_ls_28	LS-CAN service 28: normal frames on LS-CAN off	high
+func	01f1fa	diag_ls_3B_write_did	LS-CAN service 3B	high
+func	01f37e	diag_ls_3E	LS-CAN service 3E	high
+func	01f41a	diag_ls_A2	LS-CAN service A2	high
+func	01f498	diag_ls_A5	LS-CAN service A5; 02 + 03 switch the bus to high speed	high
+func	01f6b6	diag_ls_A9_dtc	LS-CAN service A9	high
+func	01f9de	diag_ls_programming_active	LS-CAN programming mode running?	high
+func	01f9ee	diag_ls_take_event	(n) Reads and clears an event	high
+func	01fa3a	diag_ls_set_event	(n)	high
+func	01fa4c	diag_ls_uudt_task	Sends the prepared LS-CAN 0x546 frame	high
+func	01fafa	diag_ls_release_request	Gives the request buffer back	high
+func	01fb3e	diag_ls_next_request	Next waiting LS-CAN request	high
+func	01fb94	diag_ls_check_timeout_reply	Session ran out: sends 60	high
+func	01fbd6	diag_ls_dispatch	Finds the service in table 0xCB154 and runs it	high
+func	01feb8	diag_ls_stub_1	Empty	high
+func	01feba	diag_ls_end_device_control	LS-CAN: ends device controls	high
+func	01ff0c	dtc_ls_count_on_change	LS-CAN service A9 82	high
+func	01ffce	diag_ls_session_end	LS-CAN: end of session	high
+func	0200d0	dtc_ls_send_next	LS-CAN service A9: sends the next fault code	high
+func	020204	diag_ls_session_timer	LS-CAN: session time-out	high
+func	02028a	diag_ls_send_response	LS-CAN: sends the answer	high
+func	0202fe	diag_ls_negative	LS-CAN: sends 7F SID code	high
+func	020344	diag_ls_timers	LS-CAN diagnosis, every 10 ms	high
+func	0203ee	diag_ls_find_id	LS-CAN: finds a DID in the table 0xCB1B0	high
+func	020494	theft_020494	Theft protection, not analysed	high
+func	0204b0	theft_0204b0	Theft protection, not analysed	high
+func	020d1a	theft_020d1a	Theft protection, not analysed	high
+func	020df4	theft_020df4	Theft protection, not analysed	high
+func	020e34	theft_020e34	Theft protection, not analysed	high
+func	020f88	theft_020f88	Theft protection, not analysed	high
+func	020fe6	theft_020fe6	Theft protection, not analysed	high
+func	021016	theft_021016	Theft protection, not analysed	high
+func	021132	theft_021132	Theft protection, not analysed	high
+func	021148	dpid_5E_theft	Theft protection, not analysed	high
+func	02118e	theft_02118e	Theft protection, not analysed	high
+func	0211ee	theft_0211ee	Theft protection, not analysed	high
+func	02121e	theft_02121e	Theft protection, not analysed	high
+func	021250	theft_tp_frame_rx	Theft protection, not analysed	high
+func	0213ba	theft_0213ba	Theft protection, not analysed	high
+func	021414	theft_021414	Theft protection, not analysed	high
+func	021434	theft_021434	Theft protection, not analysed	high
+func	0214ca	theft_0214ca	Theft protection, not analysed	high
+func	0214f2	theft_0214f2	Theft protection, not analysed	high
+func	021522	theft_021522	Theft protection, not analysed	high
+func	021570	theft_021570	Theft protection, not analysed	high
+func	0215dc	theft_0215dc	Theft protection, not analysed	high
+func	0216c0	theft_0216c0	Theft protection, not analysed	high
+func	021728	theft_021728	Theft protection, not analysed	high
+func	0217bc	theft_0217bc	Theft protection, not analysed	high
+func	02181c	theft_02181c	Theft protection, not analysed	high
+func	02187e	theft_02187e	Theft protection, not analysed	high
+func	0218f6	theft_0218f6	Theft protection, not analysed	high
+func	0219f2	theft_0219f2	Theft protection, not analysed	high
+func	021af0	theft_021af0	Theft protection, not analysed	high
+func	021b5c	theft_tp_dispatch	Theft protection, not analysed	high
+func	021df4	theft_021df4	Theft protection, not analysed	high
+func	021f18	theft_021f18	Theft protection, not analysed	high
+func	02202e	theft_02202e	Theft protection, not analysed	high
+func	0221b6	theft_0221b6	Theft protection, not analysed	high
+func	02221c	theft_02221c	Theft protection, not analysed	high
+func	022260	theft_022260	Theft protection, not analysed	high
+func	0222ae	theft_0222ae	Theft protection, not analysed	high
+func	0222c2	tp_init	ISO-TP: starts all channels	high
+func	022300	tp_task	ISO-TP, every 10 ms: send, receive and time-outs	high
+func	02232a	tp_rx_frame	ISO-TP: a frame arrived (single, first, consecutive or flow control)	high
+func	022880	tp_fill_frame	ISO-TP: writes the data bytes and the padding of a frame	high
+func	022910	tp_confirm	ISO-TP: a frame has left; next one or finished	high
+func	022a32	tp_free_buffer	ISO-TP: gives the buffer back	high
+func	022a5e	tp_send	(channel, data, length) ISO-TP: starts sending	high
+func	022a88	tp_tx_task	ISO-TP: sender state machine	high
+func	022cdc	tp_rx_task	ISO-TP: receiver state machine	high
+func	022d90	tp_send_flow_control	ISO-TP: sends the flow control frame	high
+func	022e6c	tp_transmit	ISO-TP: hands a frame to the CAN driver	high
+func	022ebc	tp_send_consecutive	ISO-TP: sends the next consecutive frame	high
+func	023066	tp_timers	ISO-TP: time-outs of a channel	high
+func	02310e	adc_init	Starts the 7 channels in the order of table 0xC215C, alarm 0x19 every 8 ms	high
+func	023276	adc_calibrated	(channel) Filtered value x 800/(800+EEPROM 0x2E8..0x2ED)	high
+func	023362	adc_filtered	(channel) Filtered value	high
+func	02339c	adc_raw	(channel) Last raw value	high
+func	0233c4	adc_filtered_x1000	(channel) Filtered value x 1000	high
+func	0233e8	adc_on_message	Messages 0xA3/0xA4 ask, 0xA5/0xA6 answer	high
+func	023570	adc_skip_filter	Next result is taken without filter	high
+func	02358c	task_adc	Task 7: message loop of the ADC module	high
+func	0235aa	adc_battery_voltage	Battery voltage in 0.01 V	high
+func	0236c2	adc_battery_volts_text	Battery voltage as text	high
+func	0237ec	dpid_17	DPID 17: byte 4 = battery in 0.1 V	high
+func	02386c	dpid_18	DPID 18: ADC values, scaled with EEPROM 0x12E/0x12F	high
+func	023ac8	dpid_19	DPID 19: ADC values, scaled with EEPROM 0x12E/0x12F	high
+func	023b58	adc_irq	Conversion finished	high
+func	023d40	adc_filter	(channel, raw) y = (y w + x 1000)/(w+1), w = 3 (ch0), 127 (ch1), 31 (ch3, ch4), 7 (others)	high
+func	023d6c	can_app_init	Gateway, node watch and fault code timers	high
+func	023e60	can_periodic_task	Every 10 ms: 425 queue, self test, module watch	high
+func	023edc	comm_state_allows	Whether normal messages may be sent (0x100355B)	high
+func	023f34	comm_state_event	State 0x100355B: 0 off, 1 active, 2 normal messages switched off by diagnosis, 3 ending	high
+func	023fb4	ms_rx_seen	Anything received on MS-CAN	high
+func	023fd2	can_log_busoff	Bus-off started	high
+func	02402c	can_log_busoff_end	Bus-off over	high
+func	024068	ls_transceiver_normal	P0 = 0x30	high
+func	0240b0	ls_transceiver_sleep	P0 = 0x00	high
+func	0240fa	ls_transceiver_high_speed	P0 = 0x20	high
+func	024130	ls_transceiver_wakeup_mode	P0 = 0x10 (33 V wake-up); not used when F_0A723A is not 0	high
+func	024166	vn_on_sleep	LS-CAN went to sleep	high
+func	0241a8	can_wakeup_app	(channel) Wake-up reported to the power manager	high
+func	0241e0	can_rx_overrun	Receive overrun	high
+func	0241f6	vn_on_deactivated	(network) LS network ended: message 0x83, VN1 also 0xBF/0xAB, VN3 0x115	high
+func	02437c	vn_on_activated	(network) LS network started: message 0x82, VN1 also 0xBF/0xAB, VN3 0x114	high
+func	02444e	vn_stub	Empty	high
+func	024450	vn_sleep_confirm	Always 1: LS-CAN may sleep	high
+func	02447a	dtc_node_lost	(node) Fault code 19-32 set, message 0x30	high
+func	0244a2	nm_on_remote_vn	Ring token asks for LS networks: messages 0x88/0x89	high
+func	0245fc	nm_vn_bits	Running LS networks as bits: 0 VN7, 1 VN3, 2 VN8, 3 VN6	high
+func	02465e	nm_missing_check	Compares the ring with the configured nodes	high
+func	024690	dpid_7E	DPID 7E: present nodes, missing nodes, bus-off level, flags	high
+func	024760	can_rx_precheck	Stops MS-CAN reception while 0x1045ABE = 1	high
+func	024788	node_lost_clear_frames	(node) A node left the ring: byte 1 of every frame it sends (table 0x1000108) counts as 0; node 8: message 0xBF n=16	high
+func	024830	rx_clear_b1_if_node_absent	(buffer) Byte 1 of a received node frame is set to 0 when its sender (b0 & 1F) is not on the ring	high
+func	024868	nm_nodes_lost	(bits) Nodes that left the ring: clears their frames, message 0x8B {0, node}	high
+func	0248ea	dtc_set_ms_busoff	Fault code 4 asked for	high
+func	0248f6	can_dtc_self_test	Every 500 ms: fault codes 4 to 8 and 19 to 32, LS module watch	high
+func	024de6	node_missing_start	(node) Starts the 3 s timer of a missing node	high
+func	024e0e	node_missing_stop	(node) Stops it	high
+func	024ea4	node_missing_task	Runs the timers	high
+func	024f00	node_missing_elapsed	(node) 3 s are over	high
+func	024f5c	bit_mask	(n) 1 << n	high
+func	024f78	count_bits	Number of set bits	high
+func	024fc4	ls_module_configured	(module) Bit in EEPROM 0x8E	high
+func	025092	gateway_tx_defaults	Start values of all sent frames; byte 0 = 0x46 in the MS-CAN gateway frames	high
+func	025518	node_present	(node) In the ring now	high
+func	02555a	dtc_nodes_missing	Fault codes 19 to 32 for all configured nodes	high
+func	025d3c	gw_on_110	LS 110 received: messages 0x111 and 0xBF n=0	high
+func	025d7c	gw_on_110_timeout	LS 110 missing: messages 0x111 and 0xBF n=0	high
+func	025dbc	gw_on_188	LS 188 received: message 0xBF n=1	high
+func	025df2	gw_on_188_timeout	LS 188 missing: message 0xBF n=1	high
+func	025e28	gw_on_170	LS 170 received: message 0xBF n=2; 0x8A when the system power mode changes, 0x10C when b0.3 changes	high
+func	025f10	gw_on_170_timeout	LS 170 missing or LS-CAN asleep: messages 0x8A and 0xBF n=2	high
+func	025f52	gw_on_235	LS 235 received: message 0xBF n=4, 0xAB (dimming) when changed	high
+func	026022	gw_on_235_timeout	LS 235 missing: messages 0xAB and 0xBF n=4	high
+func	026074	gw_on_425	LS 425 delivered from the queue: message 0x109	high
+func	02608e	gw_on_425_timeout	LS 425 missing: message 0xBF n=5	high
+func	0260c4	gw_on_108	LS 108 received: messages 0xD2 (engine state, to the clock) and 0xBF n=6	high
+func	026106	gw_on_108_timeout	LS 108 missing: messages 0xD2 and 0xBF n=6	high
+func	026148	gw_on_145	LS 145 received: message 0xBF n=7	high
+func	02617e	gw_on_145_timeout	LS 145 missing: message 0xBF n=7	high
+func	0261b4	gw_on_155	LS 155 received: message 0xBF n=8	high
+func	0261ea	gw_on_155_timeout	LS 155 missing: message 0xBF n=8	high
+func	026220	gw_on_130	LS 130 received: message 0x112	high
+func	02623a	gw_on_130_timeout	LS 130 missing: message 0x112	high
+func	026254	gw_on_305	LS 305 received: message 0xBF n=9, 0xAB (dimming) when changed	high
+func	02639c	gw_on_305_timeout	LS 305 missing: messages 0xAB and 0xBF n=9	high
+func	0263fe	gw_on_350	LS 350 received: message 0xBF n=10, 0xAB when changed	high
+func	0264ce	gw_on_350_timeout	LS 350 missing: messages 0xAB and 0xBF n=10	high
+func	026520	gw_on_175	LS 175 received: messages 0x2F and 0xBF n=11	high
+func	026562	gw_on_175_timeout	LS 170 missing, which also clears 175: message 0xBF n=11	high
+func	026598	gw_on_230	LS 230 received: message 0xBF n=12	high
+func	0265ce	gw_on_230_timeout	LS 230 missing: message 0xBF n=12	high
+func	026604	gw_on_090	LS 090 received: message 0xBF n=14	high
+func	02663a	gw_on_090_timeout	LS 090 missing: message 0xBF n=14	high
+func	026670	gw_on_450	LS 450 received: message 0xBF n=13	high
+func	0266a6	gw_on_450_timeout	LS 450 missing: message 0xBF n=13	high
+func	0266dc	gw_on_530	Empty: 530 is polled	high
+func	0266de	gw_on_530_timeout	Empty	high
+func	0266e0	gw_on_375	Empty: 375 is polled	high
+func	0266e2	gw_on_375_timeout	Empty	high
+func	0266e4	gw_on_11a	LS 11A received: message 0xBF n=3	high
+func	02671a	gw_on_11a_timeout	LS 11A missing: message 0xBF n=3	high
+func	026750	gw_on_470	LS 470 received: message 0xBF n=15	high
+func	026786	gw_on_470_timeout	LS 470 missing: message 0xBF n=15	high
+func	0267bc	hmi_on_69f	69F received: message 0x8B {display session active, node}, 0x98 on a re-init request	high
+func	026864	hmi_on_69e	69E received: message 0x8B, 0x98 on a re-init request	high
+func	02690c	hmi_on_69d	69D received: message 0x8B, 0x98 on a re-init request	high
+func	0269c4	hmi_on_69c	69C received: message 0x8B, 0x98 on a re-init request	high
+func	026a7c	hmi_on_69b	69B received: message 0x8B, 0x98 on a re-init request	high
+func	026b34	hmi_on_69a	69A received: message 0x8B, 0x98 on a re-init request	high
+func	026bec	hmi_on_699	699 received: message 0x8B, 0x98 on a re-init request	high
+func	026ca4	hmi_on_698	698 received: message 0x8B, 0x98 on a re-init request	high
+func	026d5c	hmi_on_697	697 received: message 0x8B, 0x98 on a re-init request	high
+func	026e14	hmi_on_695	695 received: message 0x8B, 0x98 on a re-init request	high
+func	026ecc	hmi_on_694	694 received: message 0x8B, 0x98 on a re-init request	high
+func	026f84	hmi_on_693	693 received: message 0x8B, 0x98 on a re-init request	high
+func	02703c	hmi_on_692	692 received: message 0x8B, 0x98 on a re-init request	high
+func	0270f4	hmi_on_691	691 (radio) received: message 0x8B, 0x98 on a re-init request, 0x100 radio type the first time	high
+func	0271e0	gw_on_4e0	4E0 received or node 8 lost: message 0xBF n=16	high
+func	027224	sig_power_mode	LS 170 b0.1-2 system power mode (2 = run) with status	high
+func	0272e2	sig_170_b0_5	LS 170 b0.5: suppresses the module fault tests	high
+func	0273a8	sig_ls_235_b0_1	Reads LS 235 byte 0, 1 with its validity bit; status 0 = good	high
+func	0274e4	sig_ls_305_b0_2	Reads LS 305 byte 0, 2 with its validity bit; status 0 = good	high
+func	027608	sig_ls_305_b5	Reads LS 305 byte 5 with its validity bit; status 0 = good	high
+func	02772c	sig_ls_350_b3	Reads LS 350 byte 3 with its validity bit; status 0 = good	high
+func	027850	sig_ls_108_b0_4_5	Reads LS 108 byte 0, 4, 5 with its validity bit; status 0 = good (status bit 4 set unless LS 108 b0.0 (engine data present) set)	high
+func	02799c	sig_ls_108_b0_4	Reads LS 108 b0.4-5; status 0 = good (status bit 4 set and value 0 unless LS 108 b0.0 (engine data present) set)	high
+func	027a96	sig_ls_110_b0_1_2	Reads LS 110 byte 0, 1, 2 with its validity bit; status 0 = good (status bit 4 set unless LS 108 b0.0 (engine data present) set)	high
+func	027bb8	sig_ls_110_b0_3	Reads LS 110 b0.3; status 0 = good (status bit 4 set and value 0 unless LS 108 b0.0 (engine data present) set)	high
+func	027cfe	sig_ls_155_b0_2	Reads LS 155 b0.2-3; status 0 = good (status bit 4 set and value 0 unless LS 108 b0.0 (engine data present) set)	high
+func	027df8	sig_ls_155_b0_1	Reads LS 155 b0.1; status 0 = good (status bit 4 set and value 0 unless LS 108 b0.0 (engine data present) set)	high
+func	027ee4	sig_ls_155_b0_1_ee4	Reads LS 155 byte 0, 1 with its validity bit; status 0 = good (status bit 4 set unless LS 108 b0.0 (engine data present) set)	high
+func	028028	sig_ls_450_b0_0	Reads LS 450 b0.0; status 0 = good	high
+func	0280cc	sig_ls_450_b1_0	Reads LS 450 b1.0-7; status 0 = good	high
+func	02816c	sig_ls_450_b2_0	Reads LS 450 b2.0-7; status 0 = good	high
+func	02820c	sig_ls_350_b0_7	Reads LS 350 b0.7; status 0 = good	high
+func	0282bc	sig_ls_350_b1_4	Reads LS 350 b1.4; status 0 = good	high
+func	02836c	sig_ls_305_b2_0	Reads LS 305 b2.0; status 0 = good	high
+func	02844c	sig_ls_110_b0_2	Reads LS 110 b0.2; status 0 = good (status bit 4 set and value 0 unless LS 108 b0.0 (engine data present) set)	high
+func	028592	sig_ls_110_b0_3_4	Reads LS 110 byte 0, 3, 4 with its validity bit; status 0 = good (status bit 4 set unless LS 108 b0.0 (engine data present) set)	high
+func	0286ac	sig_ls_350_b1_3	Reads LS 350 b1.3; status 0 = good	high
+func	028754	sig_ls_145_b2_3	Reads LS 145 byte 2, 3 with its validity bit; status 0 = good (status bit 4 set unless LS 108 b0.0 (engine data present) set)	high
+func	0288a2	sig_ls_108_b0_1_2	Reads LS 108 byte 0, 1, 2 with its validity bit; status 0 = good (status bit 4 set unless LS 108 b0.0 (engine data present) set)	high
+func	0289ee	sig_ls_130_b1_2	Reads LS 130 byte 1, 2 with its validity bit; status 0 = good (status bit 4 set unless LS 108 b0.0 (engine data present) set)	high
+func	028ae4	sig_ls_130_b0_1	Reads LS 130 b0.1; status 0 = good (status bit 4 set and value 0 unless LS 108 b0.0 (engine data present) set)	high
+func	028bc2	sig_ls_130_b0_7	Reads LS 130 b0.7; status 0 = good (status bit 4 set and value 0 unless LS 108 b0.0 (engine data present) set)	high
+func	028ca0	sig_ls_130_b0_0	Reads LS 130 b0.0; status 0 = good (status bit 4 set and value 0 unless LS 108 b0.0 (engine data present) set)	high
+func	028d7a	sig_ls_375_b0_1	Reads LS 375 byte 0, 1 with its validity bit; status 0 = good	high
+func	028e8a	sig_ls_170_b0	Reads LS 170 byte 0 with its validity bit; status 0 = good	high
+func	028fae	sig_ls_170_b0_3	Reads LS 170 b0.3; status 0 = good	high
+func	02905e	sig_ls_350_b1_2	Reads LS 350 byte 1, 2 with its validity bit; status 0 = good	high
+func	029182	sig_ls_090_b0_0	Reads LS 090 b0.0-1; status 0 = good	high
+func	02922e	sig_ls_425_b0_4	Reads LS 425 b0.4-5; status 0 = good	high
+func	0292d6	sig_ls_425_b0_0	Reads LS 425 b0.0-3; status 0 = good	high
+func	029372	sig_ls_145_b1_6	Reads LS 145 b1.6; status 0 = good (status bit 4 set and value 0 unless LS 145 b4.6 set)	high
+func	029462	sig_ls_470_b0	Reads LS 470 byte 0 with its validity bit; status 0 = good	high
+func	029568	sig_ls_305_b3_7	Reads LS 305 b3.7; status 0 = good	high
+func	029626	sig_ls_090_b0_7	Reads LS 090 b0.7; status 0 = good	high
+func	0296d6	sig_ls_115_b0	Reads LS 115 byte 0 with its validity bit; status 0 = good (status bit 4 set unless LS 108 b0.0 (engine data present) set)	high
+func	0297f8	sig_ls_115_b0_7f8	Reads LS 115 byte 0 with its validity bit; status 0 = good (status bit 4 set unless LS 108 b0.0 (engine data present) set)	high
+func	02991a	sig_ls_530_b0_2	Reads LS 530 byte 0, 2 with its validity bit; status 0 = good (status bit 4 set unless LS 145 b4.7 set)	high
+func	029a6a	sig_ls_530_b1_4	Reads LS 530 byte 1, 4 with its validity bit; status 0 = good (status bit 4 set unless LS 145 b4.7 set)	high
+func	029bba	sig_ls_530_b0_3	Reads LS 530 byte 0, 3 with its validity bit; status 0 = good (status bit 4 set unless LS 145 b4.7 set)	high
+func	029d0a	sig_ls_530_b1_5	Reads LS 530 byte 1, 5 with its validity bit; status 0 = good (status bit 4 set unless LS 145 b4.7 set)	high
+func	029e5a	sig_ls_530_b7_5	Reads LS 530 b7.5; status 0 = good (status bit 4 set and value 0 unless LS 145 b4.7 set)	high
+func	029f4a	sig_ls_530_b0_4	Reads LS 530 b0.4-6; status 0 = good (status bit 4 set and value 0 unless LS 145 b4.7 set)	high
+func	02a048	sig_ls_530_b1_4_48	Reads LS 530 b1.4-6; status 0 = good (status bit 4 set and value 0 unless LS 145 b4.7 set)	high
+func	02a146	sig_ls_530_b0_0	Reads LS 530 b0.0-2; status 0 = good (status bit 4 set and value 0 unless LS 145 b4.7 set)	high
+func	02a238	sig_ls_530_b1_0	Reads LS 530 b1.0-2; status 0 = good (status bit 4 set and value 0 unless LS 145 b4.7 set)	high
+func	02a332	sig_ls_530_b6_5	Reads LS 530 b6.5-6; status 0 = good (status bit 4 set and value 0 unless LS 145 b4.7 set)	high
+func	02a430	sig_ls_530_b7_0	Reads LS 530 b7.0-3; status 0 = good (status bit 4 set and value 0 unless LS 145 b4.7 set)	high
+func	02a52a	sig_ls_530_b6_3	Reads LS 530 b6.3-4; status 0 = good (status bit 4 set and value 0 unless LS 145 b4.7 set)	high
+func	02a620	sig_ls_188_b0_1_2	Reads LS 188 byte 0, 1, 2 with its validity bit; status 0 = good (status bit 4 set unless LS 145 b4.7 set)	high
+func	02a770	sig_ls_350_b0	Reads LS 350 byte 0 with its validity bit; status 0 = good	high
+func	02a87e	sig_ls_11a_b0_1	Reads LS 11A byte 0, 1 with its validity bit; status 0 = good (status bit 4 set unless LS 11A b2.7 set)	high
+func	02a9ce	sig_ls_230_b3_4	Reads LS 230 byte 3, 4 with its validity bit; status 0 = good	high
+func	02aab4	sig_ls_230_b2_0	Reads LS 230 b2.0-1; status 0 = good	high
+func	02ab76	sig_ls_350_b0_1	Reads LS 350 b0.1; status 0 = good	high
+func	02ac3c	sig_ls_175_b0_2	Reads LS 175 b0.2; status 0 = good	high
+func	02ad54	sig_ls_160_b0_3	Reads LS 160 b0.3; status 0 = good	high
+func	02ae32	sig_ls_165_b0_3	Reads LS 165 b0.3; status 0 = good	high
+func	02aeaa	sig_4e0_b1_5	Reads 4E0 b1.5; status 0 = good	high
+func	02af5a	sig_4e0_b2_4	Reads 4E0 b2.4; status 0 = good	high
+func	02b00a	sig_4e0_b1_4	Reads 4E0 b1.4; status 0 = good	high
+func	02b0b2	sig_4e0_b1_1	Reads 4E0 b1.1; status 0 = good	high
+func	02b162	sig_ls_340_b0_5	Reads LS 340 b0.5; status 0 = good	high
+func	02b220	sig_ls_340_b0_4	Reads LS 340 b0.4; status 0 = good	high
+func	02b2e6	sig_ls_340_b0_2	Reads LS 340 b0.2; status 0 = good	high
+func	02b3ac	sig_ls_340_b0_3	Reads LS 340 b0.3; status 0 = good	high
+func	02b472	sig_ls_360_b2_7	Reads LS 360 b2.7; status 0 = good	high
+func	02b538	sig_ls_360_b0_2	Reads LS 360 b0.2; status 0 = good	high
+func	02b5fe	sig_ls_340_b1_7	Reads LS 340 b1.7; status 0 = good	high
+func	02b6c4	sig_ls_340_b1_6	Reads LS 340 b1.6; status 0 = good	high
+func	02b78a	sig_ls_360_b0_5	Reads LS 360 b0.5; status 0 = good	high
+func	02b848	sig_ls_360_b0_4	Reads LS 360 b0.4; status 0 = good	high
+func	02b90e	sig_ls_360_b0_1	Reads LS 360 b0.1; status 0 = good	high
+func	02b9d4	sig_ls_360_b0_0	Reads LS 360 b0.0; status 0 = good	high
+func	02ba96	sig_ls_360_b0_6	Reads LS 360 b0.6; status 0 = good	high
+func	02bb5c	sig_ls_340_b0_7	Reads LS 340 b0.7; status 0 = good	high
+func	02bc22	sig_ls_340_b0_6	Reads LS 340 b0.6; status 0 = good	high
+func	02bce8	sig_ls_340_b0_0	Reads LS 340 b0.0; status 0 = good	high
+func	02bdaa	sig_ls_340_b0_1	Reads LS 340 b0.1; status 0 = good	high
+func	02be70	sig_ls_360_b0_7	Reads LS 360 b0.7; status 0 = good	high
+func	02bf36	sig_ls_360_b0_3	Reads LS 360 b0.3; status 0 = good	high
+func	02bffc	sig_ls_360_b1_0	Reads LS 360 b1.0; status 0 = good	high
+func	02c0be	sig_ls_360_b1_6	Reads LS 360 b1.6; status 0 = good	high
+func	02c184	sig_ls_360_b1_4	Reads LS 360 b1.4; status 0 = good	high
+func	02c24a	sig_ls_360_b1_2	Reads LS 360 b1.2; status 0 = good	high
+func	02c310	sig_ls_360_b1_1	Reads LS 360 b1.1; status 0 = good	high
+func	02c3d6	sig_ls_360_b1_5	Reads LS 360 b1.5; status 0 = good	high
+func	02c494	sig_ls_360_b1_3	Reads LS 360 b1.3; status 0 = good	high
+func	02c55a	sig_ls_360_b1_7	Reads LS 360 b1.7; status 0 = good	high
+func	02c620	sig_691_b4_3	Reads 691 b4.3; status 0 = good	high
+func	02c640	sig_692_b4_3	Reads 692 b4.3; status 0 = good	high
+func	02c660	sig_693_b4_3	Reads 693 b4.3; status 0 = good	high
+func	02c680	sig_694_b4_3	Reads 694 b4.3; status 0 = good	high
+func	02c6a0	sig_695_b4_3	Reads 695 b4.3; status 0 = good	high
+func	02c6c0	sig_697_b4_3	Reads 697 b4.3; status 0 = good	high
+func	02c6e0	sig_698_b4_3	Reads 698 b4.3; status 0 = good	high
+func	02c700	sig_699_b4_3	Reads 699 b4.3; status 0 = good	high
+func	02c720	sig_69a_b4_3	Reads 69A b4.3; status 0 = good	high
+func	02c740	sig_69b_b4_3	Reads 69B b4.3; status 0 = good	high
+func	02c760	sig_69c_b4_3	Reads 69C b4.3; status 0 = good	high
+func	02c780	sig_69d_b4_3	Reads 69D b4.3; status 0 = good	high
+func	02c7a0	sig_69e_b4_3	Reads 69E b4.3; status 0 = good	high
+func	02c7c0	sig_69f_b4_3	Reads 69F b4.3; status 0 = good	high
+func	02c7e0	gw425_init	Two-slot queue for LS 425	high
+func	034008	clock_send_time	Alarm 0xD4, every second: fills LS 440 and MS 180 with date and time, keeps the seconds from jumping, sends 180	high
+func	0344f6	clock_load_received_gps	Clock RAM 0x60: GPS time was received once	high
+func	034530	clock_set_source	(source) Change marker 0-3 for the next minute	high
+func	034536	clock_engine_off_time	Every 10 s: (now - clock RAM 0x5B) in 4-minute units into 440 b3 and 180 b7; 0xFF above 0xFE	high
+func	0345f0	clock_fix_date	Carries a day past the end of the month into the next month and year	high
+func	034690	clock_day_too_big	(year, month, day) Day is past the end of the month	high
+func	034748	clock_shift_engine_off	Moves the engine-off start (clock RAM 0x5B) along when the clock is set	high
+func	03479a	clock_changed	Clock was set: sends the time at once, message 0xE5	high
+func	0347e0	clock_gps_plausible	GPS date: year 2000-2100, month 1-12, day 1-31	high
+func	034822	clock_mjd_to_date	Modified Julian day to year, month, day (RDS formula)	high
+func	034a0c	clock_parse_rds	Unpacks 458: PI code, day, hour, minute, half-hour offset	high
+func	034ba8	ClockDate_StateMachine	(event) States 0 initial, 1 not synchronised, 2 synchronised, 3 waiting for GPS, 4 using RDS or GPS time	high
+func	0358b8	clock_rds_country_ok	Country digit of the PI code is allowed by EEPROM 0x8C/0x8D	high
+func	035912	clock_rds_valid	RDS time accepted: plausible, and country allowed or first frame after a clock reset or difference small enough	high
+func	035b48	clock_rds_plausible	Ranges, year from the EEPROM build date to 2100, at most 1 day away from GPS	high
+func	035c3a	clock_set_date_from	Sets the date from GPS, RDS or the clock, one day later or earlier when the offset passes midnight	high
+func	035d1e	clock_set_date	(yy, mm, dd, source)	high
+func	035d9c	clock_set_time	(hh, mm, ss, source)	high
+func	035e1a	ClockDate_DoAction	(action, source) Sets the clock from the driver, RDS or GPS time plus offset; learns the offset (action 5)	high
+func	0364bc	clock_save_received_gps	Clock RAM 0x60 = 1	high
+func	0364fc	clock_gps_time	Last GPS time, or 0	high
+func	036510	clock_rds_time	Last RDS time, or 0	high
+func	036524	clock_rds_country	First hex digit of the PI code	high
+func	03653a	clock_minutes_to_hm	Minutes to hour and minute, wrapped into one day	high
+func	03658e	clock_rds_local_time	RDS time with its offset	high
+func	0365f0	clock_learn_offset	User set the time while GPS runs: the difference (at most 24 h) becomes the offset in EEPROM 0x88/0x87	high
+func	03670a	ClockSettings_ctor	Defaults of the clock settings object 0x1003F6C	high
+func	03676e	clock_offset_changed	EEPROM 0x88/0x87 differ from the copy	high
+func	0367ca	clock_sync_changed	EEPROM 0x8A sync bits differ from the copy	high
+func	03686a	clock_max_rds_diff	EEPROM 0x8A bits 0-3: largest accepted RDS difference in minutes	high
+func	036876	clock_cfg_auto	EEPROM 0x8A bit 4: owner's setting "automatic time"	high
+func	036882	clock_cfg_rds	EEPROM 0x8A bit 5	high
+func	03688e	clock_cfg_gps	EEPROM 0x8A bit 6	high
+func	03689a	clock_country_mask	EEPROM 0x8C/0x8D	high
+func	0368a6	clock_build_year	From EEPROM 0x116	high
+func	0368b2	clock_build_month	From EEPROM 0x116	high
+func	0368be	clock_build_day	From EEPROM 0x116	high
+func	0368ca	clock_offset_min	EEPROM 0x87, signed	high
+func	0368d6	clock_offset_hour	EEPROM 0x88, signed	high
+func	0368e2	clock_label_time	EEPROM 0x89: how long the RDS label is shown, x 500 ms; 0 never, 0xFF always	high
+func	0368ee	clock_gps_wait	EEPROM 0x8B, minutes	high
+func	0368fa	clock_gps_sync_on	GPS synchronisation allowed (0x8A bit 6)	high
+func	036906	clock_rds_sync_on	RDS synchronisation allowed (0x8A bits 4, 5 and 6 all set)	high
+func	036912	clock_save_offset	(hour, minute) Into EEPROM 0x88 and 0x87	high
+func	036954	clock_ee_gps_bit	EEPROM 0x8A bit 6	high
+func	03699c	clock_set_auto	(on) Writes EEPROM 0x8A bit 4, message 0xEB	high
+func	036a16	clock_ee_rds_bit	EEPROM 0x8A bit 5	high
+func	036a5e	clock_ee_auto_bit	EEPROM 0x8A bit 4	high
+func	036aa6	clock_load_settings	EEPROM 0x87-0x8D and build date 0x116 into the settings object	high
+func	036c1c	clock_static_ctors	Constructors of the clock objects	high
+func	036c48	clock_dtor	Destructor	high
+func	036c6a	timerlist_insert	Sorted list of up to 9 timers, latest first	high
+func	036dd8	timerlist_find	(list, time) Binary search	high
+func	036ea0	timerlist_dtor	Destructor	high
+func	036ec2	timers_instance	Wake-up timer object 0x1003FC8	high
+func	036f1c	timers_init	After a clock reset: 9 empty timers and the time base in clock RAM 0x96; else reads them back	high
+func	036fe0	timers_check	Alarm 0x19: due timer; module 0x46 (own) at once, another module after 10 s (park heater), message 0x9C	high
+func	03705e	timer_set_relative	(minutes) Own timer some minutes from now	high
+func	037122	timer_set	(day, hour, minute, module) Answer in message 0xD8	high
+func	0372ea	timer_delete	(timer, module) Answer in message 0xDC	high
+func	0373d2	timers_save_base	Time base into clock RAM 0x96 at shutdown	high
+func	0373f0	timers_restore	Clock RAM 0x96 and 0x69 back into RAM	high
+func	03741c	timers_set_alarm	At shutdown: the next timer goes into the alarm of the clock chip	high
+func	0374b4	timers_clear_alarm	Clears the alarm of the clock chip	high
+func	0374c6	timers_next_is_own	Next timer belongs to module 0x46	high
+func	037512	timers_execute	Message 0xDD for the next timer, then it is deleted	high
+func	037614	timers_is_due	Next timer is in the past	high
+func	0376c4	timers_seconds	Date and time as seconds since the time base	high
+func	037786	timers_full_date	Completes day, hour, minute with month and year; day 0 = every day	high
+func	0378f4	timers_remove	(timer, module)	high
+func	037a12	timers_save	All 9 timers into clock RAM 0x69, 5 bytes each	high
+func	037be2	timers_load	9 timers from clock RAM 0x69	high
+func	037e28	timers_clear	(index) Timer unused	high
+func	037ed6	slot_find_free	First free entry of 0x1C bytes	high
+func	037f14	slot_take	Marks an entry used	high
+func	037f26	slot_release	Marks an entry free	high
+func	037f36	ring_write_index	Ring buffer: write position	high
+func	037f42	ring_init	(ring, buffer, size) Size must be a power of two	high
+func	037fb2	ring_get_overflow	Ring buffer: data was lost	high
+func	037fc0	ring_set_overflow	Ring buffer: data was lost	high
+func	037fca	ring_get	Ring buffer: one byte	high
+func	038026	ring_read	Ring buffer: up to n bytes	high
+func	03813e	ring_put	Ring buffer: one byte, drops the oldest when full	high
+func	038216	ring_write	Ring buffer: n bytes, drops the oldest when full	high
+func	038422	ring_clear	Ring buffer: empty	high
+func	038438	ring_take_lost	Ring buffer: number of lost bytes, then 0	high
+func	03844a	ring_peek	Ring buffer: byte n	high
+func	03848a	ring_block	Ring buffer: address and length of the next piece in one run	high
+func	03850e	ring_skip	Ring buffer: n bytes used	high
+func	03853c	list_empty	Double linked list	high
+func	038552	list_init	Double linked list	high
+func	03855c	list_add_tail	Double linked list	high
+func	03857a	list_add_head	Double linked list	high
+func	03859a	list_take_first	Double linked list	high
+func	0385d8	list_take_last	Double linked list	high
+func	038616	list_link	Double linked list	high
+func	038634	list_insert_before	Double linked list	high
+func	038654	list_unlink	Double linked list	high
+func	038686	list_count	Double linked list	high
+func	03869c	list_first	Double linked list	high
+func	0386ca	list_next	Double linked list	high
+func	0386de	alarm_start_callback	Starts an alarm that calls a function	high
+func	03871e	alarm_stop_callback	Stops it	high
+func	038744	alarm_run_callbacks	Calls the functions of all alarms that are due	high
+func	0387a6	alarm_ctor	Alarm object	high
+func	0387f2	alarms_init	Empty alarm lists of the 20 tasks at 0x1045134	high
+func	03882c	alarm_left	Alarm due, or milliseconds left	high
+func	0388aa	alarm_start	(task, alarm, ms)	high
+func	0389a4	alarm_stop	(task, alarm)	high
+func	038a8a	alarm_take_due	(task) Next alarm that is due	high
+func	038ba0	alarm_set_param	Parameter of an alarm	high
+func	038ba6	alarm_any_due	(task)	high
+func	038c16	task_wait_mail_or_alarm	Mail, or 10 when an alarm is due	high
+func	038c5e	alarm_rearm	Sets the task timer again after a sleep	high
+func	038cf2	alarm_insert	Sorted by due time; true when it is the first	high
+func	038dee	alarm_is_due	Time is over	high
+func	038e26	os_time_ms	OS time in ms	high
+func	038e32	swap_bytes16	(to, from, words)	high
+func	038e64	pow10	10 to the n	high
+func	038e8c	ascii_to_ucs2	Returns the length	high
+func	038eca	ucs2_length	Length of a 16-bit text	high
+func	038eea	TimerObj_ctor	Timer object that uses alarm numbers 4-23	high
+func	038f1e	TimerObj_register	(object, task) Next free alarm number of the task	high
+func	038f84	TimerObj_start	(object, ms, event)	high
+func	038fe2	TimerObj_stop	(object)	high
+func	039014	cputime_now	OS time and the part of a millisecond	high
+func	03908e	cputime_diff	b - a	high
+func	039112	cputime_add	a + b	high
+func	03918e	cputime_us	In microseconds	high
+func	0391b8	TextBlock_ctor	Block of 0x68 bytes for long texts	high
+func	0391dc	TextBlock_copy	Copies a block	high
+func	039200	TextPool_ctor	200 blocks of 0x68 bytes	high
+func	03927c	textpool_max_used	Most blocks ever used	high
+func	03928c	textpool_used	Blocks in use	high
+func	03929c	textpool_size	200	high
+func	0392a4	LongText_ctor	Text in blocks of 51 characters	high
+func	0392de	LongText_assign	Copies a text	high
+func	039316	LongText_read_last	(buffer, n) Up to n-1 characters	high
+func	039358	LongText_read	(buffer, start, n, byte order)	high
+func	0394a8	LongText_iter_all	Goes through the text piece by piece	high
+func	0394d6	LongText_iter_from	Goes through a part of the text	high
+func	039538	LongText_iter_next	Next piece and its length	high
+func	0395c6	LongText_from_ascii	(text, length)	high
+func	039698	LongText_from_ucs2	(text, length, byte order)	high
+func	0397fa	LongText_copy_blocks	Takes blocks from the pool and copies the text	high
+func	0398da	LongText_free	Gives the blocks back	high
+func	039956	LongText_alloc	(blocks) At most 5 blocks, else the text stays empty	high
+func	039a2a	TextPool_static_ctor	Pool object 0x1051F48	high
+func	039a42	cfg_load	Reads EEPROM 0x96 (radio type before the first 691, default 09 11), 0xAA, 0x14, 0xD4, 0x83 and 0x124 (sets 696 b3.7 unless it holds the default text)	high
+func	039b4a	cfg_set_10001f0	Stores the display type number 0x10001F0	high
+func	039b54	cfg_get_10001f0	Display type number	high
+func	039b60	cfg_cgi_enabled	EEPROM 0x83 bit for this radio type: may the radio load pictures by the serial line (CGI)	high
+func	039c00	radio_is_type_8	Radio type 691 b3 low digit = 8	high
+func	039c1c	radio_type	Radio type byte 0x10040DC	high
+func	039c2c	radio_type_bit0	Bit test of the radio type	high
+func	039c46	radio_type_bit1	Bit test of the radio type	high
+func	039c60	radio_type_bit2	Bit test of the radio type	high
+func	039c7a	radio_type_bit3	Bit test of the radio type	high
+func	039c94	radio_type_bit4	Bit test of the radio type	high
+func	039cae	radio_type2_bit0	Bit test of 0x10040DD	high
+func	039cce	radio_type2_bit3	Bit test of 0x10040DD	high
+func	039cee	cfg_e0_bit0	0x10040E0 bit 0	high
+func	039d08	radio_cfg3_bit0	0x10040DE bit 0	high
+func	039d22	radio_cfg3_bit2	0x10040DE bit 2	high
+func	039d3c	radio_cfg3_bit7	0x10040DE bit 7	high
+func	039d56	radio_cfg3_bit3	0x10040DE bit 3	high
+func	039d70	radio_cfg4_bit4	0x10040DF bit 4	high
+func	039d90	radio_cfg_any	(mask4, mask3) Any of these bits set	high
+func	039dd0	cfg_bc_speed_enabled	(on) Speed item of the board computer on or off: flag 0x10001F6, message 0xF9 / 0xFA	high
+func	039e30	set_696_b4_5	(on) 696 b4.5, sent at once when it changes	high
+func	039e7e	cfg_bc_speed_get	Copy of the flag set by cfg_bc_speed_enabled	high
+func	039e8e	get_696_b4_5	696 b4.5	high
+func	039ea8	cfg_e0_set	0x10040E0 = on/off	high
+func	039ec6	radio_type_set	0x10040DC	high
+func	039ed2	radio_cfg34_set	0x10040DE and 0x10040DF	high
+func	039eee	cfg_f4_bit0	0x10001F4 bit 0	high
+func	039f08	cfg_f4_bit1	0x10001F4 bit 1	high
+func	039f22	cfg_f4_bit2	0x10001F4 bit 2	high
+func	039f3c	cfg_f4_bit3	0x10001F4 bit 3	high
+func	039f56	cfg_f4_bit4	0x10001F4 bit 4	high
+func	039f70	cfg_f4_bit5	0x10001F4 bit 5	high
+func	039f8a	cfg_f4_bit6	0x10001F4 bit 6	high
+func	039fa4	cfg_f4_bit7	0x10001F4 bit 7	high
+func	039fbe	cs_init	Message system and processor time counters	high
+func	039fde	cs_message_name	Name of a message number	high
+func	039ff4	task_name	Name of a task	high
+func	03a00a	task_info_10001f8	Word of table 0x10001F8 per task	high
+func	03a022	task_log_module	Log module of a task, table 0xC9D40	high
+func	03a03e	task_set_handler_self	Message function of the running task	high
+func	03a070	task_set_handler	(function, task)	high
+func	03a088	alarm_register	(alarm, parameter, task) Up to 10 per task	high
+func	03a29c	subscribe_self	(message) For the running task	high
+func	03a2d8	subscribe_task	(message, task)	high
+func	03a30a	subscribe_direct	(message, function) Called at once in the sender's task	high
+func	03a328	SubscribeMessage	Table 0x1004108: 16 lists of 40 entries, list = message number modulo 16	high
+func	03a4e6	cs_call_subscribers	(message, data, length) Calls all subscribers at once, for use where mail is not possible	high
+func	03a638	cs_post_message	(message, data, length) Up to 20 bytes, 100 buffers; one mail to each subscribed task	high
+func	03aa74	alarm_set	(alarm, ms, task)	high
+func	03ac94	alarm_cancel	(alarm, task)	high
+func	03ae44	alarm_running	(alarm, task, ms left)	high
+func	03aed8	task_message_loop	Endless loop of a task: mail and alarms to its message function	high
+func	03b1f2	task_wait_flags	os_flag_wait with processor time accounting	high
+func	03b22e	task_sleep	os_sleep, then sets the alarms again	high
+func	03b262	cputime_reset	All counters to 0	high
+func	03b2b4	cputime_reset_cmd	Console command	high
+func	03b2c6	cputime_slot	(task, message) Entry of one of 29 messages	high
+func	03b340	cputime_start	Start of a measurement	high
+func	03b386	cputime_end_run	Adds to run time	high
+func	03b58e	cputime_end_wait	Adds to the time before a wait	high
+func	03b796	cputime_irq_start	Start, for the CAN task	high
+func	03b7a8	cputime_irq_end	End, for the CAN task	high
+func	03b7be	cputime_total	Time since the reset of the counters	high
+func	03b822	cputime_all	Time of all tasks	high
+func	03b840	cputime_a0	Second sum	high
+func	03b85e	cputime_a8	Third sum	high
+func	03b87c	cputime_task	(task) Counters	high
+func	03b9b2	cputime_msg_count	(task) Messages seen	high
+func	03ba3e	cputime_msg	(task, n) Counters of one message	high
+func	03bb14	errstat_clear	Error counters at 0x3FFA000 (kept over a reset) to 0	high
+func	03bb76	errstat_load	EEPROM 0x362, 0x3F bytes, to 0x3FFA008	high
+func	03bbaa	errstat_count_5	Counter 5: log text lost	high
+func	03bbca	errstat_mail_failed	Remembers message, sender and receiver of a full mailbox	high
+func	03bc08	errstat_save	(reason bits) Writes EEPROM 0x362	high
+func	03bc40	errstat_count_tp	Counter for ISO-TP errors	high
+func	03bc60	trap_other	Unexpected interrupt: error counters 0x3FFA00A and 0x3FFA002, reset reason 0x40, waits for the watchdog	high
+func	03bd30	trap_20	Processor exception: reset reason 0x20, waits for the watchdog	high
+func	03be00	trap_10	Processor exception: reset reason 0x10, waits for the watchdog	high
+func	03bed0	trap_nmi_watchdog	Watchdog interrupt: reset reason 2, or 8 when the firmware let it run out on purpose (0x3FFA048 bit 0)	high
+func	03bff4	crash_record	Writes date, time, running task, stack overflow bits and stack into the record 0x3FFA008, saved to EEPROM 0x362 at the next start	high
+func	06a036	dma_reg_c_set	(channel, value) Registers FFFFF0C0-0C6	high
+func	06a062	dma_reg_c_get	(channel)	high
+func	06a096	dma_irq0	Calls the function of DMA channel 0	high
+func	06a0c8	dma_irq1	Calls the function of DMA channel 1	high
+func	06a106	dma_irq2	Calls the function of DMA channel 2	high
+func	06a144	dma_irq3	Calls the function of DMA channel 3	high
+func	06a182	eeprom_init	Reads the whole chip into 0x3FFA174 unless the copy survived the reset; stores the crash record	high
+func	06a28c	eeprom_on_message	Task 4: 0x9F/0xA0 transfer done, 0xA1 flush, 0xA2 console and test commands, 0x95 low battery: no writes for 95 ms	high
+func	06a70c	task_eeprom	Task 4	high
+func	06a736	eeprom_write	(address, data, length) Into the RAM copy; page is marked dirty. Refused when a page is bad, the battery is low or the Delphi mark is missing	high
+func	06a7f2	eeprom_write_flush	eeprom_write, then message 0xA1	high
+func	06a83e	eeprom_write_check	eeprom_write, then the area check	high
+func	06a87a	eeprom_write_flush_check	eeprom_write_flush, then the area check	high
+func	06a8b6	eeprom_read_default	Default value from the flash table	high
+func	06a8f8	eeprom_shutdown	Asks for a flush together with the fault memory; message 0x8E when done	high
+func	06a91c	eeprom_write_state	(address, length) 0 page defect, 1 written, 2 still busy	high
+func	06aa02	eeprom_write_defaults	All default values, for all partitions	high
+func	06aa30	eeprom_read	(address, buffer, length) From the RAM copy; result 0 = default values were delivered, 1 = ok but the Opel mark 0x84 is missing, 2 = ok	high
+func	06aadc	eeprom_check_areas	Fault code test of the area marks	high
+func	06aaee	eeprom_copy_valid	Checksum of the RAM copy is right	high
+func	06ab1a	eeprom_reset_c	Factory test: default values of partitions 0x0C	high
+func	06ab3e	eeprom_reset_1	Factory test: default values of partition 0x01	high
+func	06ab62	eeprom_reset_3	Factory test: default values of partitions 0x03	high
+func	06ab86	eeprom_reset_10	Factory test: default values of partition 0x10	high
+func	06abac	eeprom_reload	Reads the chip again	high
+func	06ac34	eeprom_chip_read	(chip address, buffer, length) Straight from the chip	high
+func	06ac90	eeprom_chip_write	(chip address, data, length) Factory test: raw write	high
+func	06adf4	eeprom_find_bad_page	Chip address of the first wrong checksum, or 0	high
+func	06ae52	eeprom_put	Writes into the RAM copy and renews the checksums	high
+func	06b092	eeprom_get	Reads from the RAM copy, skips the checksums	high
+func	06b152	eeprom_get_defaults	(address, buffer, length, partition mask) Table 0x10005C0	high
+func	06b1b6	eeprom_get_defaults_page0	Same for the Delphi page, table 0x10004C0	high
+func	06b21a	eeprom_flush_done	Messages 0x8E (for the shutdown) and 0xF2 (for the factory test)	high
+func	06b280	eeprom_report_checksum	Fault code test 0xCE: pages without error	high
+func	06b348	eeprom_report_areas	Fault code test 0xCE: area marks set	high
+func	06b3aa	eeprom_copy_set	One byte of the RAM copy with its checksum	high
+func	06b3e6	eeprom_page_flag	(page, mask) 1 dirty, 2 checksum wrong, 4 defect, 8 checked	high
+func	06b40e	eeprom_page_set_flag	(page, what)	high
+func	06b730	eeprom_write_next	(page) Next dirty page: write enable, then 32 bytes	high
+func	06b876	eeprom_page_ok	(page) Checksum of the page in the chip	high
+func	06b930	eeprom_range_ok	(address, length) No bad page in the range	high
+func	06b9ee	eeprom_check_pages	Checksum of all pages of the RAM copy	high
+func	06bab8	eeprom_copy_sum	Sum of the RAM copy and the page flags	high
+func	06bafc	eeprom_fill_defaults	(partition mask) Default values into the RAM copy, everything dirty, starts writing	high
+func	06bc1e	eeprom_delphi_mark	Chip byte 0x1F = 0xA5	high
+func	06bc3e	eeprom_opel_mark	Delphi mark and logical 0x84 = 0x5A	high
+func	06bc8a	eeprom_chip_address	Logical address a -> a + 2 (a / 30) + 32	high
+func	06bcae	eeprom_chip_length	Length including the checksums in between	high
+func	06bcfc	eeprom_spi_done	Transfer finished: message 0x9F/0xA0 or flag	high
+func	06bd4a	eeprom_spi_read	(chip address, buffer, length) Waits for the end	high
+func	06be10	eeprom_spi_status	Status register of the chip	high
+func	06bece	eeprom_spi_write	(chip address, data, length) Waits for the end	high
+func	06c112	eeprom_spi_command	Write enable, then a command with one byte	high
+func	06c2e4	eeprom_block_writes	Low battery: 1 = no writes	high
+func	06c2ee	eeprom_writes_blocked	State of that	high
+func	06c2fa	eeprom_dump	Console: hex dump of copy or chip	high
+func	06c44a	eeprom_print_state	Console: marks, checksum, pages	high
+func	06c69e	eeprom_print_line	Console	high
+func	06c71c	eeprom_page_sum	Checksum of a page: 15 words, high byte first, added	high
+func	06c780	eeprom_set_force	1 = also write pages that are bad (factory test)	high
+func	06c78c	eeprom_get_force	State of that	high
+func	06c79c	eeprom_fill_chip	Console: fills the chip with one value	high
+func	06c84e	ft_init	Factory test task	high
+func	06c860	ft_on_message	Task 2: factory test (frames 4C0-4CF area, messages 0xEC/0xD0)	high
+func	06cb26	ft_task_init	Alarm 0xF4	high
+func	06cb58	task_ft	Task 2: factory test	high
+func	06cb6e	ft_subscribe	Messages 0xEC, 0xF2, 0x117, 0xF3, 0x8E	high
+func	06cbca	ft_dispatch	First byte high digit: 4 read chip, 6 write chip, 7 information, 9 sound, A command, F echo	high
+func	06cd40	ft_read_chip	Reads up to 4 bytes from the EEPROM chip	high
+func	06d118	ft_write_chip	Writes up to 4 bytes to the EEPROM chip	high
+func	06d43e	ft_information	25 software version, 26, 29, 2A, 6A number of fault codes, 6F board version	high
+func	06d8ac	ft_sound	81: sound or level command, messages 0xAC / 0xAE	high
+func	06da54	ft_command	00 end, 01 sleep, 02-04 default values, 05 reload, 06 restart, 07, 08 first bad page, 0B fault bits, 0C clear, 11 start loader, 12 ADC, 3B port, 3C heater, 3D	high
+func	06e226	ft_start_loader	Clock RAM byte 2 = marker, then restart into the loader	high
+func	06e2e0	ft_read_port	(n) Input and output registers	high
+func	06e3aa	furucomm_direct	Messages 0x74-0x7A and 0x5F, called at once	high
+func	06e4d0	furucomm_on_message	Task 15: messages 0x7C-0x81	high
+func	06e566	task_furucomm	Task 15: display transfer to and from the radio	high
+func	06e57c	furucomm_init	Subscriptions and node masks	high
+func	06e6aa	furucomm_node_info	(node) Table 0xD2C7A	high
+func	06e736	furucomm_user_of_node	(node) Function unit that shows this node	high
+func	06e7fa	furucomm_node_unit	(node) Third byte of table 0xD2C7A, 0x18 if unknown	high
+func	0a4d14	oat_init	Task 1: alarm 0x19 after 10 s	high
+func	0a4d40	board_version	Board version 0-15 from ADC channel 2, limits in table 0xEFF28	high
+func	0a4df4	wait_for_power_off	Endless loop, the supply has been switched off	high
+func	0a4e4c	led_set	(n, on) Test outputs P1.3, P1.5, P1.4	high
+func	0a4eaa	led_get	(n)	high
+func	0a4eee	contrast_pwm_start	PWM 4 to 1600 of 3200	high
+func	0a4f06	contrast_pwm_set	(value) PWM 3 in 1/10000	high
+func	0a4f22	lcd_on	LCD command 0xAF	high
+func	0a4f4a	lcd_off	LCD command 0xAE	high
+func	0a4f70	lcd_normal	LCD command 0xA6	high
+func	0a4f8e	lcd_inverse	LCD command 0xA7	high
+func	0a4fac	lcd_refresh_settings	LCD commands C0, C8, 28 and AF when it is on	high
+func	0a50b6	lcd_sleep	LCD command 0xA8	high
+func	0a50d4	pin_p5_6_set	Port P5.6	high
+func	0a50fe	output_on	(1 backlight in 1/1000, 2 heater, 3 contrast in 1/10000, 4 contrast base)	high
+func	0a5240	output_off	(n)	high
+func	0a52a4	eeprom_select	Chip select P4.6 low	high
+func	0a52b2	eeprom_deselect	Chip select P4.6 high	high
+func	0a52c0	lcd_wrap_b4608	Calls 0B4608	high
+func	0a52da	lowvolt_irq_init	P5.2 interrupt: battery below 11 V	high
+func	0a52f4	pin_p5_0_dir	Port P5.0 direction	high
+func	0a5318	pwm_backlight_init	Timer, period 0x1430	high
+func	0a5354	pwm_contrast_init	Timer, period 0xC80	high
+func	0a538e	pm_init	Power manager: subscriptions, start values	high
+func	0a54d2	pm_task_init	Alarms; after a restart by diagnosis the old application mode is taken over	high
+func	0a56b8	pm_696_sent	696 left: after three of them 696 b4.3 is cleared, then message 0x3C (restart of the display users)	high
+func	0a5758	pm_get_power_state	0 off, 1 shutdown, 2 sleep wanted, 3 bus on, 4 display starting or ending, 5 on	high
+func	0a5764	pm_prepare_restart	Before a restart by diagnosis: keeps application mode and power mode, screen off	high
+func	0a57a2	pm_get_app_mode	Application mode 0-5	high
+func	0a57ae	pm_clear_restart	0x3FFA05D = 0	high
+func	0a57b8	pm_was_restart	Once after a restart by diagnosis	high
+func	0a57d6	pm_restart_flag	0x3FFA05D	high
+func	0a57e6	pm_vn_on	(network, reason) LS network wanted	high
+func	0a5852	pm_vn_off	(network, reason) Ends when none of the 3 reasons is left	high
+func	0a58e8	pm_vn_repeat	Asks for all wanted networks again	high
+func	0a5944	pm_set_app_mode	(mode) Ignored while a diagnosis tool holds mode 3; 0 in logistic mode	high
+func	0a59de	pm_set_power_state	(state) Actions of the change, message 0x3B	high
+func	0a5ccc	pm_request_nodes	(nodes) MS nodes of EEPROM 0x92 to be kept awake	high
+func	0a5d24	pm_apply_app_mode	MS nodes and LS networks of the application mode, from EEPROM 0x98-0xA0	high
+func	0a5e66	pm_on_message	Task 16: power manager state machine and battery voltage watch	high
+func	0a6faa	task_power_manager	Task 16	high
+func	0a6fc0	pm_print_state	Console	high
+func	0a7168	pm_lowvolt_irq	Voltage interrupt: message 0x95 once	high
+func	0a71a2	pm_diag_app_mode	(on, nodes, networks) Application mode 3 by diagnosis	high
+func	0a71f6	pm_force_sleep	Factory test: goes to sleep at once	high
+func	0a723a	pm_forced_sleep	Sleep forced (over 26.6 V or factory test)	high
+func	0a724a	rtc_task_init	Reads the clock chip; decides whether date and time are still good	high
+func	0a72fa	rtc_init	Task 18	high
+func	0a732a	rtc_on_message	0x95: no writes to clock RAM for 95 ms	high
+func	0a736a	task_rtc	Task 18	high
+func	0a7380	rtc_mark_good	Mark 0xAAEE55AA into clock RAM: orderly shutdown	high
+func	0a73b0	rtc_mark_running	Mark 0: the display is running	high
+func	0a73da	rtc_mark_is_good	Mark 0xAAEE55AA found	high
+func	0a7416	rtc_write_now	Current date and time into the clock chip	high
+func	0a7474	clock_seconds_since_2000	Date and time as seconds	high
+func	0a75a4	rtc_was_reset	1 = date and time were lost, start from the build date	high
+func	0a75b4	rtc_woke_by_timer	1 = the alarm of the clock chip switched the display on	high
+func	0a75c4	rtc_set_alarm	(day, hour, minute, second)	high
+func	0a76aa	rtc_clear_alarm	Alarm off	high
+func	0a7722	rtc_writes_blocked	Low battery	high
+func	0a772e	to_bcd	Binary to BCD	high
+func	0a7758	from_bcd	BCD to binary	high
+func	0a7780	rtc_ok	Mark right and control register 04	high
+func	0a77ac	rtc_set_build_date	EEPROM 0x116 (20 yy mm dd, BCD), 00:00:00	high
+func	0a7872	rtc_fix_year	The chip counts only 4 years: adds 4 when its year went back	high
+func	0a78e8	rtc_to_clock	Clock chip to software clock; compares with the alarm	high
+func	0a7ac4	rtc_block_writes	Low battery: 1	high
+func	0a7ace	rtc_write	(yy, mm, dd, h, m, s)	high
+func	0a7c32	i2c_error	Last error	high
+func	0a7c3e	i2c_init	P2.3 data, P2.4 clock	high
+func	0a7c68	i2c_start	Start condition	high
+func	0a7d5e	i2c_stop	Stop condition	high
+func	0a7e58	i2c_write_bit	(bit)	high
+func	0a7f00	i2c_read_bit	One bit	high
+func	0a7fa8	i2c_write_byte	Returns the acknowledge bit	high
+func	0a8004	i2c_read_byte	(to, last)	high
+func	0a8068	i2c_write	(chip, register, data, length)	high
+func	0a8110	i2c_read	(chip, register, data, length)	high
+func	0a81e4	start_is_warm	Copies of clock RAM and EEPROM survived the reset	high
+func	0a8232	start_was_warm	Result of start_is_warm	high
+func	0a8242	rtc_ram_clear	Copy of the clock RAM to 0	high
+func	0a8268	rtc_ram_load	233 bytes from clock chip register 0x16 on	high
+func	0a828c	rtc_ram_write	(address, data, length) RAM copy only	high
+func	0a8354	rtc_ram_write_chip	RAM copy and chip at once	high
+func	0a83b2	rtc_ram_read	(address, buffer, length) From the RAM copy	high
+func	0a8402	rtc_ram_read_chip	Straight from the chip, address + 0x16	high
+func	0a8490	rtc_ram_save	All 233 bytes and the good mark into the chip	high
+func	0a84ac	rtc_ram_save_step	20 bytes per call; 1 when finished	high
+func	0a8568	rtc_mark_running_2	Calls rtc_mark_running	high
+func	0a857a	reset_reason_set	(reason) Clock RAM 0 = reason, 1 = inverted	high
+func	0a85b4	reset_reason_get	One valid bit or 0	high
+func	0a862e	rtc_ram_sum	Sum of the copy	high
+func	0a8652	rtc_ram_read_all	In six parts	high
+func	0a87fa	rtc_ram_store	(address, length) Copy into the chip	high
+func	0a888a	spi_init	SPI for the EEPROM	high
+func	0a88c8	spi_set_callback	(function)	high
+func	0a88d2	spi_receive	(buffer, length)	high
+func	0a8928	spi_send	(data, length) At most 64 bytes	high
+func	0a89b4	spi_irq	One byte sent or received	high
+func	0a8a9c	tp_channels_init	10 ISO-TP channels	high
+func	0a8b50	tp_channels_task	10 ISO-TP channels, every 10 ms	high
+func	0a8bd6	tp0_send	Channel 0: 646, diagnosis MS-CAN	high
+func	0a8bf8	tp0_fill	Channel 0: 646	high
+func	0a8c32	tp0_sent	Channel 0: 646	high
+func	0a8c4c	tp0_receive	Channel 0: 246	high
+func	0a8c8a	tp1_send	Channel 1: 646, diagnosis LS-CAN	high
+func	0a8cae	tp1_fill	Channel 1: LS 646	high
+func	0a8ce8	tp1_sent	Channel 1: LS 646	high
+func	0a8d02	tp1_receive	Channel 1: LS 246	high
+func	0a8d28	tp2_send	Channel 2: 2C1, display texts from node 1 (radio)	high
+func	0a8d58	tp2_fill	Channel 2: 2C1	high
+func	0a8d92	tp2_sent	Channel 2: 2C1	high
+func	0a8dac	tp2_receive	Channel 2: 6C1	high
+func	0a8dea	tp3_send	Channel 3: 2C7, display texts from node 7	high
+func	0a8e1a	tp3_fill	Channel 3: 2C7	high
+func	0a8e54	tp3_sent	Channel 3: 2C7	high
+func	0a8e6e	tp3_receive	Channel 3: 6C7	high
+func	0a8eac	tp4_send	Channel 4: 2C8, display texts from node 8	high
+func	0a8edc	tp4_fill	Channel 4: 2C8	high
+func	0a8f16	tp4_sent	Channel 4: 2C8	high
+func	0a8f30	tp4_receive	Channel 4: 6C8	high
+func	0a8f6e	tp5_send	Channel 5: 666, answers node 1; 666 is used by one channel at a time, at most 1 s	high
+func	0a9004	tp6_send	Channel 6: 666, answers node 7	high
+func	0a909a	tp7_send	Channel 7: 666, answers node 8	high
+func	0a9130	tp567_fill	Channels 5-7: 666	high
+func	0a916c	tp567_sent	Channels 5-7: 666 is free again	high
+func	0a9190	tp5_receive	Channel 5: 661, address byte 0x41	high
+func	0a91d6	tp6_receive	Channel 6: 667, address byte 0x47	high
+func	0a921c	tp7_receive	Channel 7: 668, address byte 0x48	high
+func	0a9262	tp8_send	Channel 8: 766, for node 1; one channel at a time	high
+func	0a92f8	tp9_send	Channel 9: 766, for node 8	high
+func	0a938e	tp89_fill	Channels 8-9: 766	high
+func	0a93ca	tp89_sent	Channels 8-9: 766 is free again	high
+func	0a93ee	tp8_receive	Channel 8: 761, address byte 0x41	high
+func	0a9434	tp9_receive	Channel 9: 768, address byte 0x48	high
+func	0a947a	uart_setup	Console UART buffers of 2 KB	high
+func	0a94e2	uart_init	Console UART	high
+func	0a9548	uart_clear	(1 receive, 0 send)	high
+func	0a9570	uart_read	(buffer, length, error)	high
+func	0a960a	uart_write	(data, length) By DMA when possible	high
+func	0a979c	uart_put_from_fa02	Receive interrupt	high
+func	0a97ba	uart_tx_irq	Send interrupt	high
+func	0a97f4	uart_rx_error_irq	Receive interrupt with error flags	high
+func	0a982c	uart_dma_done	Next piece	high
+func	0a98fa	loader_receive	Receives a program over the serial line into 0x3FF8000 and starts it	high
+func	0a99fa	loader_timer_start	Timer on	high
+func	0a9a10	loader_timer_stop	Timer off	high
+func	0a9a26	loader_wait	(us)	high
+func	0a9a50	loader_port_init	Serial port of the loader	high
+func	0a9aa0	loader_port_off	Back to normal	high
+func	0a9b20	loader_check	Only after a start without good marks: waits shortly for "Jump Flash" on the serial line	high
+func	0a9daa	can_port_init	CAN pins	high
+func	0a9dec	uart_tx_irq_on	Interrupt enable	high
+func	0a9e06	uart_rx_irq_on	Interrupt enable	high
+func	0a9e20	uart_err_irq_on	Interrupt enable	high
+func	0a9e3a	uart_tx_irq_off	Interrupt disable	high
+func	0a9e44	uart_rx_irq_off	Interrupt disable	high
+func	0a9e4e	uart_port_init	Pins	high
+func	0a9e68	uart_reg_set	(register, value)	high
+func	0a9eda	uart_reg_get	(register)	high
+func	0a9f3a	adc_reg_set	(register, value)	high
+func	0a9f66	adc_reg_get	(register)	high
+func	0a9f9c	adc_irq_on	Interrupt enable	high
+func	0a9fbe	adc_irq_off	Interrupt disable	high
+func	0a9fc8	spi_irq_on	Interrupt enable	high
+func	0a9fea	spi_irq_off	Interrupt disable	high
+func	0a9ff4	spi_port_init	Pins	high
+func	0aa01a	spi_reg_set	(register, value)	high
+func	0aa050	spi_reg_get	(register)	high
+func	0aa076	uart2_tx_irq_on	Interrupt enable, second serial line	high
+func	0aa098	uart2_rx_irq_on	Interrupt enable, second serial line	high
+func	0aa0ba	uart2_err_irq_on	Interrupt enable, second serial line	high
+func	0aa0dc	uart2_tx_irq_off	Interrupt disable	high
+func	0aa0e6	uart2_rx_irq_off	Interrupt disable	high
+func	0aa0f0	uart2_port_init	Pins of the picture line from the radio	high
+func	0aa10a	uart2_reg_set	(register, value)	high
+func	0aa134	uart2_reg_get	(register)	high
+func	0aa168	bsp_adc_present	Always 1; library, not used	high
+func	0aa16e	bsp_adc_ratio	Library, not used	high
+func	0aa216	bsp_adc_read	Library, not used	high
+func	0aa270	bsp_delay	Busy wait on the timer	high
+func	0aa2e0	bsp_timer_now	Timer FFFFF540	high
+func	0aa2fe	bsp_stub	Empty	high
+func	0aa460	bsp_exit	Ends the task	high
+func	0aa472	bsp_ret0	Always 0	high
+func	0aa478	bsp_ret1	Always 1	high
+func	0aa47e	bsp_tick_mode	0 = the tick calls the CAN task	high
+func	0aa48e	bsp_tick_mode_clear	0	high
+func	0aa4a0	bsp_ports_init	All ports	high
+func	0aaa22	clock_get_time	(h, m, s) Software clock	high
+func	0aaa92	clock_put_time	(h, m, s)	high
+func	0aab20	clock_step_time	(dh, dm, ds)	high
+func	0aabee	is_leap_year	(year)	high
+func	0aac28	days_before_month	(month) (3057 m - 3007) / 100	high
+func	0aac48	days_before_year	(year)	high
+func	0aac80	date_to_days	(year, month, day)	high
+func	0aacf8	days_to_date	(days, year, month, day)	high
+func	0aadd6	date_to_days_2	Same	high
+func	0aae04	days_to_date_2	Same	high
+func	0aae26	clock_get_date	(yy, m, d)	high
+func	0aae6c	clock_put_date	(yy, m, d)	high
+func	0aaf60	clock_step_date	(dy, dm, dd)	high
+func	0ab142	clock_weekday	Days modulo 7	high
+func	0ab156	bsp_stub_2	Empty	high
+func	0ab158	bsp_stub_3	Empty	high
+func	0ab15a	clock_tick_ms	Every ms: software clock; at midnight adds a correction	high
+func	0ab22c	clamp	(x, low, high)	high
+func	0ab240	clamp_wrap	(x, low, high) Starts at the other end	high
+func	0ab254	from_bcd_2	BCD to binary	high
+func	0ab27c	to_bcd_2	Binary to BCD, at most 99	high
+func	0ab2b4	to_bcd3	Binary to BCD, three digits	high
+func	0ab2fa	from_bcd3	BCD to binary, three digits	high
+func	0ab384	bcd_valid	(byte)	high
+func	0ab3aa	bcd_inc	(byte)	high
+func	0ab400	bcd_dec	(byte)	high
+func	0ab452	mem_skip	Skips equal bytes	high
+func	0ab474	mem_swap	Swaps two areas	high
+func	0ab4b0	mem_reverse	Copies backwards	high
+func	0ab4d0	interpolate	(x, x0, x1, y0, y1)	high
+func	0ab516	bit_reverse	(byte)	high
+func	0ab556	watchdog_kick	Only while the idle task ran in the last 20 s; else the watchdog runs out on purpose	high
+func	0ab594	watchdog_idle_ok	Idle task: another 20 s	high
+func	0ab5ba	watchdog_init	Starts the watchdog	high
+func	0ab600	tick_stub	Empty	high
+func	0ab602	tick_can_task	Counts for the CAN task	high
+func	0ab614	tick_timer_init	1 ms: period 7999	high
+func	0ab642	tick_start	1 ms interrupt on	high
+func	0ab662	tick_enable	Interrupt on, from the idle task	high
+func	0ab686	tick_irq	1 ms: task timers, clock, CAN task	high
+func	0ab6b4	crt_entry	C start-up	high
+func	0ab6ba	crt_entry_2	C start-up	high
+func	0ab750	crt_crc	CRC 0x1021 twice	high
+func	0ab79a	crt_find_section	(section)	high
+func	0ab7bc	crt_check_sections	CRC of the sections	high
+func	0ab84e	crt_check_load	CRC of the load table	high
+func	0ab8ce	crt_init_data	Clears and fills the RAM	high
+func	0abd0e	memcpy	(to, from, n)	high
+func	0abd58	memset	(to, value, n)	high
+func	0abdcc	crt_unpack	LZSS decompression of initial data	high
+func	0abebe	boot_check_entry	Falls into boot_check	high
+func	0abec0	boot_check	Warm or cold start, loader request in clock RAM 2, logistic mode from clock RAM 0x9A	high
+func	0abfa4	app_init	Starts all modules	high
+eeprom	000000	ee_hw_text	Hardware text, DID 73; 5 bytes	high
+eeprom	000005	ee_display_options	Bit 0 always night chart, bit 2 turned by 180 degrees; 1 byte	high
+eeprom	000006	ee_cc_delay_classes	Check control delay classes 1-8; 8 bytes	high
+eeprom	00000e	ee_oat_filter	Outside temperature smoothing; 6 bytes	high
+eeprom	000014	ee_bc_options_1	Bit 6 park heater counter; 1 byte	high
+eeprom	000015	ee_bc_options_2	Bit 4 stop watch; 1 byte	high
+eeprom	000016	ee_bc1_consumption	Fuel x 500, distance km; 4 bytes	high
+eeprom	00001a	ee_bc2_consumption	Fuel x 500, distance km; 4 bytes	high
+eeprom	00001e	ee_tank_curve	8 sensor values, then 8 contents in 0.5 l; 16 bytes	high
+eeprom	00002e	ee_range_config	Range calculation; 0x35 typical consumption is written by the GID; 16 bytes	high
+eeprom	000083	ee_user_permissions	Permission bits for display users; 1 byte	high
+eeprom	000084	ee_opel_mark	0x5A = Opel area programmed; 1 byte	high
+eeprom	000085	ee_default_language	Bits 0-3; 1 byte	high
+eeprom	000086	ee_default_units	Bits 0-1; 1 byte	high
+eeprom	000087	ee_clock_offset_min	Offset to UTC, minutes; 1 byte	high
+eeprom	000088	ee_clock_offset_hours	Offset to UTC, hours, signed; 1 byte	high
+eeprom	000089	ee_rds_label_time	x 500 ms, 0 never, 0xFF always; 1 byte	high
+eeprom	00008a	ee_clock_sync	Bits 0-3 largest RDS difference in minutes, 4 automatic, 5 RDS, 6 GPS; 1 byte	high
+eeprom	00008b	ee_gps_wait	Minutes to wait for GPS before RDS is used; 1 byte	high
+eeprom	00008c	ee_rds_countries	Allowed country codes, bit list; 2 bytes	high
+eeprom	00008e	ee_ls_modules	LS modules in the car, bit list; 4 bytes	high
+eeprom	000092	ee_ms_nodes	MS nodes in the car, bit list; 2 bytes	high
+eeprom	000094	ee_bus_check	Checked by fault code 6; 2 bytes	high
+eeprom	000096	ee_radio_type	Used until the first 691 arrives; 0x97 bit 3 tyre pressure; 2 bytes	high
+eeprom	000098	ee_app_mode_1	MS nodes and LS networks to wake; 3 bytes	high
+eeprom	00009b	ee_app_mode_2	MS nodes and LS networks to wake; 3 bytes	high
+eeprom	00009e	ee_app_mode_4	MS nodes and LS networks to wake for a timer; 3 bytes	high
+eeprom	0000a1	ee_cc_enable	Check control messages that exist; 5 bytes	high
+eeprom	0000a6	ee_features	Feature bits, 0 = there; 4 bytes	high
+eeprom	0000aa	ee_status_696_bit	Bit 0 is sent as 696 b4.2; 1 byte	high
+eeprom	0000c1	ee_vin	DID 90; 17 bytes	high
+eeprom	0000d2	ee_range_warnings	Warning and critical warning, km; 2 bytes	high
+eeprom	0000db	ee_cc_stored	Stored check control messages; 7 bytes	high
+eeprom	0000e2	ee_dtc_status	Status of the fault codes, 4 bits each; 30 bytes	high
+eeprom	000116	ee_build_date	BCD 20 yy mm dd, start date of the clock; 4 bytes	high
+eeprom	00011a	ee_software_date	Written at first start; 10 bytes	high
+eeprom	000124	ee_display_set	Compared with the program, 696 b3.7; 2 bytes	high
+eeprom	0001a0	ee_dtc_memory_ee	33 x 4 bytes; 132 bytes	high
+eeprom	0002e8	ee_adc_calibration	x 800 / (800 + value); 6 bytes	high
+eeprom	0002f4	ee_theft_block	Theft protection, not analysed; 12 bytes	high
+eeprom	000304	ee_cc_heal_counters	5 bits each; 32 bytes	high
+eeprom	000324	ee_key_settings	6 keys, 3 bytes each: contrast, language, units, ignition logic, day/night, valid; 18 bytes	high
+eeprom	000336	ee_display_set_in_use	Display set and language set in use; 2 bytes	high
+eeprom	000362	ee_crash_record_ee	DID 01; 63 bytes	high
+eeprom	0003a1	ee_map_version	0x7D; 1 byte	high
+ram	1000018	ls_missing_tests	6 tests, 12 bytes: signal function, fault number, module bit (every 400 ms)	high
+ram	1000060	ls_invalid_tests	14 tests, 12 bytes: signal function, fault number, module bit, invalid counts, last of the group (every 100 ms)	high
+ram	1000108	node_frame_table	Receive buffers by sending node; used when a node leaves the ring	high
+ram	10005c0	eeprom_defaults_ram	Default value and partition mask of every logical EEPROM byte	high
+ram	10027e8	clock_ms	Software clock: ms of the minute, then days, hours, minutes	high
+ram	1003088	vn_state	LS-CAN: 1 asleep, 2 awake without network, 3 sending off, 4 normal, 5 and 6 high speed, 7 bus-off	high
+ram	1003100	nm_ring	MS-CAN ring: state and frame 506	high
+ram	1003130	nm_bus_state	MS-CAN: 0 off, 1 on, 2 off after quiet time, 3 bus-off pause	high
+ram	1003f6c	clock_settings	Copy of EEPROM 0x87-0x8D	high
+ram	1003f7c	clock_object	Clock object; state at +0x44: 1 not synchronised, 2 synchronised, 3 waiting for GPS, 4 using RDS	high
+ram	1004108	cs_subscribers	16 lists of 40 subscribers {message, function, task}	high
+ram	1005f08	cs_buffers	100 message buffers of 32 bytes	high
+ram	1006b88	os_tasks	Task records, 0x144 bytes each	high
+ram	10413e8	gw_handlers	17 entries of 12 bytes: due flag, handler, indication (task 17)	high
+ram	10418bc	pm_state	Power state: 0 off, 1 shutdown, 2 no need, 3 bus on, 4 start or end picture, 5 on	high
+ram	10418c4	pm_app_mode	Why the GID is awake: 0 none, 1 LS network or display session, 2 other MS unit, 3 diagnosis, 4 wake-up timer, 5 after low voltage	high
+ram	10418d0	pm_hmi_sessions	Bit list of MS nodes with a display session (69x b4.1)	high
+ram	10418d7	pm_system_power_mode	LS 170 b0.1-2, 0 after its time-out	high
+ram	10418db	pm_ready	EEPROM and clock are saved	high
+ram	10418dc	pm_main_done	Start or end picture is finished (message 0x8C)	high
+ram	10418de	pm_forced_off	Above 26.5 V for 60 s	high
+ram	10418e0	pm_voltage_low	Voltage does not allow the screen	high
+ram	10418e7	pm_ls_inhibit_over	Pause of 1 s before LS-CAN may sleep is over	high
+ram	1044de6	nm_nodes_present	Bit list of the nodes in the ring	high
+ram	1044dea	nm_nodes_wanted	Bit list of the nodes the GID keeps awake	high
+ram	1044dee	nm_nodes_missing	Bit list of configured nodes that are missing	high
+ram	1044df5	nm_busoff_level	MS bus-off pause in 100 ms steps, doubles up to 0x40	high
+ram	1045134	cs_alarms	Alarm lists, one per task	high
+ram	104595e	il_tx_flags	One byte per gateway frame, bit 7 = due now	high
+ram	1045a06	vn_tx_active	Networks running for sending: bit list, highest bit first, network n at n + 1 (entry 0 = MS-CAN)	high
+ram	1045a08	vn_rx_active	Networks running for receiving, same layout	high
+ram	1045a0a	vn_timeout_active	Networks whose time-outs run, same layout	high
+ram	1045a3a	dtc_memory	33 fault codes, 4 bytes each	high
+ram	1045abe	transport_mode	1 = transport mode, MS-CAN is not received	high
+ram	3ffa008	crash_record_ram	Counters, date, time, task and stack of the last crash; survives a reset	high
+ram	3ffa064	rtc_ram_copy	RAM copy of the clock RAM, 233 bytes	high
+ram	3ffa154	eeprom_page_flags	Per page: 1 dirty, 2 checksum wrong, 4 defect, 8 checked	high
+ram	3ffa174	eeprom_copy	RAM copy of the EEPROM chip	high
+table	0c0758	os_semaphore_table	8 semaphores: start value, limit	high
+table	0c076c	os_task_table	20 tasks: entry, stack, flags, stack size and time slice	high
+table	0c0aa8	can_tx_ids	Identifiers of the 37 sent frames (x 4): 29 MS-CAN, 8 LS-CAN	high
+table	0c0d28	can_rx_ids	Identifiers of the received frames (x 4): 52 MS-CAN, 27 LS-CAN	high
+table	0c0ff4	can_rx_changed_functions	Per received frame: compares signals with the old values	high
+table	0c1130	can_rx_indications	Per received frame: tells the application	high
+table	0c1588	il_rx_defaults	Start values of the receive buffers	high
+table	0c1694	il_tx_numbers	Driver number of the 24 gateway frames	high
+table	0c16dc	il_rx_timeout_values	24 time-outs in 10 ms	high
+table	0c1874	il_rx_timeout_index	Time-out number of the 41 supervised frames, 0xFF none	high
+table	0c1958	vn_tx_frames	Frames sent per network, 3 bytes each, network n at n + 1	high
+table	0c198c	vn_rx_frames	Frames received per network, 6 bytes each, network n at n + 1	high
+table	0c1a50	il_rx_timeout_functions	Per time-out: sets the default values	high
+table	0c1b00	il_tx_pause	Minimum pause of each gateway frame, 10 ms	high
+table	0c215c	adc_channels	Order of the 7 ADC channels	high
+table	0cab18	diag_ms_services	Service table of MS-CAN	high
+table	0cabac	dtc_table	33 fault codes of 12 bytes: code, options, count limit, 40 clean cycles	high
+table	0cad38	did_table_ms	47 DIDs of MS-CAN	high
+table	0cb108	device_controls	AE 01 and AE 7D	high
+table	0cb154	diag_ls_services	Service table of LS-CAN	high
+table	0cb1b0	did_table_ls	24 DIDs of LS-CAN	high
+table	0f3790	eeprom_defaults	{value, partition} for each logical byte 0-0x3A1	high
