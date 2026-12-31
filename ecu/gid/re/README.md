@@ -72,7 +72,7 @@ python3 -m unittest tools.gid_emu.test_gid_emu      # 20 s
 ### With the car's controls, in the browser or on the phone
 
 ```bash
-python3 -m tools.gid_emu.play                       # prints the addresses; --firmware stock801|custom|doom|doom9|cid, --host 127.0.0.1 = this PC only
+python3 -m tools.gid_emu.play                       # prints the addresses; --firmware stock801|v3|v1|custom|doom|doom9|cid, --host 127.0.0.1 = this PC only
 python3 -m unittest tools.gid_emu.test_play         # 40 s; Radio, Climate, Ignition and ColourDisplay can run side by side
 ```
 

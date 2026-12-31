@@ -9,6 +9,7 @@ While Doom runs the keyboard is its game pad: arrows, Ctrl or F = fire, Space or
 import argparse
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -17,26 +18,71 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from ecu.gid.custom.build_gid_custom import VERSION_STR as CUSTOM_VER
 from tools.gid_emu import board as B
 from tools.gid_emu.ecc import Ecc
 from tools.gid_emu.replay import LOGICAL, ROOT, eeprom_from_logical
 
-FIRMWARE = {"stock": "Stock 8.0.0, as in the car", "stock801": "Stock 8.0.1", "custom": "Custom: live values, Sport, Service", "doom": "Custom + Doom in the BC menu",
-            "doom9": "Doom alone, nine maps", "cid": "Colour display (CID 8.0.0)"}
-CUSTOM = ROOT / "ecu/gid/custom/gid_delta_800_custom_v1.gbf"
+CUSTOM_DIR = ROOT / "ecu/gid/custom"
+_STOCK_IMAGE = B.Image
+
+
+def _custom_versions():
+    """Discover all repo custom versions (from .gbf or .delta), newest first, always including current VERSION_STR."""
+    found = {int(CUSTOM_VER.lstrip("v"))}
+    for p in CUSTOM_DIR.glob("gid_delta_800_custom_v*.*"):
+        m = re.fullmatch(r"gid_delta_800_custom_v(\d+)\.(?:gbf|delta)", p.name)
+        if m:
+            found.add(int(m[1]))
+    return [f"v{n}" for n in sorted(found, reverse=True)]
+
+
+def _custom_image_bytes(ver):
+    gbf = CUSTOM_DIR / f"gid_delta_800_custom_{ver}.gbf"
+    if gbf.exists():
+        return gbf.read_bytes()
+    delta = CUSTOM_DIR / f"gid_delta_800_custom_{ver}.delta"
+    if delta.exists():
+        from tools.gid_flash.gbf import from_delta
+        return from_delta(delta.read_bytes())
+    return None
+
+
+def _build_firmware_list():
+    vers = _custom_versions()
+    fw = {"stock": "Stock 8.0.0", "stock801": "Stock 8.0.1"}
+    fw[vers[0]] = f"Custom {vers[0]}"
+    fw["doom"] = f"Custom {CUSTOM_VER} + Doom"
+    for v in vers[1:]:
+        fw[v] = f"Custom {v}"
+    fw["doom9"] = "Doom alone (9 maps)"
+    fw["cid"] = "CID 8.0.0"
+    return fw
+
+
+FIRMWARE = _build_firmware_list()
 AMBER = [(45, 25, 5), (255, 190, 60)]
 KMH_PER_1000 = (8, 14.5, 21.5, 28.5, 36)            # gears, for an engine speed that fits the road speed
 
 
+def resolve_firmware(firmware):
+    return CUSTOM_VER if firmware == "custom" else firmware
+
+
 def missing(firmware):
     """What has to run before this firmware can be chosen, or None."""
+    firmware = resolve_firmware(firmware)
     from tools.gid_emu import doom
-    need = {"custom": (CUSTOM, "python3 -m ecu.gid.custom.build_gid_custom"), "doom": (doom.DIR / "doommenu.bin", "python3 ecu/gid/doom/build.py --menu"),
+    if re.fullmatch(r"v\d+", firmware):
+        ok = any((CUSTOM_DIR / f"gid_delta_800_custom_{firmware}.{ext}").exists() for ext in ("gbf", "delta"))
+        return None if ok else "python3 -m ecu.gid.custom.build_gid_custom"
+    need = {"doom": (doom.DIR / "doommenu.bin", "python3 ecu/gid/doom/build.py --menu"),
             "doom9": (doom.DIR / "doomgid.bin", "python3 ecu/gid/doom/build.py")}.get(firmware)
     return need[1] if need and not need[0].exists() else None
 
 
 def make_car(firmware, khz=0):
+    firmware = resolve_firmware(firmware)
     from tools.gid_emu import doom
     from tools.gid_emu.car import Car
     ee = eeprom_from_logical(LOGICAL.read_bytes())
@@ -46,9 +92,14 @@ def make_car(firmware, khz=0):
         return Car(ls="run", log=False, make=lambda ver, eeprom: doom.MenuBoard(timing=khz, eeprom=ee))
     if firmware == "doom9":
         return Car(ls="run", log=False, make=lambda ver, eeprom: doom.DoomBoard(timing=khz))
-    if firmware == "custom":
+    if re.fullmatch(r"v\d+", firmware):
         from ecu.gid.custom.test_gid_custom import image_class
-        B.Image = image_class(CUSTOM.read_bytes())
+        raw = _custom_image_bytes(firmware)
+        if raw is None:
+            raise FileNotFoundError(f"Custom firmware {firmware} not built")
+        B.Image = image_class(raw)
+    else:
+        B.Image = _STOCK_IMAGE
     return Car(ls="run", ver="801" if firmware == "stock801" else "800", log=False, make=lambda ver, eeprom: B.GlassBoard(ver, eeprom=ee))
 
 
@@ -223,6 +274,7 @@ def addresses(host):
 
 
 def serve(firmware, host="0.0.0.0", port=8666, khz=0):
+    firmware = resolve_firmware(firmware)
     if missing(firmware):
         raise SystemExit(f"{FIRMWARE[firmware]} is not built yet: {missing(firmware)}")
     car = make_car(firmware, khz or (32000 if firmware.startswith("doom") else 0))
@@ -314,7 +366,7 @@ def serve(firmware, host="0.0.0.0", port=8666, khz=0):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--firmware", choices=FIRMWARE, default="stock")
+    ap.add_argument("--firmware", choices=[*FIRMWARE, "custom"], default="stock")
     ap.add_argument("--host", default="0.0.0.0", help="address to serve on (default all, so the phone can connect)")
     ap.add_argument("--port", type=int, default=8666)
     a = ap.parse_args()

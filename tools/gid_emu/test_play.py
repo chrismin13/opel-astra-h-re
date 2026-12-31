@@ -142,5 +142,21 @@ class ColourDisplay(unittest.TestCase):
         self.assertEqual(2, len(c.src))
 
 
+class FirmwareList(unittest.TestCase):
+    def test_versions_and_custom_boot(self):
+        self.assertIn("v3", play.FIRMWARE)
+        self.assertIn("v1", play.FIRMWARE)
+        self.assertEqual("Custom v3", play.FIRMWARE["v3"])
+        self.assertEqual("Custom v3 + Doom", play.FIRMWARE["doom"])
+        self.assertEqual("v3", play.resolve_firmware("custom"))
+        self.assertIsNone(play.missing("v3"))
+        self.assertIsNone(play.missing("v1"))
+        car = play.make_car("v3")
+        k = play.Controls(car)
+        for _ in range(9000 // 20):
+            self.assertIsNone(k.run(20))
+        self.assertGreater(sum(map(sum, car.b.frame())), 300)
+
+
 if __name__ == "__main__":
     unittest.main()
