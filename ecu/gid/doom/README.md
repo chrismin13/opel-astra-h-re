@@ -46,9 +46,9 @@ It is the last line of the menu. In a car with tyre pressures that is the sevent
 
 | Flash | Has | Used |
 |---|---|---|
-| Our own code, `0x123000`-`0x127FFF` | 20,480 bytes | 18,060 |
-| Doom's constants, `0x128000`-`0x13FFDF` | 98,272 | 96,848 |
-| Program and game data, `0x140000`-`0x1FFFFF` | 786,432 | 782,548 (with two tables of constants, for which there is no room below) |
+| Our own code, `0x122CA0`-`0x1287FF` | 23,392 bytes | 23,100 |
+| Doom's constants, `0x128800`-`0x13FFDF` | 96,224 | 96,044 |
+| Program and game data, `0x140000`-`0x1FFFFF` | 786,432 | 785,972 (with three tables of constants, for which there is no room below) |
 
 **Only the first map (E1M1) fits**; after it the game goes back to the title. A second one would need smaller textures (two dots per byte).
 

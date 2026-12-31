@@ -30,6 +30,10 @@ if ROOT not in sys.path:
 from ecu.gid.custom.sections import build as build_sections
 from tools.gid_fw import Image
 
+# ---- Firmware version (repo/filename versioning only; never shown on the display) --------------
+VERSION = 3
+VERSION_STR = f"v{VERSION}"
+
 # ---- Stock 8.0.0 addresses ------------------------------------------------------------------------
 FN_FUBC_EXEC = 0x074C32
 FN_ADC_BATT = 0x0235AA
@@ -56,7 +60,7 @@ RESCUE_MAGIC, RESCUE_STARTS, RESCUE_GOOD = 0x52455343, 5, 200     # after 5 star
 APP_START = 0x8650                # where the stock program begins (jump at 0x8000)
 
 # Free flash placement
-CUSTOM_BASE = 0x00123000
+CUSTOM_BASE = 0x00122CA0
 
 # Register aliases
 r0, r1, r2, sp, gp, tp = 0, 1, 2, 3, 4, 5
@@ -498,6 +502,15 @@ def build_code():
     a.st_w(r0, 8, r10)
     a.cmpi(RESCUE_STARTS, r11)
     a.b("h", "rescue_now")
+    # Zero our custom RAM (.bss 0x0107C000..0x0107EFFF and CUSTOM_RAM 0x0107F000..0x0107F1FF; keep RAM_RESCUE at 0x0107FFF0)
+    # before any OS task (CAN/BC/Settings) starts.
+    a.mov32(0x0107C000, r10)
+    a.mov32(0x0107F200, r11)
+    a.label("rescue_clr")
+    a.st_w(r0, 0, r10)
+    a.addi5(4, r10)
+    a.cmp(r11, r10)
+    a.b("lt", "rescue_clr")
     a.jr(APP_START)
     a.label("rescue_now")
     a.st_w(r0, 0, r10)
@@ -590,15 +603,19 @@ def build_image(sections=("sport", "service"), pictures=None, extra=None, patche
 
 def main():
     d, labels, code_len, ack, hck = build_image()
-    out_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "gid_delta_800_custom_v1.gbf")
+    default_name = f"gid_delta_800_custom_{VERSION_STR}.gbf"
+    out_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), default_name)
     with open(out_path, "wb") as f:
         f.write(d)
     from tools.gid_flash.gbf import to_delta
     with open(out_path.removesuffix(".gbf") + ".delta", "wb") as f:     # small, kept in git: the laptop needs no compiler
         f.write(to_delta(d))
-    print(f"Built {out_path}: {len(d)} bytes (+{code_len} B custom V850 code at {CUSTOM_BASE:#x})")
+    import hashlib
+    sha = hashlib.sha256(d).hexdigest()[:12]
+    print(f"Built {out_path} ({VERSION_STR}, sha256 {sha}): {len(d)} bytes (+{code_len} B custom V850 code at {CUSTOM_BASE:#x})")
     print(f"  app_checksum = 0x{ack:04x}, gbf_header_checksum = 0x{hck:04x}")
-    for k in ("rescue", "hook_fubc_execute", "every_100ms", "main_page_update", "trip_page_ctor", "sections_menu_ctor", "sections_refresh"):
+    for k in ("rescue", "hook_fubc_execute", "every_100ms", "main_page_update", "trip_page_ctor",
+              "sections_menu_ctor", "sections_refresh", "settings_task", "rx_ls_160_hook", "autoclose_100ms"):
         print(f"  {k:<26s} = {labels[k]:#x}")
 
 

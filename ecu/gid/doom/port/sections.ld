@@ -4,7 +4,7 @@ ENTRY(_start)
 SECTIONS
 {
   .text : { *(.vectors) *(.text .text.*)
-            . = ALIGN(4); *sounds.c.o(.rodata .rodata.*) *info.c.o(.rodata .rodata.*) } > flash      /* no room for them in const of beside_stock.ld */
+            . = ALIGN(4); *sounds.c.o(.rodata .rodata.*) *info.c.o(.rodata .rodata.*) *p_spec.c.o(.rodata .rodata.*) } > flash      /* no room for them in const of beside_stock.ld */
   .rodata : ALIGN(4) { *(.rodata .rodata.* .rozdata .rozdata.*) . = ALIGN(4); } > const
 
   .iram (NOLOAD) : { __iram_start = .; *(.iram .iram.*) . = ALIGN(4); __iram_end = .; } > iram

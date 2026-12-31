@@ -1,7 +1,7 @@
 /* Doom behind the stock application (0x8000 - 0x13FFFF). The constants go into the part of that range which it leaves free. */
 MEMORY
 {
-  const (r)   : ORIGIN = 0x00128000, LENGTH = 0x17FE0
+  const (r)   : ORIGIN = 0x00128800, LENGTH = 0x177E0
   flash (rx)  : ORIGIN = 0x00140000, LENGTH = 0xC0000
   iram  (rwx) : ORIGIN = 0x03FF8000, LENGTH = 0x4000
   ram   (rwx) : ORIGIN = 0x01000000, LENGTH = 0x80000

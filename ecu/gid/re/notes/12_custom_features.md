@@ -1,7 +1,7 @@
 # Custom features on the GID itself: what is possible and built (8.0.0)
 
-Updated 2026-12-26. Wanted by the owner: features that need **no extra hardware**, so they live in the GID 8.0.0 firmware.
-**Nothing has been flashed to the car yet**; everything below is built and verified end-to-end in `tools/gid_emu`.
+Updated 2026-12-31. Wanted by the owner: features that need **no extra hardware**, so they live in the GID 8.0.0 firmware.
+`v1` (`3adb8b96b0cf`) and `v2` (`BC + Doom`, `8482843618f6`, currently active on the car) were flashed on 2026-12-27; `v3` (adds Settings `Autoclose` + shared native scrollbar) is built and verified end-to-end in `tools/gid_emu` (see [CHANGES.md](../../custom/CHANGES.md)).
 ✔ = built into [build_gid_custom.py](../../custom/build_gid_custom.py) and verified by [test_gid_custom.py](../../custom/test_gid_custom.py).
 
 | Wish | Data reaches the GID? | Rate | Status |
@@ -19,15 +19,16 @@ Updated 2026-12-26. Wanted by the owner: features that need **no extra hardware*
 | Engine load | the ECU's torque (HS `120`) stays on HS-CAN; worked out from fuel (LS `130`) per engine turn (LS `108`) | 0.5 s | **Built & verified ✔**; about 0.6 s behind, steady load typically within 3 % (backtest, not yet in the car) |
 | LPG level / estimate | Not on LS/MS-CAN; HS-CAN not known (section 3) | Fuel counter LS `130` | Estimate only (reset BC 2 on fill-up) |
 | Summer time | — | — | Skipped (owner does not want time zones) |
+| Auto-close windows on fob Lock (`Settings -> Autoclose`) | LS `0x160` RX/TX + `0x230` doors | 1.5 s delay + 7.5 s close (`b1=0xC0`) | **Built & verified ✔ (`v3`)** |
 
 ---
 
 ## 1. Custom 8.0.0 firmware (`ecu/gid/custom/`)
 
-Built from stock Astra-H GID Delta 8.0.0 (`sps/2011/blobs/8102313`) with custom V850E code placed in free flash at `0x00123000` (119.6 KB free between `0x00122C88` and `0x0013FFE0`) and static RAM at `0x0107D000`-`0x0107F1FF` (unused by the stock program, and not cleared by its start-up: `sections_menu_ctor` clears it).
+Built from stock Astra-H GID Delta 8.0.0 (`sps/2011/blobs/8102313`) with custom V850E code placed in free flash at `0x00122CA0` (120.5 KB free between `0x00122C88` and `0x0013FFE0`) and static RAM at `0x0107C000`-`0x0107F1FF` (unused by the stock program, cleared by `rescue` before `APP_START`).
 
 ```sh
-python3 -m ecu.gid.custom.build_gid_custom   # builds gid_delta_800_custom_v1.gbf and .delta
+python3 -m ecu.gid.custom.build_gid_custom   # builds gid_delta_800_custom_v3.gbf and .delta
 python3 -m ecu.gid.custom.test_gid_custom    # runs full emulator suite & renders screens
 ```
 

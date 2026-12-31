@@ -20,7 +20,7 @@ CACHE = Path.home() / ".cache/ehuconnect"
 CC = CACHE / "v850-elf/bin/v850-elf-gcc"
 OUT = CACHE / "doom"
 BASE, FLASH_END = 0x8000, 0x200000
-BESIDE, CONST = 0x140000, 0x128000                  # menu version (port/beside_stock.ld): program and data, constants
+BESIDE, CONST = 0x140000, 0x128800                  # menu version (port/beside_stock.ld): program and data, constants
 SHARED = [0x8010, 0x8040, 0x8050, 0x8060, 0x8090]   # vectors that Doom needs too, in the order of _shared_vectors in start.S
 FAST = {"r_hotpath.iwram.c", "gid.c", "util.c", "v_video.c"}          # the rest is built for size
 # No small data (-msda): the assembler gets its byte loads and symbol table wrong.
@@ -105,9 +105,14 @@ def main():
     if room < 0:
         sys.exit("does not fit")
     if a.menu:
+        import hashlib
         img, gbf = menu_image(img, const, s["shared_vectors"])
+        from ecu.gid.custom.build_gid_custom import VERSION_STR
+        ver_path = OUT / f"{name}_{VERSION_STR}.gbf"
+        ver_path.write_bytes(gbf)
         (OUT / f"{name}.gbf").write_bytes(gbf)
-        print(f"wrote {OUT / f'{name}.gbf'} ({len(gbf):,} bytes, validated 3-block GBF)")
+        sha = hashlib.sha256(gbf).hexdigest()[:12]
+        print(f"wrote {ver_path} ({VERSION_STR}, sha256 {sha}, {len(gbf):,} bytes, validated 3-block GBF; also {OUT / f'{name}.gbf'})")
     (OUT / f"{name}.bin").write_bytes(img)
 
 

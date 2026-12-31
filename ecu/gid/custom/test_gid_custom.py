@@ -134,17 +134,20 @@ def test_scroll(part, seed=1, out_dir=None):
         cpu, rnd = g.b.cpu, random.Random(seed)
         panel = cpu.call(0x5073E) + 0x15DA4                         # the menu on the screen
         menu = cpu.call(0x732D2) + 0x1C6C + 0xD84
+        TOP_OFF = 4 + 4 * 10 + 1                                    # offsetof(ScrollMenu, top)
+        get_top = lambda: cpu.u8(sym["bc_scroll"] + TOP_OFF)
 
         def look():
             """(line of the list, text of the chosen place, page) of what the screen shows. 8 = "Main"."""
-            f, top, at = still(g), cpu.u32(sym["top"]), cpu.u16(panel + 0x17E)
+            f, top, at = still(g), get_top(), cpu.u16(panel + 0x17E)
             assert 1 <= at <= 7 and (at < 7 or top == 1), (top, at)
             line = top + at
             if at < 7:
                 assert (at < 6 or line == 7) and (at > 1 or line == 1), ("no line in sight beyond the cursor", top, at)
-            arrows = [len({bool(v) for r in f[y + 9:y + 12] for v in r[42:48]}) == 2 for y in (TEXT_Y[0], TEXT_Y[5])]
-            text = [r[3:42] for r in f[TEXT_Y[at - 1]:TEXT_Y[at - 1] + 15]] if at < 7 else None
-            return line, text, [r[54:] for r in f[20:85]], arrows
+            # Native scrollbar thumb at x = 52..53 (top half lit when top==0, bottom half lit when top==1)
+            thumb = [bool(f[32][52]), bool(f[120][52])]
+            text = [r[3:48] for r in f[TEXT_Y[at - 1]:TEXT_Y[at - 1] + 15]] if at < 7 else None
+            return line, text, [r[54:] for r in f[20:85]], thumb
 
         def turn(n, ms=500):
             g.b.send(B.MS, 0x201, bytes([8, 0x6A, n & 0xFF]))
@@ -163,7 +166,7 @@ def test_scroll(part, seed=1, out_dir=None):
             if out_dir and line in (5, 6):
                 (Path(out_dir) / f"08_scroll_{line - 4}.png").write_bytes(g.b.picture(still(g), scale=3))
             turn(1)
-        assert [seen[k][3] for k in (1, 5, 6, 7)] == [[False, True], [False, True], [True, False], [True, False]], "arrows"
+        assert [seen[k][3] for k in (1, 5, 6, 7)] == [[True, False], [True, False], [False, True], [False, True]], "scrollbar thumb"
         assert all(seen[a][1] != seen[b][1] for a in range(1, 8) for b in range(1, a)), "two lines have the same name"
         assert cpu.u16(panel + 0x17E) == 7, "Main after the last line"
         for line in range(7, 0, -1):
@@ -175,16 +178,16 @@ def test_scroll(part, seed=1, out_dir=None):
                 turn(rnd.choice((-7, -3, -2, -1, -1, 1, 1, 2, 3, 7)), rnd.choice((20, 40, 60, 90, 150, 400)))
             g.run(500)
             if cpu.u16(panel + 0x17E) == 0:                         # "Return" above the first line
-                assert cpu.u32(sym["top"]) == 0
+                assert get_top() == 0
                 turn(1)
             if cpu.u16(panel + 0x17E) == 7:
-                assert cpu.u32(sym["top"]) == 1
+                assert get_top() == 1
                 turn(-1)
             expect(look()[0])
 
         def go(line):
             for _ in range(20):
-                now = cpu.u32(sym["top"]) + cpu.u16(panel + 0x17E)
+                now = get_top() + cpu.u16(panel + 0x17E)
                 if now == line:
                     return
                 turn(1 if now < line else -1, 250)
@@ -193,7 +196,7 @@ def test_scroll(part, seed=1, out_dir=None):
         def opened():
             """The line whose page is open."""
             place = cpu.u16(menu + 8) >> 3 & 7
-            return place and cpu.u32(sym["top"]) + place
+            return place and get_top() + place
         for line, waits in ((7, (0, 30, 60)), (2, (0, 30, 60)), (6, (0, 15, 60)), (3, (0,)), (4, (30,)), (1, (300,))) if part == 2 else ():        # Sport (5) opens nothing
             for wait in waits:                       # turn onto it and press at once
                 go(line - 1 if line > 1 else 2)
@@ -642,14 +645,213 @@ def run_tests(save_screens=True):
         B.Image = orig_image
 
 
+def test_settings_autoclose(out_dir=None):
+    """Settings menu (unit 0x0D): 7 scrolling entries including Auto-close checkbox, EEPROM persistence, and stock entries."""
+    from tools.gid_emu.scenes import functions as F
+    TEXT_Y = (21, 39, 57, 75, 93, 111)
+    TOP_OFF = 4 + 4 * 10 + 1
+    raw, sym, *_ = build_image()
+    orig_image, B.Image = B.Image, image_class(raw)
+    try:
+        g = F.Gid("settings_ac", boot=0)
+        g.drive(0)
+        g.run(9000)
+        g.key(F.SETTINGS)
+        g.run(800)
+        cpu = g.b.cpu
+        panel = cpu.call(0x5073E) + 0x15DA4
+        get_top = lambda: cpu.u8(sym["set_scroll"] + TOP_OFF)
+
+        def turn(n, ms=500):
+            g.b.send(B.MS, 0x201, bytes([8, 0x6A, n & 0xFF]))
+            g.run(ms)
+
+        # Starts at top=0, cursor=1 (Time, Date), with down arrow visible on line 6 (Ign. logic)
+        assert get_top() == 0 and cpu.u16(panel + 0x17E) == 1, (get_top(), cpu.u16(panel + 0x17E))
+        if out_dir:
+            (Path(out_dir) / "12_settings_top.png").write_bytes(g.b.picture(still(g), scale=3))
+
+        # Scroll down step by step through all 7 lines
+        for target in range(2, 8):
+            turn(1)
+            top, at = get_top(), cpu.u16(panel + 0x17E)
+            assert top + at == target, (top, at, target)
+            if target == 6 and out_dir:
+                (Path(out_dir) / "13_settings_scroll_ign.png").write_bytes(g.b.picture(still(g), scale=3))
+
+        # Now on line 7 (Auto-close): top=1, at=6, default ON (checked)
+        assert get_top() == 1 and cpu.u16(panel + 0x17E) == 6
+        if out_dir:
+            (Path(out_dir) / "14_settings_autoclose_on.png").write_bytes(g.b.picture(still(g), scale=3))
+
+        # Click knob to toggle Auto-close OFF -> saved to EEPROM 0x350
+        g.key(F.KNOB)
+        g.run(600)
+        assert cpu.u8(sym["ac_enabled"]) == 0, "Auto-close should be OFF after click"
+        if out_dir:
+            (Path(out_dir) / "15_settings_autoclose_off.png").write_bytes(g.b.picture(still(g), scale=3))
+
+        # Verify EEPROM persistence at 0x350 (magic 0xA5, val 0x00)
+        eep_snap = bytes(g.b.eeprom.mem)
+        # Logical 0x350 -> chip offset = 0x350 + 2 * (0x350 // 30) + 32 = 848 + 56 + 32 = 936
+        chip_off = 0x350 + 2 * (0x350 // 30) + 32
+        assert eep_snap[chip_off : chip_off + 2] == bytes([0xA5, 0x00]), eep_snap[chip_off : chip_off + 2].hex()
+
+        # Verify cursor stayed on Autoclose (slot 6, top=1) after toggle
+        assert get_top() == 1 and cpu.u16(panel + 0x17E) == 6, (get_top(), cpu.u16(panel + 0x17E))
+
+        # Stock entry still works from scrolled state: move up to Units (line 3), click it -> opens Units page
+        for _ in range(4):
+            turn(-1)
+        assert get_top() + cpu.u16(panel + 0x17E) == 3
+        g.key(F.KNOB)
+        g.run(600)
+        # Leave Units with SETTINGS key, then re-open Settings -> should start cleanly at line 1
+        g.key(F.SETTINGS)
+        g.run(500)
+        g.key(F.SETTINGS)
+        g.run(500)
+        g.key(F.SETTINGS)
+        g.run(800)
+        assert get_top() == 0 and cpu.u16(panel + 0x17E) == 1
+
+        # Cold reboot with saved EEPROM -> Auto-close must stay OFF!
+        g2 = F.Gid("settings_ac_reboot", boot=0)
+        g2.b.eeprom.mem[:] = eep_snap
+        g2.drive(0)
+        g2.run(9000)
+        assert g2.b.cpu.u8(sym["ac_enabled"]) == 0, "Auto-close OFF did not persist across reboot"
+        assert not g.b.resets and not g2.b.resets
+        print("[OK] Settings menu: 7-line scrolling, Auto-close toggle, EEPROM 0x350 persistence, stock pages intact")
+    finally:
+        B.Image = orig_image
+
+
+def test_autoclose_can():
+    """LS-CAN 0x160 auto-close state machine: single lock closes after 1.5 s, double-tap cancels, mid-close press stops, safety aborts."""
+    import tools.gid_emu.car as car
+    raw, sym, *_ = build_image()
+    orig_image, B.Image = B.Image, image_class(raw)
+    try:
+        c = car.Car(ms=False)
+        # Boot with ignition ON briefly so everything initializes cleanly, then switch ignition OFF
+        c.ignition("ign")
+        c.run(3000)
+        c.ignition(None)
+        c.b.send(B.LS, 0x170, bytes([0x00, 0x00, 0x00, 0x00]))
+        c.b.send(B.LS, 0x108, bytes([0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]))
+        c.b.send(B.LS, 0x230, bytes([0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]))
+        c.run(1500)
+
+        def record_ls160():
+            tx = []
+            orig = c.b.can_tx
+            def hook(ch, cid, data):
+                if ch == B.LS and cid == 0x160:
+                    tx.append((c.b.ms, bytes(data)))
+                orig(ch, cid, data)
+            c.b.can_tx = hook
+            return tx, orig
+
+        # Keep VN 4 alive like CIM does during a remote lock event
+        def send_vn4():
+            c.b.send(B.LS, 0x625, bytes([0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]))
+
+        # Case A: Single Lock (0x40 -> 0x00) -> waits 1.5 s -> transmits 0xC0 -> holds 7.5 s -> transmits 0x00
+        tx, orig = record_ls160()
+        try:
+            t0 = c.b.ms
+            send_vn4()
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x40, 0x49, 0x3E]))
+            c.run(250)
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x00, 0x49, 0x3E]))
+            c.run(900)                                              # 1.15 s elapsed: must still be waiting
+            assert len(tx) == 0, f"Sent too early during wait: {tx}"
+            c.run(1000)                                             # 2.15 s elapsed: 0xC0 must be out!
+            assert len(tx) == 1 and tx[0][1] == bytes([0x01, 0xC0, 0x49, 0x3E]), f"Expected 0xC0 close, got {tx}"
+            assert 1300 <= tx[0][0] - t0 <= 2000, f"Unexpected delay: {tx[0][0] - t0} ms"
+            c.run(6500)                                             # still holding
+            assert len(tx) == 1, f"Released too early: {tx}"
+            c.run(2000)                                             # 7.5 s hold elapsed -> 0x00 release sent
+            assert len(tx) == 2 and tx[1][1] == bytes([0x01, 0x00, 0x49, 0x3E]), f"Expected 0x00 release, got {tx}"
+            assert 7000 <= tx[1][0] - tx[0][0] <= 8000, f"Unexpected hold duration: {tx[1][0] - tx[0][0]} ms"
+            c.run(1000)                                             # AC_DONE finishes & releases VN 7
+
+            # Case B: Double-tap Lock (0x40 -> 0x00 -> 0x80 within 0.6 s) -> CANCELS (0 frames sent!)
+            tx.clear()
+            send_vn4()
+            c.b.send(B.LS, 0x160, bytes([0x02, 0x40, 0xC8, 0x03]))
+            c.run(200)
+            c.b.send(B.LS, 0x160, bytes([0x02, 0x00, 0xC8, 0x03]))
+            c.run(400)
+            c.b.send(B.LS, 0x160, bytes([0x02, 0x80, 0xC8, 0x03]))
+            c.run(200)
+            c.b.send(B.LS, 0x160, bytes([0x02, 0x00, 0xC8, 0x03]))
+            c.run(2500)
+            assert len(tx) == 0, f"Double-tap should have cancelled, got {tx}"
+
+            # Case C: Second Lock press MID-CLOSE -> stops immediately with 0x00!
+            tx.clear()
+            send_vn4()
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x40, 0x49, 0x3E]))
+            c.run(200)
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x00, 0x49, 0x3E]))
+            c.run(2000)
+            assert len(tx) == 1 and tx[0][1][1] == 0xC0, tx
+            t_mid = c.b.ms
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x40, 0x49, 0x3E]))
+            c.run(300)
+            assert len(tx) == 2 and tx[1][1] == bytes([0x01, 0x00, 0x49, 0x3E]) and tx[1][0] - t_mid < 250, tx
+            c.run(1000)
+
+            # Case D: Door open blocks auto-close
+            tx.clear()
+            c.b.send(B.LS, 0x230, bytes([0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00]))  # driver door open (7 bytes)
+            c.run(200)
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x40, 0x49, 0x3E]))
+            c.run(200)
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x00, 0x49, 0x3E]))
+            c.run(2500)
+            assert len(tx) == 0, f"Door open should block auto-close, got {tx}"
+            c.b.send(B.LS, 0x230, bytes([0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]))
+            c.run(200)
+
+            # Case E: Unlock during wait cancels cleanly without transmitting 0x00
+            tx.clear()
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x40, 0x49, 0x3E]))
+            c.run(200)
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x00, 0x49, 0x3E]))
+            c.run(300)
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x10, 0x49, 0x3E]))  # Unlock
+            c.run(2500)
+            assert len(tx) == 0, f"Unlock should cancel cleanly, got {tx}"
+
+            # Case F: Setting OFF disables auto-close completely
+            tx.clear()
+            c.b.cpu.w8(sym["ac_enabled"], 0)
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x40, 0x49, 0x3E]))
+            c.run(200)
+            c.b.send(B.LS, 0x160, bytes([0x01, 0x00, 0x49, 0x3E]))
+            c.run(2500)
+            assert len(tx) == 0, f"Disabled setting should not transmit, got {tx}"
+        finally:
+            c.b.can_tx = orig
+        assert not c.b.resets
+        print("[OK] LS-CAN 0x160 auto-close: 1.5s wait, 7.5s close, double-tap cancel, mid-close stop, door/unlock/off guards")
+    finally:
+        B.Image = orig_image
+
+
 def main():
     """Every test in a process of its own (the emulator holds one machine for each), side by side."""
     from concurrent.futures import ProcessPoolExecutor
     screens = os.path.join(ROOT, "ecu/gid/re/screens/custom")
     os.makedirs(screens, exist_ok=True)
-    with ProcessPoolExecutor(7) as ex:
-        for r in [ex.submit(test_sections, screens), ex.submit(test_scroll, 1, 1, screens), ex.submit(test_scroll, 2), ex.submit(run_tests), ex.submit(test_history, screens), ex.submit(test_minutes), ex.submit(test_service, screens), ex.submit(test_load, screens),
-                                             ex.submit(test_blocks)]:
+    with ProcessPoolExecutor(8) as ex:
+        for r in [ex.submit(test_sections, screens), ex.submit(test_scroll, 1, 1, screens), ex.submit(test_scroll, 2),
+                  ex.submit(test_settings_autoclose, screens), ex.submit(test_autoclose_can),
+                  ex.submit(run_tests), ex.submit(test_history, screens), ex.submit(test_minutes),
+                  ex.submit(test_service, screens), ex.submit(test_load, screens), ex.submit(test_blocks)]:
             r.result()
     print("ALL CUSTOM GID FIRMWARE TESTS PASSED!")
 

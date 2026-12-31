@@ -1,6 +1,6 @@
 # Own sections in the board computer menu
 
-Adds lines to the BC menu of the GID firmware 8.0.0. The stock lines stay as they are. **Emulator only so far; nothing of this has been on the car.**
+Adds lines to the BC menu of the GID firmware 8.0.0. The stock lines stay as they are. Shared scrolling (`scroll.c`) is also used by our custom GID Settings entry (`settings.c`).
 
 ![Six lines: BC 1, BC 2, Timer, Tyres, Sport and the example section](../../re/screens/custom/08_six_sections.png)
 
@@ -45,13 +45,12 @@ drawing, cursor, day and night colours and languages all stay stock. Three calls
 | `7B418` | `CTimerPage_Refresh` | `sections_refresh`: the same, then our `refresh()` |
 | `7B4CE` | which line is open, for the title | `sections_title`: our titles |
 
-### More than 6 lines: the list scrolls
+### More than 6 lines: the list scrolls (`scroll.c`)
 
-![Sport chosen, the list goes on below](../../re/screens/custom/08_scroll_1.png) ![one step further: the list has moved up by one line](../../re/screens/custom/08_scroll_2.png)
+![Sport chosen, scrollbar at top](../../re/screens/custom/08_scroll_1.png) ![one step further: list slid up, scrollbar at bottom](../../re/screens/custom/08_scroll_2.png)
 
 The screen program knows 6 lines and one page for each, and moves the cursor by itself. So the menu object always holds 6 lines of the longer list. When the
-cursor comes to the outer line and the list goes on there, the list moves on by one under it; a small arrow at the edge says that there is more. This part is only compiled in
-with 3 own sections; the image for the car has 2 and does not contain it.
+cursor comes to the outer line and the list goes on there, the list moves on by one under it; `scroll_menu_on_paint` (hooking `CMenuCtrlPanel_OnPaint` at `0xCEC54`) draws a crisp 2-px vertical scrollbar thumb just outside the right menu border, matching stock `CList`. Shared by both the BC menu (`unit 4`) and Settings (`unit 13`).
 
 * **Where the cursor is:** attribute `10` on each line makes the screen report it (`A0`; the stock board computer ignores that). "Return" and "Main" are not reported and a quick turn
   can jump there, so our code also reads the cursor of the screen program every 100 ms.
@@ -65,5 +64,5 @@ with 3 own sections; the image for the car has 2 and does not contain it.
 
 * **Page layouts and pictures:** the stock tables are copied behind our code with our rows added, and the pointers to them changed. Single controls are found
   by table + number x size, so ours simply have high numbers.
-* **RAM:** `0107D000`-`0107F1FF`, shared with our own pages (`../pages`). The stock start-up does not clear it, so `sections_menu_ctor` does. Without that a section starts with random values.
+* **RAM:** `0107C000`-`0107F1FF`, shared with our own pages (`../pages`), Settings, and Auto-close. The stock start-up does not clear it, so our `rescue` entry clears `0107C000`-`0107F1FF` before jumping to `APP_START`.
 * **Pictures are drawn only when their state is not `FF`** (table at `010252A8`, 3 bytes per code). Stock ones get it from the car; `own` sets ours to 1.

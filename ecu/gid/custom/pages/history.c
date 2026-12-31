@@ -4,6 +4,7 @@
 
 void FuBC_execute(void *);
 void hook_fubc_execute(void *);                 /* assembler part: Sport, oil temperature, battery; calls FuBC_execute */
+void autoclose_100ms(void);                     /* sections/autoclose.c: fob Lock auto-close state machine */
 int rtc_ram_write(int address, const void *, int length);       /* the stock program saves it when it switches off */
 int rtc_ram_read(int address, void *, int length);
 
@@ -256,6 +257,7 @@ void every_100ms(void *board_computer)
     const bool engine = LS_108[0] & 1;
 
     hook_fubc_execute(board_computer);
+    autoclose_100ms();
     if (!loaded) {
         load();
         look();

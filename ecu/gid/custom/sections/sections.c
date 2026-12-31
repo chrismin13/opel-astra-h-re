@@ -1,38 +1,18 @@
-/* The mechanism: adds the sections of list.c to the stock menu objects and keeps their texts current.
- * Its objects: stock.h. */
+/* The mechanism: adds the sections of list.c to the stock BC menu objects and keeps their texts current.
+ * Scrolling is shared with Settings via scroll.c. */
+#include "scroll.h"
 #include "sections.h"
 #include "stock.h"
-
-typedef struct {                                /* CBcSubmenuItem: a menu line */
-    Text text;
-    Page *page;
-    void *menu;
-} Entry;
 
 /* Stock functions, addresses in sections.ld */
 Menu *CBcMainMenu_ctor(Menu *);
 bool CBcMainMenu_IsEnabled(Menu *, int eeprom_address, int mask);
-void CWodMenu_AddEntry(Menu *, void *entry);
-int CWodMenu_GetOpenEntry(Menu *);
-void CWodMenuEntry_SetPage(void *entry, Page *);
-void CWodTitleItem_SetTextZ(void *item, const Char *);
 void CTimerPage_Refresh(void *page);
-int CBcSubmenuItem_Select(void *entry);
-int CTyrePressurePage_OnItemSelected(Page *, int item);
-void CWodPage_SetCursor(Page *, int item);
-int CFunctionUnit_UpdateScreen(void *unit);
-int CFunctionUnit_ShowScreen(void *unit, void *screen, int update);     /* update 0: the whole screen */
-void CWodMenu_SetCursor(Menu *, int line);
-int CFunctionUnit_OnMessage(void *unit, int message, const uint8_t *data, int length);
-void *CDisplayManager_get(void);
-int CBcMainMenu_OnItemSelected(Menu *, int panel, int state, int item);
-int CWodMenu_OnCursor(Menu *, int panel, int item);
-int CWodMenuEntry_Build(Entry *, int mode, int, uint8_t *to);
-extern const Method CBcSubmenuItem_vt[9], CTyrePressurePage_vt[9], CBcMainMenu_vt[9];
-extern volatile uint8_t Symbol_states[];        /* [3 x code + sub-code]; FF = not drawn */
+int  CBcSubmenuItem_Select(void *entry);
+int  CTyrePressurePage_OnItemSelected(Page *, int item);
 
-enum { HEAD = 4, BUILD = 2, PRESSED = 3, CHOSEN = 3, REPORTED = 7, OPEN = 8, RETURN = 0, MAIN = 0xFE, FIRST_LAYOUT = 0x33 };
-enum { SCREEN_TO_MENU = 0xD84 };                /* place of the menu in CBcScreen */
+enum { HEAD = 4, BUILD = 2, PRESSED = 3, CHOSEN = 3, OPEN = 8, RETURN = 0, FIRST_LAYOUT = 0x33 };
+enum { SCREEN_TO_MENU = 0xD84, BOARD_COMPUTER = 4 };
 
 void trip_pages_refresh(void);                  /* pages/trip_page.c */
 
@@ -44,22 +24,15 @@ static struct {
     Text texts[MAX_PLACES];
 } ram[SECTIONS];                                /* how many this image has: from sections.py */
 static Method entry_methods[9], page_methods[9];
+ScrollMenu bc_scroll;
 static int current;                             /* the section whose function is running */
 static int first;                               /* our first line in the list, 4 or 5 */
-
-extern uint32_t bss_start[], bss_end[];         /* all variables of the sections */
-
-static void clear(uint32_t *p, const uint32_t *end)
-{
-    while (p < end)
-        *p++ = 0;
-}
 
 static void raw_init(Raw *r, const void *methods, int number, int attribute)
 {
     r->methods = methods;
-    r->number = number;
-    r->attribute = attribute;
+    r->number = (uint8_t)number;
+    r->attribute = (uint16_t)attribute;
     r->changed = 1;
 }
 
@@ -91,155 +64,33 @@ static int after_input(int i)
     return 1;
 }
 
-/* ---- more lines than fit: the list slides under the cursor ------------------------------------------------- */
-
-/* The screen draws 6 lines, keeps one page for each and moves the cursor by itself. So the menu object always holds 6 lines of our
- * longer list. Each time the cursor comes to the last or first of them and the list goes on, it is moved on by one: the next line
- * is always in sight. The numbers 1 to 6 in the menu, its lines and the masks of the pages are places on the screen.
- * Every position of the list has its own menu number. The screen gives it back, so we know whether it has drawn the last move yet. */
-#if SECTIONS > MAX_LINES - 4
-static Entry *list[4 + SECTIONS];
-static int lines, top;                          /* length of the list; lines above the window */
-static int old_place;                           /* cursor on the screen before the last move */
-static Method menu_methods[9], line_methods[9];
-
-static bool slide_to(Menu *menu, int line)
-{
-    int t = top;
-
-    if (t < line - MAX_LINES + (line < lines))
-        t = line - MAX_LINES + (line < lines);
-    if (t > line - 1 - (line > 1))
-        t = line - 1 - (line > 1);
-    if (t == top)
-        return false;
-    top = t;
-    menu->id = 1 + top;
-    for (int i = 0; i < lines; i++) {
-        const int place = i - top;
-        const bool seen = place >= 0 && place < MAX_LINES;
-        Entry *e = list[i];
-
-        e->text.raw.number = seen ? place + 1 : 0;
-        e->text.raw.changed = 1;
-        e->page->entries = seen ? 1 << place : 0;
-        if (seen)
-            menu->entries[place] = e;
-    }
-    return true;
-}
-
 /* In place of CWodMenu_SetCursor where the stock code means a certain line (1 = BC 1, 3 = Timer, 4 = Tyres). It draws nothing. */
 void menu_go_to(Menu *menu, int line)
 {
-    old_place = -1;
-    slide_to(menu, line);
-    CWodMenu_SetCursor(menu, line - top);
+    if (menu == bc_scroll.menu)
+        scroll_go_to(&bc_scroll, line);
+    else
+        CWodMenu_SetCursor(menu, line);
 }
 
-enum { OWNER = 0x17C, COUNT = 0x17D, CURSOR = 0x17E, MENU_ID = 0x188, BOARD_COMPUTER = 4 };     /* in the menu of the screen program */
-
-static const uint8_t *menu_panel(void)
+static void follow_bc(uint8_t *unit)
 {
-    return (const uint8_t *)CDisplayManager_get() + 0x15DA4;
+    enum { SCREEN = 0x1C6C, SHOWN = 0x60 };
+    scroll_follow(&bc_scroll, unit, unit + SCREEN, *(void **)(unit + SHOWN));
 }
 
-/* Where the cursor of the screen is: 1 to 6, "Return" above them or "Main" below. -1: it does not show the list as it is now */
-static int cursor_place(const Menu *menu)
-{
-    const uint8_t *panel = menu_panel();
-    const int at = *(const int16_t *)(panel + CURSOR);
-
-    if (panel[OWNER] != BOARD_COMPUTER || panel[MENU_ID] != menu->id)
-        return -1;
-    return at == panel[COUNT] - 1 ? MAIN : at;
-}
-
-/* When the screen reports a move, and every 100 ms: a quick turn can jump past the 6 lines, and "Return" and "Main" are not reported */
-static void follow_cursor(uint8_t *unit)
-{
-    enum { SCREEN = 0x1C6C, SHOWN = 0x60 };     /* in the board computer: its screen; the screen it shows */
-    uint8_t *screen = unit + SCREEN;
-    Menu *menu = (Menu *)(screen + SCREEN_TO_MENU);
-    const int place = cursor_place(menu), line = top + (place == MAIN ? MAX_LINES + 1 : place);
-
-    if (place < 0 || *(uint8_t **)(unit + SHOWN) != screen || !(menu->attribute & MENU_ACTIVE))
-        return;
-    old_place = -1;
-    if (line >= 1 && line <= lines && slide_to(menu, line)) {
-        old_place = place;
-        CWodMenu_SetCursor(menu, line - top);
-        CFunctionUnit_ShowScreen(unit, screen, 0);
-    }
-}
-
-/* In place of CFunctionUnit_OnMessage for what the screen reports to the board computer: [unit, kind, panel, line, left].
- * The stock code does not use CURSOR; the lines ask for it in line_build(). */
+/* In place of CFunctionUnit_OnMessage for what the screen reports to the board computer: [unit, kind, panel, line, left]. */
 int screen_event(uint8_t *unit, int message, const uint8_t *d, int length)
 {
     if (d[1] == 0xA0)
-        follow_cursor(unit);
+        follow_bc(unit);
     return CFunctionUnit_OnMessage(unit, message, d, length);
 }
-
-/* Knob pressed in the menu, perhaps before the screen has drawn the moved list */
-static int line_pressed(Menu *menu, int panel, int state, int item)
-{
-    if (!panel && (item == old_place || cursor_place(menu) < 0))
-        item = menu->cursor;
-    return CBcMainMenu_OnItemSelected(menu, panel, state, item);
-}
-
-/* Before it draws a new menu the screen reports the cursor of the old one. After a list of ours this is out of date: the stock code would
- * send it back as the new cursor. Only when another unit takes the screen it is the line to come back to. */
-static int cursor_reported(Menu *menu, int panel, int item)
-{
-    return !panel && menu_panel()[OWNER] == BOARD_COMPUTER ? 0 : CWodMenu_OnCursor(menu, panel, item);
-}
-
-/* A line goes to the screen: the outer ones get a small arrow at the right edge while the list goes on there */
-static int line_build(Entry *e, int mode, int x, uint8_t *to)
-{
-    static const Char up[] = u"\x1B[fS_bm\x1B[r23m\x25B2", down[] = u"\x1B[fS_bm\x1B[r23m\x25BC";
-    const int place = e->text.raw.number;
-    const Char *arrow = place == 1 && top ? up : place == MAX_LINES && top + MAX_LINES < lines ? down : 0;
-    int n = CWodMenuEntry_Build(e, mode, x, to);
-
-    if (!n || (mode != 0 && mode != 2))         /* its page */
-        return n;
-    to[1] |= 0x10;                              /* report the cursor */
-    for (; arrow && *arrow; arrow++) {
-        to[n++] = *arrow >> 8;
-        to[n++] = *arrow;
-        to[3]++;
-    }
-    return n;
-}
-
-static void list_init(Menu *menu)
-{
-    for (int i = 0; i < 9; i++) {
-        menu_methods[i] = CBcMainMenu_vt[i];
-        line_methods[i] = CBcSubmenuItem_vt[i];
-    }
-    menu_methods[PRESSED].f = line_pressed;
-    menu_methods[REPORTED].f = cursor_reported;
-    line_methods[BUILD].f = entry_methods[BUILD].f = line_build;
-    menu->methods = menu_methods;
-    old_place = -1;
-    for (lines = 0; lines < menu->count; lines++) {
-        list[lines] = menu->entries[lines];
-        list[lines]->text.raw.methods = line_methods;
-    }
-}
-#else
-enum { top = 0 };
-#endif
 
 /* Knob pressed on one of our lines */
 static int pressed(Entry *e)
 {
-    const int i = top + e->text.raw.number - first;
+    const int i = bc_scroll.top + e->text.raw.number - first;
     const Section *s = sections[i];
 
     if (!s->press)
@@ -269,7 +120,7 @@ static int chosen(Page *p, int item)
         return CTyrePressurePage_OnItemSelected(p, item);
     if (!sections[i]->choose)
         return 0;
-    p->cursor = item;
+    p->cursor = (uint8_t)item;
     current = i;
     sections[i]->choose(k);
     return after_input(i);
@@ -288,7 +139,7 @@ static void add(Menu *menu, int i)
     p->methods = page_methods;
     p->menu = menu;
     p->is_new = p->changed = 1;
-    p->layout = FIRST_LAYOUT + i;
+    p->layout = (uint8_t)(FIRST_LAYOUT + i);
     for (int k = 0; k < HEAD; k++) {
         Raw *r = &ram[i].head[k];
         raw_init(r, CWodRawItem_vt, k + 1, 0);
@@ -310,9 +161,7 @@ static void add(Menu *menu, int i)
     }
     CWodMenu_AddEntry(menu, e);                 /* only while there is room */
     CWodMenuEntry_SetPage(e, p);
-#if SECTIONS > MAX_LINES - 4
-    list[lines++] = e;
-#endif
+    scroll_append(&bc_scroll, e, entry_methods);
     refresh(i);
 }
 
@@ -321,8 +170,6 @@ static void add(Menu *menu, int i)
 /* In place of CBcMainMenu_ctor */
 Menu *sections_menu_ctor(Menu *menu)
 {
-    clear((uint32_t *)CUSTOM_RAM, (uint32_t *)(CUSTOM_RAM + 0x200));    /* the stock start-up code clears only its own memory */
-    clear(bss_start, bss_end);
     menu = CBcMainMenu_ctor(menu);
     if (!CBcMainMenu_IsEnabled(menu, 0x97, 8))     /* no Tyres, the last line: the stock menu would leave it empty */
         menu->entries[--menu->count] = 0;
@@ -331,12 +178,11 @@ Menu *sections_menu_ctor(Menu *menu)
         entry_methods[i] = CBcSubmenuItem_vt[i];
         page_methods[i] = CTyrePressurePage_vt[i];
     }
+    entry_methods[BUILD].f = scroll_line_build;
     entry_methods[PRESSED].f = pressed;
     page_methods[CHOSEN].f = chosen;
     page_methods[OPEN].f = open;
-#if SECTIONS > MAX_LINES - 4
-    list_init(menu);
-#endif
+    scroll_init(&bc_scroll, menu, BOARD_COMPUTER, CBcMainMenu_vt, CBcSubmenuItem_vt);
     for (uint32_t i = 0; i < section_count; i++)
         add(menu, i);
     return menu;
@@ -349,16 +195,14 @@ void sections_refresh(void *timer_page)
     for (uint32_t i = 0; i < section_count; i++)
         refresh(i);
     trip_pages_refresh();
-#if SECTIONS > MAX_LINES - 4
-    follow_cursor(FuBC_get());
-#endif
+    follow_bc((uint8_t *)FuBC_get());
 }
 
 /* In place of CWodMenu_GetOpenEntry in CBcScreen_BuildUpdate, which sets the title for the entries 0 to 4 */
 int sections_title(uint8_t *menu)
 {
     enum { TITLE = 0x27F0 };                    /* place in CBcScreen */
-    const int place = CWodMenu_GetOpenEntry((Menu *)menu), open = place ? top + place : 0;
+    const int place = CWodMenu_GetOpenEntry((Menu *)menu), open = place ? bc_scroll.top + place : 0;
 
     if (open < first || open >= first + (int)section_count)
         return open;

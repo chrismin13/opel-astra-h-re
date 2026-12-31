@@ -47,8 +47,10 @@ def compile_sections(names, start_at, hook):
                                   + f"const uint32_t section_count = {len(names)};\n"
                                   + f'_Static_assert({len(names)} <= MAX_SECTIONS, "too many sections");\n')
         (t / "pages_art.h").write_text(pages.Art().header())
-        src = [HERE / "sections.c", *sorted(HERE.with_name("pages").glob("*.c")), t / "list.c", *(HERE / f"{n}.c" for n in names)]
-        r = subprocess.run([CC, *FLAGS, f"-DSECTIONS={len(names)}", f"-I{HERE}", f"-I{t}", "-nostdlib", f"-Wl,--defsym=start_at={start_at:#x}", "-Wl,-e,start_at",
+        core = [HERE / f for f in ("sections.c", "scroll.c", "settings.c", "autoclose.c")]
+        src = [*core, *sorted(HERE.with_name("pages").glob("*.c")), t / "list.c", *(HERE / f"{n}.c" for n in names)]
+        r = subprocess.run([CC, *FLAGS, f"-DSECTIONS={len(names)}",
+                            f"-I{HERE}", f"-I{t}", "-nostdlib", f"-Wl,--defsym=start_at={start_at:#x}", "-Wl,-e,start_at",
                             f"-Wl,--defsym=_hook_fubc_execute={hook:#x}",
                             "-T", HERE / "sections.ld", *src, "-o", t / "s.elf"], capture_output=True, text=True)
         if r.returncode:
@@ -134,6 +136,11 @@ def build(names, start_at, hook, pictures=None):
     if "menu_go_to" in sym:                     # more than 6 lines: these mean a line of the list, not a place on the screen
         patches += [(at, jarl(at, 0x8DDDA), jarl(at, sym["menu_go_to"])) for at in (0x73DD2, 0x74186, 0x7AD48, 0x7AD64, 0x7AD80, 0x7FC38)]
         patches.append((0x73546, jarl(0x73546, 0x90E08), jarl(0x73546, sym["screen_event"])))
-    for number, old, new in ((35, 0x16F90, "fuel_frame"), (39, 0x17418, "engine_frame")):       # can_rx_changed_functions: LS-CAN 130 and 108
+    for number, old, new in ((27, 0x167F8, "rx_ls_230_hook"), (32, 0x16D28, "rx_ls_160_hook"),
+                             (35, 0x16F90, "fuel_frame"), (39, 0x17418, "engine_frame")):
         patches.append((0xC0FF4 + 4 * number, struct.pack("<I", old), struct.pack("<I", sym[new])))
+    # Settings task (OS task 10 pointer), LS-CAN TX slot 35 pre-send hook, and menu scrollbar paint hook (all Block 0x0C)
+    patches.append((0xC080C, struct.pack("<I", 0x99F26), struct.pack("<I", sym["settings_task"])))
+    patches.append((0xC0C44 + 4 * 35, struct.pack("<I", 0), struct.pack("<I", sym["ls_tx_slot35_presend"])))
+    patches.append((0xCEC54, struct.pack("<I", 0x57AB6), struct.pack("<I", sym["scroll_menu_on_paint"])))
     return bytes(out), patches, sym
