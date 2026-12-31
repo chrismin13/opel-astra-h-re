@@ -3,6 +3,7 @@
     python3 -m unittest tools.gid_flash.test_gid_flash.Good          (Files, Good, Cuts, Cuts2, Trouble, Laptop, Faults, Rescue, Gm)
 """
 import dataclasses
+import datetime
 import os
 import random
 import tempfile
@@ -11,6 +12,7 @@ import unittest
 from tools.gid_flash import procedures as P
 from tools.gid_flash.dumper_sbl import build_dumper_sbl
 from tools.gid_flash.gbf import ROOT, from_delta, load_gbf, load_stock_800, load_stock_sbl, to_delta
+from tools.gid_flash.isotp import GidTester
 from tools.gid_flash.link import FrameLog
 from tools.gid_flash.loader import build
 from tools.gid_flash.realboot import PowerCut, RealLink, board, bootloader, content
@@ -83,16 +85,41 @@ class Good(Car):
             tick()
             asked.append(b.flash.written)
             return "FLASH\n"
+        before = datetime.datetime.now().replace(second=0, microsecond=0)
         P.flash(link, link.log, self.new, ask, do_backup=False)
+        after = datetime.datetime.now().replace(second=0, microsecond=0) + datetime.timedelta(minutes=1)
         self.assertEqual(asked, [0], "asks before the first write")
         self.right(b, self.new)
         self.assertTrue(link.log.said("program: stock 8.0.0") and link.log.said("The whole flash is as it should be"))
+        got = P._read_time(GidTester(link, link.log))
+        self.assertIsNotNone(got)
+        self.assertTrue(before <= got <= after, f"expected GID clock in [{before}, {after}], got {got}")
         b.flash.clear()
         P.flash(link, link.log, self.stock, do_backup=False)
         self.right(b, self.stock)
         old, new = content(self.stock), content(self.new)
         differ = sum(old[i:i + 0x10000] != new[i:i + 0x10000] for i in range(0, len(old), 0x10000))
         self.assertLessEqual(b.flash.written, differ * 0x10000 + 0x100, "only blocks that differ")
+
+    def test_set_time_and_skip(self):
+        b, link = self.gid()
+        tp = GidTester(link, link.log)
+        P.check(link, link.log, sync_clock=False)
+        self.assertEqual(P._read_time(tp), datetime.datetime(2007, 11, 2, 0, 0), "bootloader visit resets clock to build date")
+        want = datetime.datetime(2026, 12, 31, 16, 42)
+        self.assertEqual(P.set_time(link, link.log, when=want), want)
+        self.assertEqual(P._read_time(tp), want)
+        before = datetime.datetime.now().replace(second=0, microsecond=0)
+        P.check(link, link.log)
+        after = datetime.datetime.now().replace(second=0, microsecond=0) + datetime.timedelta(minutes=1)
+        got = P._read_time(tp)
+        self.assertTrue(before <= got <= after, f"check should restore GID clock, got {got}")
+        # Transient clock-write failure must warn without aborting a completed flash
+        link.drop = lambda cid, d: cid == 0x246 and len(d) >= 3 and d[1] == 0x3B and d[2] == 0x40
+        P.flash(link, link.log, self.stock, do_backup=False)
+        link.drop = lambda cid, d: False
+        self.assertTrue(link.log.said("WARNING: Could not set GID date/time"))
+        self.right(b, self.stock)
 
     def test_steps_that_change_nothing(self):
         b, link = self.gid()

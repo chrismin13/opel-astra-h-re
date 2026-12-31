@@ -31,8 +31,9 @@ python3 -m tools.gid_flash restore                      # back to stock whenever
 Steps 1 to 4 change nothing in flash. Steps 5 and 6 ask you to type `FLASH`. `-p` names the port (default `/dev/ttyUSB0`);
 `--byte-delay 0.0005` or whatever `rehearse` found good makes sending faster. The default 0.002 is the only one proven in the car.
 
-After every visit to the bootloader the GID has forgotten the clock and some settings (seen in the car):
-`python3 tools/opcom_mscan.py set-time`. The EEPROM (settings, VIN, theft code) is never written by us; a copy is saved to
+After every visit to the bootloader the GID loses its clock and some trip settings (seen in the car). The tool automatically sets
+the GID's date and time to the system clock (DID `0x40`) once the program restarts (pass `--no-set-time` to skip, or run
+`python3 -m tools.gid_flash set-time` on its own). The EEPROM (settings, VIN, theft code) is never written by us; a copy is saved to
 `ecu/gid/backups/` first.
 
 How long, with 37 ms per frame (2 ms per byte, measured in the car) and 7 bytes of payload in most frames:

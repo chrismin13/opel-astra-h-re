@@ -45,6 +45,58 @@ def _read_did(tp: GidTester, did: int) -> bytes | None:
     return None
 
 
+def _read_time(tp: GidTester) -> datetime.datetime | None:
+    raw = _read_did(tp, 0x40)
+    if raw and len(raw) >= 5:
+        minute, hour, day, month, yr = raw[:5]
+        try:
+            return datetime.datetime(2000 + yr, month, day, hour, minute)
+        except ValueError:
+            return None
+    return None
+
+
+def set_time(link, log, when: datetime.datetime | None = None, strict: bool = True) -> datetime.datetime | None:
+    """Set the GID clock/date via DID 0x40 ($3B 40 <min> <hour> <day> <month> <year-2000>)."""
+    target = when if when is not None else datetime.datetime.now()
+    yr = target.year - 2000
+    if not (0 <= yr <= 99):
+        raise ValueError(f"GID date year out of range (2000..2099): {target.year}")
+    tp = GidTester(link, log)
+    tp.send_tester_present()
+    link.sleep(0.05)
+    payload = bytes([0x3B, 0x40, target.minute, target.hour, target.day, target.month, yr])
+    resp = None
+    for attempt in range(3):
+        try:
+            resp = tp.request(payload, timeout=1.5)
+        except TpError:
+            resp = None
+        if resp and len(resp) >= 2 and resp[0] == 0x7B and resp[1] == 0x40:
+            break
+        if attempt < 2:
+            link.sleep(0.2)
+    if not (resp and len(resp) >= 2 and resp[0] == 0x7B and resp[1] == 0x40):
+        msg = f"Could not set GID date/time (resp={resp.hex() if resp else 'timeout'})"
+        if strict:
+            raise FlashError(msg)
+        log.note(f"WARNING: {msg}; run: python3 -m tools.gid_flash set-time")
+        return None
+    try:
+        got = _read_time(tp)
+    except TpError:
+        got = None
+    shown = got or target.replace(second=0, microsecond=0)
+    log.note(f"GID clock set to {shown:%Y-%m-%d %H:%M}")
+    return shown
+
+
+def _restore_clock(link, log, sync_clock: bool = True) -> datetime.datetime | None:
+    if not sync_clock:
+        return None
+    return set_time(link, log, strict=False)
+
+
 def read_status(link, log) -> GidStatus:
     """Read-only GID identification and health check on MS-CAN 0x246/0x646/0x546."""
     tp = GidTester(link, log)
@@ -159,10 +211,9 @@ def backup_eeprom(link, log, out_dir: str = BACKUP_DIR) -> tuple[bytes, str]:
     return raw, bin_path
 
 
-def rehearse(link, log, delays=(0.002, 0.001, 0.0005, 0.00025), packets: int = 4) -> dict:
+def rehearse(link, log, delays=(0.002, 0.001, 0.0005, 0.00025), packets: int = 4, sync_clock: bool = True) -> dict:
     """How fast and how reliably this OP-COM sends to the GID: real transfers into its RAM. Changes nothing in flash."""
-    if not _attached(link, log):
-        _preflight(link, log, allow_bootloader=True)
+    st = _preflight(link, log, allow_bootloader=True) if not _attached(link, log) else None
     w, usual, out = start_writer(link, log), link.byte_delay, {}
     try:
         for d in delays:
@@ -177,6 +228,9 @@ def rehearse(link, log, delays=(0.002, 0.001, 0.0005, 0.00025), packets: int = 4
     finally:
         link.byte_delay = usual
         stop_writer(w)
+    if st and not st.in_bootloader:
+        _wait_for_program(link, log)
+        _restore_clock(link, log, sync_clock)
     return out
 
 
@@ -317,7 +371,7 @@ def _return_to_normal(tp: GidTester, log):
     tp.link.sleep(2.5)
 
 
-def probe_boot(link, log, do_backup: bool = True) -> dict:
+def probe_boot(link, log, do_backup: bool = True, sync_clock: bool = True) -> dict:
     """Stage 1 (ZERO flash erased): enter bootloader, upload stock sbl.bin to RAM, stop before erase, reboot."""
     st = _preflight(link, log)
     if do_backup:
@@ -335,6 +389,7 @@ def probe_boot(link, log, do_backup: bool = True) -> dict:
     st_after = read_status(link, log)
     if st_after.in_bootloader:
         raise FlashError("GID stayed in bootloader after $20; cycle ignition off/on to reboot app")
+    _restore_clock(link, log, sync_clock)
     log.note("Stage 1 probe-boot PASSED: bootloader entry, SBL RAM upload, and clean return to stock 8.0.0 verified!")
     return {
         "r74": r74.hex(),
@@ -344,7 +399,7 @@ def probe_boot(link, log, do_backup: bool = True) -> dict:
     }
 
 
-def dump_boot(link, log, out_dir: str = BACKUP_DIR, do_backup: bool = True, dump_size: int = 0x8000) -> tuple[bytes, str]:
+def dump_boot(link, log, out_dir: str = BACKUP_DIR, do_backup: bool = True, dump_size: int = 0x8000, sync_clock: bool = True) -> tuple[bytes, str]:
     """Stage 2 (ZERO flash erased): upload read-only V850 RAM dumper, read 0x0000..0x7FFF via 0x247/0x647, reboot."""
     st = _preflight(link, log)
     if do_backup:
@@ -442,6 +497,7 @@ def dump_boot(link, log, out_dir: str = BACKUP_DIR, do_backup: bool = True, dump
     st_after = read_status(link, log)
     if st_after.in_bootloader:
         raise FlashError("GID stayed in bootloader after dump; cycle ignition off/on")
+    _restore_clock(link, log, sync_clock)
 
     raw = bytes(out[:dump_size])
     # Verify bootloader checksum (0x0000..0x7FFB -> stored BE at 0x7FFE after F0 0D)
@@ -562,14 +618,18 @@ def _name(have):
     return f"none we know ({same} of {PAGES} blocks as in {best[0]})"
 
 
-def check(link, log):
+def check(link, log, sync_clock: bool = True):
     """Reads the checksums of the whole flash: which program is in the GID, byte for byte. Changes nothing."""
-    _preflight(link, log, allow_bootloader=True) if not _attached(link, log) else None
+    st = _preflight(link, log, allow_bootloader=True) if not _attached(link, log) else None
     w = start_writer(link, log)
     try:
-        return _look(w, log)
+        have = _look(w, log)
     finally:
         stop_writer(w)
+    if st and not st.in_bootloader:
+        _wait_for_program(link, log)
+        _restore_clock(link, log, sync_clock)
+    return have
 
 
 def _attached(link, log):
@@ -596,7 +656,7 @@ def _test_block(w: Writer, log):
     log.note(f"Test on the unused last block: written, checked and erased in {w.link.now() - t0:.1f} s")
 
 
-def test_write(link, log, confirm_fn=None):
+def test_write(link, log, confirm_fn=None, sync_clock: bool = True):
     """First real erase and write, on a block that no program uses."""
     st = _preflight(link, log, allow_bootloader=True) if not _attached(link, log) else None
     if st and not st.in_bootloader:
@@ -611,7 +671,11 @@ def test_write(link, log, confirm_fn=None):
         _test_block(w, log)
     finally:
         stop_writer(w)
-    return _wait_for_program(link, log) if st and not st.in_bootloader else None
+    if st and not st.in_bootloader:
+        st_after = _wait_for_program(link, log)
+        _restore_clock(link, log, sync_clock)
+        return st_after
+    return None
 
 
 def _confirm(confirm_fn, w):
@@ -623,11 +687,11 @@ class Unfinished(FlashError):
     """Writing began but did not end: the GID has no complete program."""
 
 
-def flash(link, log, img: GbfImage, confirm_fn=None, do_backup=True, only_load=False, tries=3):
+def flash(link, log, img: GbfImage, confirm_fn=None, do_backup=True, only_load=False, tries=3, sync_clock=True):
     """flash_once(), and again if it stopped halfway."""
     for n in range(tries):
         try:
-            return flash_once(link, log, img, None if n else confirm_fn, do_backup and not n, only_load)
+            return flash_once(link, log, img, None if n else confirm_fn, do_backup and not n, only_load, sync_clock=sync_clock)
         except Unfinished as e:
             log.note(f"{e}")
             if n == tries - 1:
@@ -636,7 +700,7 @@ def flash(link, log, img: GbfImage, confirm_fn=None, do_backup=True, only_load=F
             link.sleep(7.0)
 
 
-def flash_once(link, log, img: GbfImage, confirm_fn, do_backup, only_load):
+def flash_once(link, log, img: GbfImage, confirm_fn, do_backup, only_load, sync_clock=True):
     """Writes the blocks that differ from img. Also the way back from the bootloader after a failure: just run it again.
 
     1. read-only: chip, bootloader, which blocks differ     2. the new blocks go to RAM and are checked there
@@ -747,13 +811,17 @@ def flash_once(link, log, img: GbfImage, confirm_fn, do_backup, only_load):
     finally:
         stop_writer(w)
     st = _wait_for_program(link, log)
-    log.note("Done. The clock and trip settings may be lost: python3 tools/opcom_mscan.py set-time")
+    clock = _restore_clock(link, log, sync_clock)
+    if clock is not None:
+        log.note("Done. Trip settings may have reset.")
+    else:
+        log.note("Done. The clock and trip settings may be lost: python3 -m tools.gid_flash set-time")
     return st
 
 
 # ---- GM's way ----------------------------------------------------------------------------------------------------------
 
-def flash_gm(link, log, img: GbfImage, confirm_fn=None, chunk_size: int = 240, do_backup: bool = True):
+def flash_gm(link, log, img: GbfImage, confirm_fn=None, chunk_size: int = 240, do_backup: bool = True, sync_clock: bool = True):
     """GM's own driver: erases everything first, then streams the whole image for 1 to 2 hours. Only if ours cannot be used."""
     if img.kind != 1 or img.app_ck_stored is None:
         raise FlashError("Not a program for the GID")
@@ -780,6 +848,7 @@ def flash_gm(link, log, img: GbfImage, confirm_fn=None, chunk_size: int = 240, d
         raise FlashError(f"The bootloader finds no good program ({a2.hex() if a2 else 'timeout'}). Run the same command again")
     _return_to_normal(tp, log)
     st = _wait_for_program(link, log)
+    _restore_clock(link, log, sync_clock)
     log.note("Done. `check` compares the whole flash with the image")
     return st
 
