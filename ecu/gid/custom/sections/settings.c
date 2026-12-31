@@ -16,6 +16,7 @@ enum {
     MSG_TIMER = 25,
     MSG_DISP_RESP = 84,
     MSG_FUDE = 101,
+    MSG_SETTINGS_CHANGED = 0x9E,
     ATTR_UNCHECKED = 0x8012,
     ATTR_CHECKED   = 0x801A,
 };
@@ -27,6 +28,7 @@ static Raw ac_head[4];
 static Text ac_lines[4];
 static Method ac_page_vt[9];
 static uint8_t ac_line_num;                     /* logical 1-based line number (7 normally, 6 without radio) */
+static uint8_t set_lang;                        /* language currently loaded into ac_entry / ac_lines */
 
 static int page_nop(Page *p, int item)
 {
@@ -39,11 +41,11 @@ static void sync_ui(void)
 {
     const bool on = autoclose_enabled();
 
+    set_lang = (uint8_t)current_lang();
     CWodItem_SetAttribute(&ac_entry, on ? ATTR_CHECKED : ATTR_UNCHECKED);
-    CWodTextItem_SetTextZ(&ac_lines[0], on ? u"\x1B[tl30m Close windows"   : u"\x1B[tl30m Auto-close");
-    CWodTextItem_SetTextZ(&ac_lines[1], on ? u"\x1B[tl30m on fob lock."    : u"\x1B[tl30m windows off.");
-    CWodTextItem_SetTextZ(&ac_lines[2], on ? u"\x1B[tl30m Double-press"    : u"\x1B[tl30m Hold fob Lock");
-    CWodTextItem_SetTextZ(&ac_lines[3], on ? u"\x1B[tl30m Lock to cancel." : u"\x1B[tl30m to close.");
+    CWodTextItem_SetTextZ(&ac_entry, tr(TR_AUTOCLOSE_MENU));
+    for (int k = 0; k < 4; k++)
+        CWodTextItem_SetTextZ(&ac_lines[k], tr_indent((on ? TR_AC_ON_0 : TR_AC_OFF_0) + k));
     ac_entry.text.raw.changed = 1;
     ac_page.changed = 1;
 }
@@ -63,8 +65,18 @@ static void settings_on_message(int msg, const uint8_t *d, int len)
     Menu *menu = (Menu *)(screen + SET_MENU_OFF);
 
     if (msg == MSG_TIMER) {
+        if ((uint8_t)current_lang() != set_lang)
+            sync_ui();
         scroll_follow(&set_scroll, unit, screen, *(void **)(unit + SET_SHOWN_OFF));
         CFuSettings_OnMessage(msg, d, len);
+        return;
+    }
+
+    if (msg == MSG_SETTINGS_CHANGED) {
+        sync_ui();
+        CFuSettings_OnMessage(msg, d, len);
+        if ((uint8_t)current_lang() != set_lang)
+            sync_ui();
         return;
     }
 
@@ -166,7 +178,7 @@ static void settings_custom_init(uint8_t *unit)
     ac_entry.text.raw.number = (uint8_t)(menu->count + 1);
     ac_entry.text.raw.attribute = ATTR_CHECKED;
     ac_entry.text.raw.changed = 1;
-    CWodTextItem_SetTextZ(&ac_entry, u"Autoclose");
+    CWodTextItem_SetTextZ(&ac_entry, tr(TR_AUTOCLOSE_MENU));
     ac_entry.menu = menu;
 
     scroll_init(&set_scroll, menu, SET_OWNER, CWodMenu_vt, CWodMenuEntry_vt);

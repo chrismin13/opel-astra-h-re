@@ -19,9 +19,13 @@ Version numbers live only in the repo, changelog, and build filenames — never 
 - **Shared native-style scrolling for both BC and Settings (`sections/scroll.c`):**
   - Refactored BC scrolling into a reusable `ScrollMenu` shared by both BC (`unit 4`) and Settings (`unit 13`).
   - Replaced cramped inline `▲`/`▼` text arrows with a crisp 2-px Opel-native vertical scrollbar thumb drawn outside the right menu border (`CMenuCtrlPanel_OnPaint` hook at `0xCEC54`, matching stock `CList` / `13 Languages`).
+- **All 13 stock GID languages (`translations.py`, `sections/tr.c`):**
+  - Translates every custom string (Settings `Autoclose` + ON/OFF explanations, BC `Sport` / `Service` / `Doom` menu labels, titles, pages, buttons, and BC 1 / BC 2 `"per bar"` header) into all 13 stock GID languages (`DE, EN, ES, NL, FR, IT, SV, PT, NO, FI, DA, TR, PL`) using a build-time validated 1-byte codepage pool (~4.9 KB) that checks every glyph and pixel width against stock `8.0.0` fonts.
+  - Updates live when switching language in **Settings → Language** (`language_now` at `0x010418A8`).
+  - Changed Doom's `viewangletox[4096]` (`0..104`) from `int` to `unsigned char`, reclaiming 12 KB in `const` (`0x12B400`) so the full 2 MB `BC + Doom` image fits all 13 languages with ~6.5 KB free.
 - **Artifacts:**
-  - BC + Settings + Auto-close (7 blocks): `ecu/gid/custom/gid_delta_800_custom_v3.delta` (`sha256 5180e2190116`, rebuilt by `python3 -m ecu.gid.custom.build_gid_custom`)
-  - Full 2 MB `BC + Doom + Settings + Auto-close`: `~/.cache/ehuconnect/doom/doommenu_v3.gbf` (`sha256 5f1423cf37bf`, built by `python3 ecu/gid/doom/build.py --menu`)
+  - BC + Settings + Auto-close + 13 languages (7 blocks): `ecu/gid/custom/gid_delta_800_custom_v3.delta` (`sha256 24d86b7d7ad6`, rebuilt by `python3 -m ecu.gid.custom.build_gid_custom`)
+  - Full 2 MB `BC + Doom + Settings + Auto-close + 13 languages`: `~/.cache/ehuconnect/doom/doommenu_v3.gbf` (`sha256 57490710ee53`, built by `python3 ecu/gid/doom/build.py --menu`)
 
 ---
 

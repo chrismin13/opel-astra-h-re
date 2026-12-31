@@ -17,7 +17,7 @@ static void refresh(void)
     Char line[STEPS + 1], *p;
     const int now = oil_life, km = oil_hundreds * 100;
 
-    set_text(0, now ? u"Oil service in" : u"Oil service");
+    set_text(0, tr(now ? TR_OIL_SVC_IN : TR_OIL_SVC));
     if (km)
         p = put_int(line, km);
     else
@@ -31,11 +31,11 @@ static void refresh(void)
     set_text(2, line);
 
     if (now) {
-        p = put_text(line, u"Oil life ");
+        p = put_text(line, tr(TR_OIL_LIFE));
         put_text(put_int(p, (now * 100 + 127) / 255), u" %");
     } else
-        put_text(line, u"Due, or no data");     /* the CIM sends 0 for both */
+        put_text(line, tr(TR_DUE_OR_NO_DATA));  /* the CIM sends 0 for both */
     set_text(3, line);
 }
 
-const Section service = {u"Service", u"Service", places, 4, refresh};
+const Section service = {u"Service", u"Service", places, 4, refresh, 0, 0, TR_SERVICE_MENU, TR_SERVICE_TITLE};

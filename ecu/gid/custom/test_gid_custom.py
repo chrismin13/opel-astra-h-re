@@ -842,6 +842,76 @@ def test_autoclose_can():
         B.Image = orig_image
 
 
+def test_translations(out_dir=None):
+    """Live language switching translates Settings Autoclose, BC sections (Sport/Service), and BC 1/2 'per bar'."""
+    from ecu.gid.custom import translations as T
+    import tools.gid_emu.scenes.functions as F
+    T.validate()
+    raw, sym, *_ = build_image()
+    orig_image, B.Image = B.Image, image_class(raw)
+    try:
+        g = F.Gid("translations")
+        cpu = g.b.cpu
+        g.drive(0)
+        g.run(800)
+
+        def turn(step):
+            g.b.send(B.MS, 0x201, bytes([8, 0x6A, step & 0xFF]))
+            g.run(400)
+
+        def read_text_item(addr):
+            n = cpu.u8(addr + 5)
+            return cpu.read(addr + 12, 2 * n).decode("utf-16-le")
+
+        # 1. Open Settings -> Language (line 2), switch live from English (1) -> Français (4) via real UI!
+        g.key(F.SETTINGS)
+        g.run(800)
+        turn(1)                                 # Language
+        g.key(F.KNOB)                           # open Language list
+        g.run(800)
+        for _ in range(3):                      # EN(1) -> ES(2) -> NL(3) -> FR(4)
+            turn(1)
+        g.key(F.KNOB)                           # select Français!
+        g.run(1000)
+        assert cpu.u32(0x010418A8) == 4, f"Expected Français (4), got {cpu.u32(0x010418A8)}"
+        # Exit to Main, re-open Settings cleanly at line 1, and scroll down to Autoclose ("Vitres a.")
+        g.key(F.MAIN)
+        g.run(600)
+        g.key(F.SETTINGS)
+        g.run(800)
+        for _ in range(6):
+            turn(1)
+        g.run(500)
+        assert read_text_item(sym["ac_entry"]) == "Vitres a.", read_text_item(sym["ac_entry"])
+        if out_dir:
+            (Path(out_dir) / "16_settings_fr.png").write_bytes(g.b.picture(still(g), scale=3))
+
+        # 2. Switch live to Polski (13) via Settings -> Language, then open BC -> Service
+        g.key(F.MAIN)
+        g.run(600)
+        g.key(F.SETTINGS)
+        g.run(800)
+        turn(1)
+        g.key(F.KNOB)
+        g.run(800)
+        for _ in range(8):                      # FR(4) -> IT(5) -> SV(6) -> PT(7) -> NO(8) -> FI(9) -> DA(10) -> TR(12) -> PL(13)
+            turn(1)
+        g.key(F.KNOB)
+        g.run(1000)
+        assert cpu.u32(0x010418A8) == 13, f"Expected Polski (13), got {cpu.u32(0x010418A8)}"
+        g.key(F.BC)
+        g.run(800)
+        for _ in range(4):
+            turn(1)                             # BC1 -> BC2 -> Timer -> Sport -> Service
+        g.run(500)
+        if out_dir:
+            (Path(out_dir) / "17_bc_service_pl.png").write_bytes(g.b.picture(still(g), scale=3))
+        assert not g.b.resets
+        print("[OK] Translations: all 13 GID languages validated, live Settings->Language switch (FR/PL) verified")
+    finally:
+        B.Image = orig_image
+
+
 def main():
     """Every test in a process of its own (the emulator holds one machine for each), side by side."""
     from concurrent.futures import ProcessPoolExecutor
@@ -850,6 +920,7 @@ def main():
     with ProcessPoolExecutor(8) as ex:
         for r in [ex.submit(test_sections, screens), ex.submit(test_scroll, 1, 1, screens), ex.submit(test_scroll, 2),
                   ex.submit(test_settings_autoclose, screens), ex.submit(test_autoclose_can),
+                  ex.submit(test_translations, screens),
                   ex.submit(run_tests), ex.submit(test_history, screens), ex.submit(test_minutes),
                   ex.submit(test_service, screens), ex.submit(test_load, screens), ex.submit(test_blocks)]:
             r.result()

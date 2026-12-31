@@ -41,9 +41,9 @@ static void refresh(void)
     } else if (state == WAIT_EEPROM && waited > 15 && (eeprom_write_state(0, 0x3A2) != 2 || waited > 40))     /* time to read the hint */
         ((void (*)(void))DOOM_START)();
 
-    set_text(QUESTION, !installed() ? u"Not installed" : car_moves() ? u"Only when parked" : state ? u"Hold BC to leave" : u"Start Doom?");
-    set_text(NO, u"No");
-    set_text(YES, state ? u"Loading" : u"Yes");
+    set_text(QUESTION, tr(!installed() ? TR_DOOM_NOT_INST : car_moves() ? TR_DOOM_PARKED : state ? TR_DOOM_HOLD_BC : TR_DOOM_START));
+    set_text(NO, tr(TR_NO));
+    set_text(YES, tr(state ? TR_LOADING : TR_YES));
 }
 
 static void choose(int place)

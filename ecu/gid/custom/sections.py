@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from ecu.gid.custom import pages
+from ecu.gid.custom import pages, translations
 from tools.gid_assets import Assets
 
 HERE = Path(__file__).parent / "sections"
@@ -47,7 +47,8 @@ def compile_sections(names, start_at, hook):
                                   + f"const uint32_t section_count = {len(names)};\n"
                                   + f'_Static_assert({len(names)} <= MAX_SECTIONS, "too many sections");\n')
         (t / "pages_art.h").write_text(pages.Art().header())
-        core = [HERE / f for f in ("sections.c", "scroll.c", "settings.c", "autoclose.c")]
+        (t / "translations_data.h").write_text(translations.header()[0])
+        core = [HERE / f for f in ("sections.c", "scroll.c", "settings.c", "autoclose.c", "tr.c")]
         src = [*core, *sorted(HERE.with_name("pages").glob("*.c")), t / "list.c", *(HERE / f"{n}.c" for n in names)]
         r = subprocess.run([CC, *FLAGS, f"-DSECTIONS={len(names)}",
                             f"-I{HERE}", f"-I{t}", "-nostdlib", f"-Wl,--defsym=start_at={start_at:#x}", "-Wl,-e,start_at",

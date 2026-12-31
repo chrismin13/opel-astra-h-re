@@ -20,6 +20,7 @@ Updated 2026-12-31. Wanted by the owner: features that need **no extra hardware*
 | LPG level / estimate | Not on LS/MS-CAN; HS-CAN not known (section 3) | Fuel counter LS `130` | Estimate only (reset BC 2 on fill-up) |
 | Summer time | — | — | Skipped (owner does not want time zones) |
 | Auto-close windows on fob Lock (`Settings -> Autoclose`) | LS `0x160` RX/TX + `0x230` doors | 1.5 s delay + 7.5 s close (`b1=0xC0`) | **Built & verified ✔ (`v3`)** |
+| All 13 stock GID languages (`translations.py`, `tr.c`) | Live `language_now` (`0x010418A8`) | On language change (`0x9E`) / refresh | **Built & verified ✔ (`v3`)** |
 
 ---
 

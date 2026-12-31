@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "stock.h"
+#include "tr.h"
 
 /* One thing on the section's page (the part right of the menu: x 54..207, y 21..127). sections.py makes the page layout from these. */
 typedef struct {
@@ -27,6 +28,7 @@ typedef struct {
     void (*refresh)(void);                      /* set_text() for what is shown; every 100 ms while the board computer is on the screen */
     void (*press)(void);                        /* knob pressed on the menu line; 0 = open the page like the stock sections do */
     void (*choose)(int place);                  /* BUTTON chosen on the open page; the cursor always starts on the first one */
+    uint8_t name_id, title_id;                  /* optional TR_* IDs (0 = use literal name / title) */
 } Section;
 
 extern const Section *const sections[];         /* written by sections.py */

@@ -84,7 +84,7 @@ extern const fixed_t finetangent[4096];
 
 extern const angle_t tantoangle[2049];
 
-extern const int viewangletox[4096];
+extern const unsigned char viewangletox[4096];
 
 //Copied to VRAM at startup (vram_spare.h).
 extern const angle_t xtoviewangle[105];

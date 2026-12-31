@@ -1,7 +1,7 @@
 /* Written by gen_tables.py: renderer tables for the GID's 104 x 112 view. Do not edit. */
 #include "tables.h"
 
-const int viewangletox[4096] = {
+const unsigned char viewangletox[4096] = {
 104,104,104,104,104,104,104,104,104,104,104,104,104,104,104,104,
 104,104,104,104,104,104,104,104,104,104,104,104,104,104,104,104,
 104,104,104,104,104,104,104,104,104,104,104,104,104,104,104,104,

@@ -56,7 +56,7 @@ def main():
         return
     t = tables(ft, fs, 104, 112, 102, 102)
     out = ["/* Written by gen_tables.py: renderer tables for the GID's 104 x 112 view. Do not edit. */", '#include "tables.h"', ""]
-    for n, ty, dim in (("viewangletox", "int", "[4096]"), ("xtoviewangle", "angle_t", "[105]"), ("yslope", "fixed_t", "[112]"),
+    for n, ty, dim in (("viewangletox", "unsigned char", "[4096]"), ("xtoviewangle", "angle_t", "[105]"), ("yslope", "fixed_t", "[112]"),
                        ("distscale", "fixed_t", "[104]"), ("scalelight", "unsigned char", "[16][160]")):
         v = t[n]
         w = 160 if n == "scalelight" else 16

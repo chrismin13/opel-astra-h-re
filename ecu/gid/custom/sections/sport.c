@@ -12,9 +12,9 @@ static void refresh(void)
 {
     Char line[32], *p = put_text(line, u"ECT ");
 
-    set_text(0, SPORT_REQ ? u"SPORT ON" : u"SPORT OFF");
-    set_text(1, LS_145[4] & 1 ? u"ECU: ACTIVE" : u"ECU: Normal");
-    set_text(2, u"Click to toggle");
+    set_text(0, tr(SPORT_REQ ? TR_SPORT_ON : TR_SPORT_OFF));
+    set_text(1, tr(LS_145[4] & 1 ? TR_ECU_ACTIVE : TR_ECU_NORMAL));
+    set_text(2, tr(TR_CLICK_TOGGLE));
 
     if (LS_108[0] & 1 && !(LS_145[2] & 1))
         p = put_int(p, LS_145[3] - 40);
@@ -35,4 +35,4 @@ static void press(void)
     SPORT_TICK = 0;                             /* the first frame goes out at the next 100 ms step */
 }
 
-const Section sport = {u"Sport", u"Sport Mode", places, 4, refresh, press};
+const Section sport = {u"Sport", u"Sport Mode", places, 4, refresh, press, 0, TR_SPORT_MENU, TR_SPORT_TITLE};

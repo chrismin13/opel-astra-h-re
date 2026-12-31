@@ -27,6 +27,29 @@ static Method entry_methods[9], page_methods[9];
 ScrollMenu bc_scroll;
 static int current;                             /* the section whose function is running */
 static int first;                               /* our first line in the list, 4 or 5 */
+static uint8_t bc_lang;                         /* language currently loaded into ram[i].entry */
+
+static const Char *sec_name(const Section *s)
+{
+    return s->name_id ? tr(s->name_id) : s->name;
+}
+
+static const Char *sec_title(const Section *s)
+{
+    return s->title_id ? tr(s->title_id) : s->title;
+}
+
+static void sync_bc_lang(void)
+{
+    const uint8_t lang = (uint8_t)current_lang();
+    if (lang == bc_lang)
+        return;
+    bc_lang = lang;
+    for (uint32_t i = 0; i < section_count; i++) {
+        CWodTextItem_SetTextZ(&ram[i].entry, sec_name(sections[i]));
+        ram[i].entry.text.raw.changed = 1;
+    }
+}
 
 static void raw_init(Raw *r, const void *methods, int number, int attribute)
 {
@@ -133,7 +156,7 @@ static void add(Menu *menu, int i)
     Page *p = &ram[i].page;
 
     raw_init(&e->text.raw, entry_methods, menu->count + 1, 0x8000);
-    CWodTextItem_SetTextZ(e, s->name);
+    CWodTextItem_SetTextZ(e, sec_name(s));
     e->menu = menu;
 
     p->methods = page_methods;
@@ -182,6 +205,7 @@ Menu *sections_menu_ctor(Menu *menu)
     entry_methods[PRESSED].f = pressed;
     page_methods[CHOSEN].f = chosen;
     page_methods[OPEN].f = open;
+    bc_lang = (uint8_t)current_lang();
     scroll_init(&bc_scroll, menu, BOARD_COMPUTER, CBcMainMenu_vt, CBcSubmenuItem_vt);
     for (uint32_t i = 0; i < section_count; i++)
         add(menu, i);
@@ -191,6 +215,7 @@ Menu *sections_menu_ctor(Menu *menu)
 /* In place of a call in CBcScreen_Refresh */
 void sections_refresh(void *timer_page)
 {
+    sync_bc_lang();
     CTimerPage_Refresh(timer_page);
     for (uint32_t i = 0; i < section_count; i++)
         refresh(i);
@@ -204,9 +229,10 @@ int sections_title(uint8_t *menu)
     enum { TITLE = 0x27F0 };                    /* place in CBcScreen */
     const int place = CWodMenu_GetOpenEntry((Menu *)menu), open = place ? bc_scroll.top + place : 0;
 
+    sync_bc_lang();
     if (open < first || open >= first + (int)section_count)
         return open;
-    CWodTitleItem_SetTextZ(menu - SCREEN_TO_MENU + TITLE, sections[open - first]->title);
+    CWodTitleItem_SetTextZ(menu - SCREEN_TO_MENU + TITLE, sec_title(sections[open - first]));
     return 7;                                   /* leave it alone */
 }
 

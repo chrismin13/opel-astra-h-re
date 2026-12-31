@@ -45,7 +45,7 @@ void trip_page_first_line(Text *line, int id)
     }
     to = put_int(text, size ? 1 << (size - 1) : 500);
     to = put_text(to, size ? u" km" : u" m");
-    put_text(to, u" per bar");
+    put_text(to, tr(TR_PER_BAR));
     CWodTextItem_SetTextZ(line, text);
 }
 

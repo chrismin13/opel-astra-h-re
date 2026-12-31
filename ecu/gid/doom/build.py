@@ -20,7 +20,7 @@ CACHE = Path.home() / ".cache/ehuconnect"
 CC = CACHE / "v850-elf/bin/v850-elf-gcc"
 OUT = CACHE / "doom"
 BASE, FLASH_END = 0x8000, 0x200000
-BESIDE, CONST = 0x140000, 0x128800                  # menu version (port/beside_stock.ld): program and data, constants
+BESIDE, CONST = 0x140000, 0x12B400                  # menu version (port/beside_stock.ld): program and data, constants
 SHARED = [0x8010, 0x8040, 0x8050, 0x8060, 0x8090]   # vectors that Doom needs too, in the order of _shared_vectors in start.S
 FAST = {"r_hotpath.iwram.c", "gid.c", "util.c", "v_video.c"}          # the rest is built for size
 # No small data (-msda): the assembler gets its byte loads and symbol table wrong.

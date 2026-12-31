@@ -6,6 +6,7 @@ Version history (repo-only; never shown on screen): [CHANGES.md](CHANGES.md) (`v
 ## What it builds (`v3`)
 
 - **Own lines in the Board Computer menu** ([sections/README.md](sections/README.md): how to add one) and **shared native scrollbar** (`sections/scroll.c`) for both BC and Settings whenever a menu has more than 6 lines.
+- **All 13 stock GID languages** ([translations.py](translations.py), `sections/tr.c`): every custom UI text (Settings `Autoclose`, Sport, Service, Doom prompt, BC 1/2 `"per bar"`) translates live across `DE, EN, ES, NL, FR, IT, SV, PT, NO, FI, DA, TR, PL`, verified at build time against stock GID font glyphs and pixel widths.
 - **Auto-close windows in GID Settings** (`sections/settings.c`, `sections/autoclose.c`): `Autoclose` checkbox in the GID Settings menu (persisted in EEPROM `0x350`). When enabled with ignition OFF and doors closed, a single fob Lock press (`LS 0x160`) waits 1.5 s then holds comfort close (`0x160` `b1 = 0xC0`) for 7.5 s; double-pressing Lock cancels (or stops mid-close); Unlock, door open, or ignition ON aborts immediately.
 - **Sport Mode** as a BC line: inline toggle on knob click, transmits LS-CAN `0x305` every 300 ms preserving live lights/locks bytes (`b4 |= 0x02`), displays live ECU confirmation from `0x145` b4.0 (`ECU: ACTIVE` / `Normal`), starts OFF and auto-resets on ignition off.
 - **Service** as a second BC line: km to the next oil service and the oil life, as the engine ECU calculates them ([sections/service.c](sections/service.c)).
